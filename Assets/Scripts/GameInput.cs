@@ -9,12 +9,11 @@ public class GameInput : MonoBehaviour
 {
 
     public event EventHandler OnJumpAction;
-    
-    
     private PlayerInputActions playerInputActions;
     
     public Vector2 MoveInput { get; private set; }
-    public Vector2 LookInput { get; private set; }
+    public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
+    public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
     
 
 
@@ -32,10 +31,6 @@ public class GameInput : MonoBehaviour
         playerInputActions.Player.Move.performed += OnMove;
         playerInputActions.Player.Move.canceled += OnMove;
         
-        playerInputActions.Player.Look.started += OnLook;
-        playerInputActions.Player.Look.performed += OnLook;
-        playerInputActions.Player.Look.canceled += OnLook;
-        
         playerInputActions.Player.Jump.performed += OnJump;
 
     }
@@ -48,10 +43,6 @@ public class GameInput : MonoBehaviour
         playerInputActions.Player.Move.performed -= OnMove;
         playerInputActions.Player.Move.canceled -= OnMove;
         
-        playerInputActions.Player.Look.started -= OnLook;
-        playerInputActions.Player.Look.performed -= OnLook;
-        playerInputActions.Player.Look.canceled -= OnLook;
-        
         playerInputActions.Player.Jump.performed -= OnJump;
     }
 
@@ -62,11 +53,7 @@ public class GameInput : MonoBehaviour
        
 
     }
-
-    public void OnLook(InputAction.CallbackContext obj)
-    {
-        LookInput = playerInputActions.Player.Look.ReadValue<Vector2>();
-    }
+    
 
     public void OnJump(InputAction.CallbackContext obj)
     {
