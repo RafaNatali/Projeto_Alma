@@ -83,10 +83,10 @@ Material:
     - _Dirt_Blend: 0.875
     - _Dirt_Height: 2
     - _Edge_Sharpness: 50
-    - _Emission: 1
+    - _Emission: 0
     - _Emission_Tiling: 1
-    - _Metallic: 0.172
-    - _Metallic_Tiling: 0.5
+    - _Metallic: 0
+    - _Metallic_Tiling: 2.33
     - _Offset: 1.39
     - _QueueControl: 0
     - _QueueOffset: 0
@@ -97,9 +97,9 @@ Material:
     m_Colors:
     - _Dirt_Color: {r: 0.18117811, g: 0.10346209, b: 0.23584908, a: 0}
     - _Emission_Color: {r: 0.3490566, g: 0.3490566, b: 0.3490566, a: 0}
-    - _Side_Color: {r: 0.509434, g: 0.49741903, b: 0.49741903, a: 0}
+    - _Side_Color: {r: 1, g: 0.07177141, b: 0, a: 0}
     - _Side_Offset: {r: 0, g: 0, b: 0, a: 0}
-    - _Top_Color: {r: 0.5, g: 0.5, b: 0.5, a: 0}
+    - _Top_Color: {r: 1, g: 0, b: 0.07017565, a: 0}
     - _Top_Offset: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

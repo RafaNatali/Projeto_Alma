@@ -75,8 +75,8 @@
 
         private void HandleMovement()
         {
-            Vector3 forwardDir = new Vector3(cameraPivot.forward.x, 0 , cameraPivot.forward.z).normalized;
-            Vector3 rightDir = new Vector3(cameraPivot.right.x, 0 , cameraPivot.right.z).normalized;
+            Vector3 forwardDir = new Vector3(cameraPivot.forward.x, 0 , cameraPivot.forward.z);
+            Vector3 rightDir = new Vector3(cameraPivot.right.x, 0 , cameraPivot.right.z);
             
             
             Vector2 moveInput = gameInput.MoveInput;

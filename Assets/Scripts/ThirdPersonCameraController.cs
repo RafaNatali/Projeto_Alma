@@ -11,20 +11,19 @@ public class ThirdPersonCameraController : MonoBehaviour
     [SerializeField] [Range(0.1f,10f)] private float lookSensitivity = 1;
     [SerializeField] private float minPitch = -85f;
     [SerializeField] private float maxPitch = 85f;
-    [SerializeField, ReadOnly] private float pitchInput;
-    [SerializeField, ReadOnly] private float yawInput;
-    
+    [SerializeField, ReadOnly] private float pitchInput = 0f;
+    [SerializeField, ReadOnly] private float yawInput = 0f;
 
-    private void Update()
+    [SerializeField] private bool enablePitch;
+    [SerializeField] private bool enableYaw;
+
+
+    private void LateUpdate()
     {
         GetLookInput();
         HandleCameraLook();
     }
-
-    private void LateUpdate()
-    {
-            
-    }
+    
     
     
     
@@ -32,9 +31,18 @@ public class ThirdPersonCameraController : MonoBehaviour
     private void GetLookInput()
     {
         Vector2 lookInput = gameInput.LookInput;
-        pitchInput += lookInput.y * lookSensitivity;
-        pitchInput = Mathf.Clamp(pitchInput, minPitch, maxPitch);
-        yawInput += lookInput.x * lookSensitivity;
+        
+        if (enablePitch)
+        {
+            pitchInput += lookInput.y * lookSensitivity;
+            pitchInput = Mathf.Clamp(pitchInput, minPitch, maxPitch);
+        }
+
+        if (enableYaw)
+        {
+            yawInput += lookInput.x * lookSensitivity;
+        }
+   
         
         
     }

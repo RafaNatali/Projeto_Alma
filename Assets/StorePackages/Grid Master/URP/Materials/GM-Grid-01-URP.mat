@@ -77,14 +77,14 @@ Material:
     - _BLEND_MODE: 3
     - _BUILTIN_QueueControl: -1
     - _BUILTIN_QueueOffset: 0
-    - _Blend_Opacity: 0.5
+    - _Blend_Opacity: 0.625
     - _COORDINATES: 0
     - _Dirt: 0
-    - _Dirt_Blend: 0.875
+    - _Dirt_Blend: 0.731
     - _Dirt_Height: 2
-    - _Edge_Sharpness: 50
+    - _Edge_Sharpness: 1
     - _Emission: 0
-    - _Emission_Tiling: 1
+    - _Emission_Tiling: 0
     - _Metallic: 0
     - _Metallic_Tiling: 1
     - _Offset: 1.39
@@ -92,14 +92,14 @@ Material:
     - _QueueOffset: 0
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _Smoothness: 0
-    - _Tiling: 1
+    - _Smoothness: 0.774
+    - _Tiling: 0.43
     m_Colors:
-    - _Dirt_Color: {r: 0.18117811, g: 0.10346209, b: 0.23584908, a: 0}
+    - _Dirt_Color: {r: 0.32704395, g: 0.32704395, b: 0.32704395, a: 0}
     - _Emission_Color: {r: 0, g: 0, b: 0, a: 0}
-    - _Side_Color: {r: 0.38039216, g: 0.38039216, b: 0.38039216, a: 0}
+    - _Side_Color: {r: 0.36477977, g: 0.36477977, b: 0.36477977, a: 0}
     - _Side_Offset: {r: 0, g: 0, b: 0, a: 0}
-    - _Top_Color: {r: 0.3773585, g: 0.3773585, b: 0.3773585, a: 0}
+    - _Top_Color: {r: 0.51572317, g: 0.51572317, b: 0.51572317, a: 0}
     - _Top_Offset: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -149,10 +149,10 @@ Material:
     - _ZWrite: 1
     - _ZWriteControl: 0
     m_Colors:
-    - _Base_Color: {r: 0.4811321, g: 0.46978465, b: 0.46978465, a: 1}
+    - _Base_Color: {r: 1, g: 0, b: 0, a: 1}
     - _Base_Color_Sides: {r: 0.4433962, g: 0.4433962, b: 0.4433962, a: 1}
     - _Base_Color_Top: {r: 0.30980393, g: 0.26666668, b: 0.92156863, a: 1}
-    - _Emission_Color: {r: 0.103773594, g: 0.103773594, b: 0.103773594, a: 0}
+    - _Emission_Color: {r: 111.43049, g: 0, b: 0, a: 0}
     - _Sides_Color: {r: 0.44313726, g: 0.44313726, b: 0.44313726, a: 0}
     - _Sides_Offset: {r: 0, g: 0, b: 0, a: 0}
     - _Top_Color: {r: 0.3018868, g: 0.3018868, b: 0.3018868, a: 1}

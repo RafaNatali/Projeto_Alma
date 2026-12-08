@@ -107,6 +107,52 @@ MonoBehaviour:
   clamp:
     m_OverrideState: 1
     m_Value: 0.05
+--- !u!114 &-7384349720537534196
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bd486065ce11414fa40e631affc4900, type: 3}
+  m_Name: ProbeVolumesOptions
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.ProbeVolumesOptions
+  active: 1
+  normalBias:
+    m_OverrideState: 1
+    m_Value: 0
+  viewBias:
+    m_OverrideState: 1
+    m_Value: 0.1
+  scaleBiasWithMinProbeDistance:
+    m_OverrideState: 1
+    m_Value: 0
+  samplingNoise:
+    m_OverrideState: 1
+    m_Value: 0.1
+  animateSamplingNoise:
+    m_OverrideState: 1
+    m_Value: 1
+  leakReductionMode:
+    m_OverrideState: 1
+    m_Value: 2
+  minValidDotProductValue:
+    m_OverrideState: 1
+    m_Value: 0.1
+  occlusionOnlyReflectionNormalization:
+    m_OverrideState: 1
+    m_Value: 1
+  intensityMultiplier:
+    m_OverrideState: 1
+    m_Value: 1
+  skyOcclusionIntensityMultiplier:
+    m_OverrideState: 1
+    m_Value: 1
+  worldOffset:
+    m_OverrideState: 1
+    m_Value: {x: 0, y: 0, z: 0}
 --- !u!114 &-7274224791359825572
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -214,7 +260,7 @@ MonoBehaviour:
   active: 1
   mode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 3
   neutralHDRRangeReductionMode:
     m_OverrideState: 1
     m_Value: 2
@@ -226,7 +272,7 @@ MonoBehaviour:
     m_Value: 1.193
   agxMidGrey:
     m_OverrideState: 1
-    m_Value: 0.18
+    m_Value: 0.1824
   hueShiftAmount:
     m_OverrideState: 1
     m_Value: 0
@@ -384,52 +430,6 @@ MonoBehaviour:
   m_StepCount:
     m_OverrideState: 1
     m_Value: 4
---- !u!114 &-1410297666881709256
-MonoBehaviour:
-  m_ObjectHideFlags: 3
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6bd486065ce11414fa40e631affc4900, type: 3}
-  m_Name: ProbeVolumesOptions
-  m_EditorClassIdentifier: 
-  active: 1
-  normalBias:
-    m_OverrideState: 1
-    m_Value: 0.33
-  viewBias:
-    m_OverrideState: 1
-    m_Value: 0
-  scaleBiasWithMinProbeDistance:
-    m_OverrideState: 1
-    m_Value: 0
-  samplingNoise:
-    m_OverrideState: 1
-    m_Value: 0.1
-  animateSamplingNoise:
-    m_OverrideState: 1
-    m_Value: 1
-  leakReductionMode:
-    m_OverrideState: 1
-    m_Value: 1
-  minValidDotProductValue:
-    m_OverrideState: 1
-    m_Value: 0.1
-  occlusionOnlyReflectionNormalization:
-    m_OverrideState: 1
-    m_Value: 1
-  intensityMultiplier:
-    m_OverrideState: 1
-    m_Value: 1
-  skyOcclusionIntensityMultiplier:
-    m_OverrideState: 1
-    m_Value: 1
-  worldOffset:
-    m_OverrideState: 1
-    m_Value: {x: 0, y: 0, z: 0}
 --- !u!114 &-1216621516061285780
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -448,10 +448,10 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 0.9
+    m_Value: 0.94
   intensity:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.72
   scatter:
     m_OverrideState: 1
     m_Value: 0.7
@@ -460,7 +460,7 @@ MonoBehaviour:
     m_Value: 65472
   tint:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_Value: {r: 0.9300092, g: 1, b: 0.6509433, a: 1}
   highQualityFiltering:
     m_OverrideState: 1
     m_Value: 0
@@ -499,9 +499,6 @@ MonoBehaviour:
   intensity:
     m_OverrideState: 1
     m_Value: 1
-  transparencyMode:
-    m_OverrideState: 1
-    m_Value: 0
   lightTransportMultiBounce:
     m_OverrideState: 1
     m_Value: 1
@@ -559,24 +556,6 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: 0
   volumePatchWarpingEnabled:
-    m_OverrideState: 1
-    m_Value: 1
-  entityCullingSphereMode:
-    m_OverrideState: 1
-    m_Value: 0
-  entityCullingDistanceMargin:
-    m_OverrideState: 1
-    m_Value: 100
-  entityCullingDistance:
-    m_OverrideState: 1
-    m_Value: 150
-  entityCullingSmallObjectUnit:
-    m_OverrideState: 1
-    m_Value: 0
-  entityCullingMinScreenSize:
-    m_OverrideState: 1
-    m_Value: 16
-  entityCullingMinSolidAngle:
     m_OverrideState: 1
     m_Value: 1
   m_SerializedVersion: 1
@@ -652,11 +631,11 @@ MonoBehaviour:
   - {fileID: -4463884970436517307}
   - {fileID: -6288072647309666549}
   - {fileID: 7518938298396184218}
-  - {fileID: -1410297666881709256}
   - {fileID: -2514280665711630355}
   - {fileID: 1313910899750029074}
   - {fileID: 1943031531058876722}
   - {fileID: -1187353077298445937}
+  - {fileID: -7384349720537534196}
 --- !u!114 &853819529557874667
 MonoBehaviour:
   m_ObjectHideFlags: 3

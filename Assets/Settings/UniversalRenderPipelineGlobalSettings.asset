@@ -70,7 +70,7 @@ MonoBehaviour:
       - rid: 4479852573134159872
       - rid: 4479852573134159873
       - rid: 4479852573134159874
-      - rid: 4479852573134159875
+      - rid: -2
       - rid: 4479852573134159876
       - rid: 4479852573134159877
       - rid: 4479852573134159878
@@ -314,11 +314,6 @@ MonoBehaviour:
       data:
         version: 1
         m_UseExposure: 0
-    - rid: 4479852573134159875
-      type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
-      data:
-        m_Version: 1
-        m_LightFalloffMode: 0
     - rid: 4479852573134159876
       type: {class: URPShadowBiasSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
