@@ -20,13 +20,13 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: 1
   lightTransportMultiBounce:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 1
   lightTransportBouncePatchAllocation:
     m_OverrideState: 0
     m_Value: 0
   lightTransportSampleCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 2
   lightTransportRenderingLayerMask:
     m_OverrideState: 0
@@ -34,40 +34,43 @@ MonoBehaviour:
       serializedVersion: 0
       m_Bits: 4294967295
   lightTransportDefragCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 4
   lightTransportWarmupSampleMultiplier:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 2
   lightTransportPunctualLightCandidateCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 4
-  patchFilteringTemporalSmoothing:
+  lightTransportRayTracingNormalBias:
     m_OverrideState: 0
+    m_Value: 0
+  patchFilteringTemporalSmoothing:
+    m_OverrideState: 1
     m_Value: 0.8
   patchFilteringSpatialEnabled:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 1
   patchFilteringSpatialSampleCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 4
   patchFilteringSpatialRadius:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 1
   patchFilteringPostTemporalEnabled:
     m_OverrideState: 0
     m_Value: 1
   screenFilteringLookupSampleCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 4
   screenFilteringDenoisingPassCount:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 2
   volumeSize:
     m_OverrideState: 1
     m_Value: 160
   volumeResolution:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 32
   volumeCascadeCount:
     m_OverrideState: 0
@@ -100,7 +103,7 @@ MonoBehaviour:
     m_Value: 0.63
   intensity:
     m_OverrideState: 1
-    m_Value: 0.41
+    m_Value: 0.1
   scatter:
     m_OverrideState: 1
     m_Value: 0.5
@@ -242,6 +245,25 @@ MonoBehaviour:
   baseBlendFactor:
     m_OverrideState: 0
     m_Value: 0.95
+--- !u!114 &-2214511000838668148
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f276daaa6a4bdbd48a00b0d6aad77bce, type: 3}
+  m_Name: ExposureVolume
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ExposureVolume
+  active: 0
+  mode:
+    m_OverrideState: 0
+    m_Value: 0
+  fixedExposure:
+    m_OverrideState: 0
+    m_Value: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -262,6 +284,8 @@ MonoBehaviour:
   - {fileID: 2926841496340723873}
   - {fileID: -8157117919266365424}
   - {fileID: -3091457588989658224}
+  - {fileID: -2214511000838668148}
+  - {fileID: 5779418067762998570}
 --- !u!114 &849379129802519247
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -320,10 +344,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5182da28fcdc1ac41a47126f0d404cf8, type: 3}
   m_Name: ScreenSpaceAmbientOcclusionVolumeOverride
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusionVolumeOverride
-  active: 0
+  active: 1
   m_Mode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   m_Quality:
     m_OverrideState: 1
     m_Value: 3
@@ -387,6 +411,73 @@ MonoBehaviour:
   m_StepCount:
     m_OverrideState: 1
     m_Value: 4
+--- !u!114 &5779418067762998570
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06437c1ff663d574d9447842ba0a72e4, type: 3}
+  m_Name: ScreenSpaceLensFlare
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ScreenSpaceLensFlare
+  active: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.71
+  tintColor:
+    m_OverrideState: 0
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  bloomMip:
+    m_OverrideState: 0
+    m_Value: 1
+  firstFlareIntensity:
+    m_OverrideState: 0
+    m_Value: 1
+  secondaryFlareIntensity:
+    m_OverrideState: 0
+    m_Value: 1
+  warpedFlareIntensity:
+    m_OverrideState: 0
+    m_Value: 1
+  warpedFlareScale:
+    m_OverrideState: 0
+    m_Value: {x: 1, y: 1}
+  samples:
+    m_OverrideState: 0
+    m_Value: 1
+  sampleDimmer:
+    m_OverrideState: 0
+    m_Value: 0.5
+  vignetteEffect:
+    m_OverrideState: 0
+    m_Value: 1
+  startingPosition:
+    m_OverrideState: 0
+    m_Value: 1.25
+  scale:
+    m_OverrideState: 0
+    m_Value: 1.5
+  streaksIntensity:
+    m_OverrideState: 0
+    m_Value: 0
+  streaksLength:
+    m_OverrideState: 0
+    m_Value: 0.5
+  streaksOrientation:
+    m_OverrideState: 0
+    m_Value: 0
+  streaksThreshold:
+    m_OverrideState: 0
+    m_Value: 0.25
+  resolution:
+    m_OverrideState: 0
+    m_Value: 4
+  chromaticAberrationIntensity:
+    m_OverrideState: 0
+    m_Value: 0.5
 --- !u!114 &7391319092446245454
 MonoBehaviour:
   m_ObjectHideFlags: 3

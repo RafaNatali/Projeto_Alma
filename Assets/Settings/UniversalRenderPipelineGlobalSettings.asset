@@ -80,6 +80,7 @@ MonoBehaviour:
       - rid: 4479852573134159882
       - rid: 4479852573134159883
       - rid: 4479852573134159884
+      - rid: 463854496675528704
     m_RuntimeSettings:
       m_List: []
   m_AssetVersion: 16
@@ -114,6 +115,11 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 463854496675528704
+      type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
+      data:
+        m_Version: 1
+        m_LightFalloffMode: 0
     - rid: 4479852572695592960
       type: {class: RayTracingRenderPipelineResources, ns: UnityEngine.Rendering.UnifiedRayTracing, asm: Unity.UnifiedRayTracing.Runtime}
       data:
@@ -297,7 +303,7 @@ MonoBehaviour:
         m_Generators:
         - rid: 4479852573134159885
         - rid: 4479852573134159886
-        m_GeometryVersion: 0
+        m_GeometryVersion: 1
     - rid: 4479852573134159873
       type: {class: SurfaceCacheRenderPipelineResourceSet, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
@@ -318,7 +324,7 @@ MonoBehaviour:
       type: {class: URPShadowBiasSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
         m_Version: 1
-        m_DepthBiasMode: 0
+        m_DepthBiasMode: 1
     - rid: 4479852573134159877
       type: {class: ScreenSpaceReflectionPersistentResources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:

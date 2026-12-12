@@ -81,8 +81,6 @@
             
             Vector2 moveInput = gameInput.MoveInput;
             Vector3 moveDir = (rightDir * moveInput.x + forwardDir *moveInput.y).normalized;
-            
-            
             Vector3 actualVelocity = rb.linearVelocity;
             Vector3 horizontalSpeed = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
             Vector3 stopVelocity = new Vector3( 0 , actualVelocity.y,  0);

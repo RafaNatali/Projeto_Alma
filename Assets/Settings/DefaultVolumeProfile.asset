@@ -366,7 +366,7 @@ MonoBehaviour:
   active: 1
   m_Mode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   m_Quality:
     m_OverrideState: 1
     m_Value: 3
@@ -522,6 +522,9 @@ MonoBehaviour:
   lightTransportPunctualLightCandidateCount:
     m_OverrideState: 1
     m_Value: 4
+  lightTransportRayTracingNormalBias:
+    m_OverrideState: 1
+    m_Value: 0
   patchFilteringTemporalSmoothing:
     m_OverrideState: 1
     m_Value: 0.8
@@ -995,16 +998,16 @@ MonoBehaviour:
     m_Value: 2
   upscalingMethod:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0
   marchingMethod:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0
   hitRefinementSteps:
     m_OverrideState: 1
     m_Value: 5
   finalThicknessMultiplier:
     m_OverrideState: 1
-    m_Value: 0.16
+    m_Value: 0.05
   roughnessFilter:
     m_OverrideState: 1
     m_Value: 2
@@ -1040,10 +1043,10 @@ MonoBehaviour:
     m_Value: 1
   maxRaySteps:
     m_OverrideState: 1
-    m_Value: 64
+    m_Value: 32
   objectThickness:
     m_OverrideState: 1
-    m_Value: 0.01
+    m_Value: 0.325
   temporalFiltering:
     m_OverrideState: 1
     m_Value: 0
