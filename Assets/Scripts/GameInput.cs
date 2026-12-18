@@ -9,6 +9,7 @@ public class GameInput : MonoBehaviour
 {
 
     public event EventHandler OnJumpAction;
+    public event EventHandler OnDashAction;
     private PlayerInputActions playerInputActions;
     
     public Vector2 MoveInput { get; private set; }
@@ -30,9 +31,15 @@ public class GameInput : MonoBehaviour
         playerInputActions.Player.Move.started += OnMove;
         playerInputActions.Player.Move.performed += OnMove;
         playerInputActions.Player.Move.canceled += OnMove;
+
+        playerInputActions.Player.Dash.performed += OnDash;
+        
+            
         
         playerInputActions.Player.Jump.performed += OnJump;
 
+        
+        
     }
 
     private void OnDisable()
@@ -42,6 +49,9 @@ public class GameInput : MonoBehaviour
         playerInputActions.Player.Move.started -= OnMove;
         playerInputActions.Player.Move.performed -= OnMove;
         playerInputActions.Player.Move.canceled -= OnMove;
+        
+        playerInputActions.Player.Dash.performed -= OnDash;
+
         
         playerInputActions.Player.Jump.performed -= OnJump;
     }
@@ -60,6 +70,13 @@ public class GameInput : MonoBehaviour
         
         OnJumpAction?.Invoke(this, EventArgs.Empty);
         
+        
+    }
+
+    public void OnDash(InputAction.CallbackContext obj)
+    {
+        
+        OnDashAction?.Invoke(this, EventArgs.Empty);
         
     }
     
