@@ -10,13 +10,14 @@ public class Player : MonoBehaviour
     [SerializeField, ReadOnly] private CharacterController controller;
     [SerializeField] private GameInput gameInput;
     [SerializeField] private Transform cameraPivot;
+    [SerializeField] private Transform playerVisual;
 
     [Header("Movimento")]
     [SerializeField] private float moveAccel = 60f;
     [SerializeField] private float maxSpeed = 20f;
     [SerializeField] private float dragSpeed = 80f;
     [SerializeField] private float overSpeedDecel = 30f;
-    [SerializeField] private float rotateSpeed = 1f;
+    [SerializeField] private float rotateSpeed = 12f;
     [SerializeField, Range(1f, 40f)] private float turnSpeed = 6f;
     private Vector3 lastMoveDir;
 
@@ -59,14 +60,23 @@ public class Player : MonoBehaviour
     private Vector3 velocity;
     private readonly RaycastHit[] groundHitBuffer = new RaycastHit[8];
 
+    public event Action OnDashExecuted;
+
     public bool IsGrounded => isGrounded;
     public bool IsJumping => isJumping;
     public Vector3 Velocity => velocity;
     public float HorizontalSpeed => new Vector3(velocity.x, 0f, velocity.z).magnitude;
+    public float MaxSpeed => maxSpeed;
+    public Transform VisualTransform => playerVisual != null ? playerVisual : transform;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        if (playerVisual == null)
+        {
+            Animator anim = GetComponentInChildren<Animator>();
+            if (anim != null) playerVisual = anim.transform;
+        }
 
         if (Instance != null && Instance != this)
         {
@@ -110,6 +120,7 @@ public class Player : MonoBehaviour
 
         UpdateGroundedState();
         HandleMovement(dt);
+        HandleRotation(dt);
         HandleDash();
         HandleJumpAndGravity(dt);
 
@@ -240,8 +251,10 @@ public class Player : MonoBehaviour
         }
 
         dashDir.Normalize();
+        AlignVisualToCameraImmediate();
         ApplyExternalImpulse(dashDir * dashImpulse, dashControlTime);
         lastDashTime = Time.time;
+        OnDashExecuted?.Invoke();
     }
 
     private void HandleJumpAndGravity(float dt)
@@ -299,8 +312,32 @@ public class Player : MonoBehaviour
         }
     }
 
-    private void HandleRotation()
+    private void HandleRotation(float dt)
     {
+        if (cameraPivot == null || gameInput == null) return;
+
+        // Só rotaciona o mecha quando há input de movimento (frente, strafe lateral ou ré).
+        // Andar para frente alinha com a câmera; strafe lateral e andar de ré mantêm o mecha olhando para frente (direção da câmera).
+        // Quando parado, o mecha não gira para permitir orbitar a câmera livremente.
+        if (gameInput.MoveInput.sqrMagnitude < 0.01f) return;
+
+        Vector3 cameraForward = new Vector3(cameraPivot.forward.x, 0f, cameraPivot.forward.z);
+        if (cameraForward.sqrMagnitude < 0.0001f) return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(cameraForward.normalized, Vector3.up);
+        Transform visual = VisualTransform;
+        float t = 1f - Mathf.Exp(-rotateSpeed * dt);
+        visual.rotation = Quaternion.Slerp(visual.rotation, targetRotation, t);
+    }
+
+    private void AlignVisualToCameraImmediate()
+    {
+        if (cameraPivot == null) return;
+
+        Vector3 cameraForward = new Vector3(cameraPivot.forward.x, 0f, cameraPivot.forward.z);
+        if (cameraForward.sqrMagnitude < 0.0001f) return;
+
+        VisualTransform.rotation = Quaternion.LookRotation(cameraForward.normalized, Vector3.up);
     }
 
     private void OnJump_Action(object sender, EventArgs e)

@@ -1402,6 +1402,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1127687579301560668, guid: 31c17f4027c84d3439ab1bbaca645227, type: 3}
   m_PrefabInstance: {fileID: 1316700558}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &1656660065 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 3585614123096324745, guid: 31c17f4027c84d3439ab1bbaca645227, type: 3}
+  m_PrefabInstance: {fileID: 1316700558}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1871597031
 GameObject:
   m_ObjectHideFlags: 0
@@ -1413,6 +1418,7 @@ GameObject:
   - component: {fileID: 1871597032}
   - component: {fileID: 1871597035}
   - component: {fileID: 1871597036}
+  - component: {fileID: 1871597037}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1453,11 +1459,12 @@ MonoBehaviour:
   controller: {fileID: 1871597036}
   gameInput: {fileID: 168136373}
   cameraPivot: {fileID: 449997851}
+  playerVisual: {fileID: 1316700559}
   moveAccel: 60
   maxSpeed: 20
   dragSpeed: 80
   overSpeedDecel: 30
-  rotateSpeed: 1
+  rotateSpeed: 12
   turnSpeed: 6
   dashImpulse: 30
   dashControlTime: 0.5
@@ -1504,6 +1511,26 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 1.75, z: 0}
+--- !u!114 &1871597037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871597031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca17dbafad2f26c40ae9d1e4638222af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimator
+  player: {fileID: 1871597035}
+  animator: {fileID: 1656660065}
+  moveDampTime: 0.08
+  verticalDampTime: 0.06
+  idleThreshold: 0.02
+  moveXDebug: 0
+  moveYDebug: 0
+  verticalSpeedDebug: 0
 --- !u!1 &2009657832
 GameObject:
   m_ObjectHideFlags: 0
