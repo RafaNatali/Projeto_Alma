@@ -60,3 +60,6 @@ ignore.conf
 
 # Cópias de conflito deixadas pelo Unity Version Control
 *.private.[0-9]*
+
+# Documentação do projeto (ArtDirection, Lore e futuras pastas em Docs — não versionados)
+/Docs/
