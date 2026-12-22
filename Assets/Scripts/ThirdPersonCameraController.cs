@@ -1,11 +1,17 @@
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class ThirdPersonCameraController : MonoBehaviour
 {
+
+    
     [Header("Componentes")]
     [SerializeField] private GameInput gameInput;
     [SerializeField] private Transform cameraPivot;
+    [SerializeField] private Transform followTarget; 
+    [SerializeField] private Vector3 pivotOffset = new Vector3(0f, 1.44f, 0f);
+
     
     [Header("Camera Settings")]
     [SerializeField] [Range(0.1f,10f)] private float mouseLookSensitivity = 1;
@@ -19,7 +25,6 @@ public class ThirdPersonCameraController : MonoBehaviour
   
     [SerializeField] private bool enablePitch;
     [SerializeField] private bool enableYaw;
-    [SerializeField] private bool rotateWithPlayer = false;
 
     [Header("Camera Status")]
     [SerializeField, ReadOnly] private float currentLookSensitivity;
@@ -37,9 +42,19 @@ public class ThirdPersonCameraController : MonoBehaviour
 
     private void LateUpdate()
     {
+        FollowTarget(); 
         GetLookInput();
         HandleCameraLook();
     }
+
+
+    private void FollowTarget()
+    {
+        
+        cameraPivot.position = followTarget.position + pivotOffset;
+        
+    }
+    
     
     private void GetLookInput()
     {
@@ -80,17 +95,10 @@ public class ThirdPersonCameraController : MonoBehaviour
      
         
         Quaternion lookRotation = Quaternion.Euler(currentPitch, currentYaw, 0);
-
-        if (rotateWithPlayer)
-        {
-            cameraPivot.localRotation = lookRotation;
-        }
-
-        else
-        {
-            cameraPivot.rotation = lookRotation;
-        }
+        
             
+        cameraPivot.rotation = lookRotation;
+
     }
 
 

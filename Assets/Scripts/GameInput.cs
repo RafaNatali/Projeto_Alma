@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class GameInput : MonoBehaviour 
+[CreateAssetMenu(fileName = "GameInput", menuName = "Alma/Game Input")] 
+public class GameInput : ScriptableObject
 {
 
     public event EventHandler OnJumpAction;
@@ -16,16 +17,13 @@ public class GameInput : MonoBehaviour
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
     
-
-
-    private void Awake()
-    {
-            playerInputActions = new PlayerInputActions();
-            
-    }
+    
     
     private void OnEnable()
     {
+        
+        playerInputActions = new PlayerInputActions();
+        
         playerInputActions.Player.Enable();
 
         playerInputActions.Player.Move.started += OnMove;
