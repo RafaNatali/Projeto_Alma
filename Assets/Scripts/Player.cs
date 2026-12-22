@@ -278,7 +278,7 @@
 
         public void CalculateDeltaTime()
         {
-            float dt = Time.deltaTime; 
+            dt = Time.deltaTime; 
             if (dt <= 0f) return; 
         }
         
