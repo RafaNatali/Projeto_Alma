@@ -188,3 +188,4 @@ Combate com 32 inimigos, 1920x1080, RTX 3070 e Ryzen 7 3700X.
 - **Mísseis:** saem das asas.
 - **Cadência:** intervalo de 0,14 para 0,09 s, dano de 14 para 10, calor de 0,045 para 0,029 e recoil de 0,8 para 0,55. Dano por segundo de 100 para 111. Superaquece com 35 tiros, em 3,3 s.
 - **Sons:** origem em `Assets/TesteFPS/Audio/ORIGEM.md`. No trecho de tiro da gravação, o grave (até 150 Hz) caiu cerca de 9 dB, e o agudo, onde fica o impacto, subiu cerca de 7 dB.
+- **Linhas do dash:** correm no sentido contrário à direção real do dash. Seguem a posição da câmera, mas não a rotação (`MovementFeel`).

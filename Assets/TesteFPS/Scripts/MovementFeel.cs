@@ -9,8 +9,10 @@ namespace TesteFPS
         [SerializeField] private Player player;
         [Tooltip("Chamas nos pés, nas costas etc.")]
         [SerializeField] private ParticleSystem[] thrusters;
-        [Tooltip("Riscos de velocidade presos à câmera.")]
+        [Tooltip("Riscos de velocidade em volta da câmera. Correm no sentido contrário ao dash.")]
         [SerializeField] private ParticleSystem speedLines;
+        [Tooltip("Distância à frente da câmera onde os riscos aparecem (m).")]
+        [SerializeField] private float linesAhead = 12f;
         [SerializeField] private AudioSource thrusterLoop;
 
         [Tooltip("Rastros dos propulsores, só no dash.")]
@@ -47,6 +49,7 @@ namespace TesteFPS
             assets.Play2D(assets.dash, 0.8f);
             Vector3 dir = new Vector3(player.Velocity.x, 0f, player.Velocity.z);
             if (dir.sqrMagnitude <= 1f) return;
+            speedLines.transform.rotation = Quaternion.LookRotation(dir); // só muda no próximo dash, mesmo se a câmera girar
             // Em 1ª pessoa a onda abre à frente, na direção do dash, e o jogador passa por ela.
             if (ViewModeController.Instance.IsFirstPerson)
                 assets.Vfx(assets.dashBurst, Camera.main.transform.position + dir.normalized * 9f, Quaternion.LookRotation(-dir), 1.6f, 1f);
@@ -93,8 +96,20 @@ namespace TesteFPS
             if (dusty) hoverDust.transform.position = ground.point + Vector3.up * 0.1f;
 
             ParticleSystem.EmissionModule lines = speedLines.emission;
-            lines.rateOverTime = CameraFeel.Instance.DashAmount * 420f;
+            lines.rateOverTime = CameraFeel.Instance.DashAmount * 800f;
             thrusterLoop.volume = Mathf.Lerp(thrusterLoop.volume, power * 0.25f, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        }
+
+        // Os riscos acompanham a posição da câmera, mas não a rotação dela.
+        private void LateUpdate()
+        {
+            Transform cam = Camera.main.transform;
+            Transform lines = speedLines.transform;
+            lines.position = cam.position;
+
+            // Os novos nascem à frente da câmera, para aparecerem na tela em qualquer direção de dash.
+            ParticleSystem.ShapeModule shape = speedLines.shape;
+            shape.position = lines.InverseTransformDirection(cam.forward) * linesAhead + Vector3.back * 6f;
         }
     }
 }
