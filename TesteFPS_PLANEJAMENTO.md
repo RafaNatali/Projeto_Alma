@@ -169,3 +169,14 @@ Mixer em `Assets/TesteFPS/Audio/Mixer_Teste.mixer` (dois cliques abrem a janela 
 - Dash, pulo e míssil usavam um som de 5 s que não sumia. Agora têm até 1 s.
 - Vozes: de 24 para 28 (8 reservadas para explosão, dano e abate). Uma voz livre é usada antes de cortar outra.
 - F3 e a troca de música continuam iguais.
+
+### Desempenho
+Combate com 32 inimigos, 1920x1080, RTX 3070 e Ryzen 7 3700X.
+
+| Modo | Editor | Build de desenvolvimento |
+| --- | --- | --- |
+| FPS | 17,8 ms | 5,5 ms |
+| TPS | 14,8 ms | 4,4 ms |
+
+- O editor custa cerca de 6 ms por quadro. Para saber o desempenho real, meça na build.
+- A câmera do cockpit é o maior custo próprio do modo FPS. O `VolumeDoCockpit` (camada 13, só ela enxerga) desliga os reflexos nela sem mudar a imagem: cerca de 0,5 ms a menos ligando e desligando no editor. É pouco: no combate completo a média quase não mudou.
