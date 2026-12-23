@@ -14,7 +14,8 @@ namespace TesteFPS
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
         [SerializeField] private EnemySpawner spawner;
-        [SerializeField] private CockpitPanel cockpitPanel;
+        [SerializeField] private CockpitHud cockpitHud;
+        [SerializeField] private CockpitView cockpitView;
         [SerializeField] private Font font;
 
         [Header("Sprites (Kenney Crosshair Pack)")]
@@ -23,7 +24,6 @@ namespace TesteFPS
         [SerializeField] private Sprite aimReticle;
         [SerializeField] private Sprite targetMarker;
         [SerializeField] private Sprite missileMarker;
-        [SerializeField] private Sprite hitMarker;
         [SerializeField] private Sprite blip;
 
         [Header("Cores")]
@@ -35,7 +35,7 @@ namespace TesteFPS
         [SerializeField] private float effectiveRange = 45f;
         [SerializeField] private Color missileColor = new Color(1f, 0.75f, 0.2f, 1f);
 
-        private const float ScreenHeight = 1080f; // resolução de referência do Canvas
+        internal const float ScreenHeight = 1080f; // resolução de referência do Canvas
         private RectTransform root;
         private RectTransform cockpitLines;
         private UIArc circle, missileCircle, healthArc, energyArc, fuelArc, heatArc, candidateRing;
@@ -44,11 +44,6 @@ namespace TesteFPS
         private Image lead;
         private float energyDenied;
         private Image centerDot, centerCross, centerAim, target, damageFlash;
-        private readonly List<Image> hits = new List<Image>();
-        private readonly Vector3[] hitPoints = new Vector3[6];
-        private readonly float[] hitTimers = new float[6];
-        private readonly bool[] hitKills = new bool[6];
-        private int nextHit;
         private float vignette, lastVignetteTime = -9f;
         private Text killsText, statusText, lockText, distanceText;
         private readonly UIArc[] damageArcs = new UIArc[4];
@@ -113,18 +108,20 @@ namespace TesteFPS
             BuildRadar();
             Text help = NewText("WASD mover   ESPAÇO pular/planar   SHIFT dash\nESQ atirar   DIR mirar   Q segurar: mísseis   V câmera   F2 efeitos ", Vector2.zero, 20, TextAnchor.LowerCenter, main);
             help.name = "Ajuda";
-            Anchor(help.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 60f));
+            Anchor(help.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 200f));
             helpText = help;
         }
 
         private Text helpText;
         private float effectNotice;
+        private float combatNotice;
 
         private void OnEnable() => Enemy.OnAnyDamaged += EnemyDamaged;
         private void OnDisable() => Enemy.OnAnyDamaged -= EnemyDamaged;
         private void Start()
         {
             PlayerHealth.Instance.OnDamaged += PlayerDamaged;
+            spawner.OnCombatChanged += _ => combatNotice = 1.8f;
             PlayerEnergy.Instance.OnDenied += () => energyDenied = 1f;
         }
 
@@ -154,12 +151,12 @@ namespace TesteFPS
             }
         }
 
-        private void EnemyDamaged(Enemy enemy, bool died)
+        private void EnemyDamaged(EnemyHit hit)
         {
-            ShowHit(enemy.Center, died);
+            bool died = hit.died;
             TesteAssets assets = TesteAssets.Instance;
             if (died) assets.PlayImportant(assets.killConfirm, 0.5f, 0.04f);
-            else assets.Play2D(assets.hitConfirm, 0.22f, 0.04f);
+            else assets.Play2D(assets.hitConfirm, 0.22f, 0.04f, hit.critical ? 1.35f : 1f);
             if (!died) return;
             killPop = 1f;
         }
@@ -173,8 +170,6 @@ namespace TesteFPS
             UpdateRadar();
             UpdateDamageArcs(dt);
 
-            UpdateHits(dt);
-
             // Laranja em vez de vermelho puro, e pulso lento: não vira pisca-pisca.
             vignette = Mathf.MoveTowards(vignette, 0f, dt / 0.6f);
             float low = Mathf.Clamp01(1f - PlayerHealth.Instance.Normalized / 0.3f) * (0.16f + 0.04f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f));
@@ -187,44 +182,24 @@ namespace TesteFPS
             UpdateStatus(dt);
 
             killPop = Mathf.MoveTowards(killPop, 0f, dt / 0.2f);
+            killsText.enabled = !ViewModeController.Instance.ShowsCockpit; // no cockpit o canto é do radar
             killsText.text = "ABATES  " + spawner.Kills.ToString("000");
             killsText.rectTransform.localScale = Vector3.one * (1f + killPop * 0.18f);
             if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) effectNotice = 1.2f;
             effectNotice -= dt;
-            statusText.text = PlayerHealth.IsDead ? "MECHA DESTRUÍDO" : effectNotice > 0f ? "EFEITOS " + Mathf.RoundToInt(CameraFeel.Instance.EffectScale * 100f) + "%" : "";
+            combatNotice -= dt;
+            statusText.text = PlayerHealth.IsDead ? "MECHA DESTRUÍDO" : combatNotice > 0f ? (spawner.InCombat ? "COMBATE INICIADO" : "MODO TREINO") : effectNotice > 0f ? "EFEITOS " + Mathf.RoundToInt(CameraFeel.Instance.EffectScale * 100f) + "%" : "";
 
             bool cockpit = ViewModeController.Instance.ShowsCockpit;
             cockpitLines.gameObject.SetActive(cockpit);
             statusGroup.gameObject.SetActive(!cockpit);
-            Transform radarParent = cockpit ? cockpitPanel.RadarSlot : root;
+            Transform radarParent = cockpit ? cockpitHud.RadarSlot : root;
             if (radar.parent != radarParent) MoveRadar(radarParent, cockpit);
+            cockpitLines.anchoredPosition = cockpitView.GlassOffset;
             cockpitLines.localRotation = Quaternion.Euler(0f, 0f, -Player.Instance.transform.InverseTransformDirection(Player.Instance.Velocity).x * 0.12f);
 
             hintTimer -= dt;
             helpText.color = new Color(main.r, main.g, main.b, Mathf.Clamp01(hintTimer) * 0.8f);
-        }
-
-        private void ShowHit(Vector3 point, bool died)
-        {
-            hitPoints[nextHit] = point;
-            hitTimers[nextHit] = 1f;
-            hitKills[nextHit] = died;
-            nextHit = (nextHit + 1) % hitTimers.Length;
-        }
-
-        // O X aparece em cima de quem foi atingido, inclusive por míssil.
-        private void UpdateHits(float dt)
-        {
-            for (int i = 0; i < hitTimers.Length; i++)
-            {
-                bool kill = hitKills[i];
-                hitTimers[i] = Mathf.MoveTowards(hitTimers[i], 0f, dt / (kill ? 0.35f : 0.12f));
-                Image mark = Pooled(hits, i, "Acerto", hitMarker, Color.white, 70f);
-                mark.enabled = hitTimers[i] > 0f;
-                mark.color = kill ? new Color(locked.r, locked.g, locked.b, hitTimers[i]) : new Color(1f, 1f, 1f, hitTimers[i]);
-                mark.rectTransform.localScale = Vector3.one * ((kill ? 1.5f : 1f) * (0.8f + 0.3f * hitTimers[i]));
-                mark.rectTransform.anchoredPosition = ToCanvas(hitPoints[i]);
-            }
         }
 
         private void UpdateStatus(float dt)
@@ -246,7 +221,7 @@ namespace TesteFPS
             float heat = weapons.Temperature;
             heatArc.Set(236f, heat);
             heatArc.color = weapons.IsOverheated ? (blink ? locked : missileColor) : CockpitPanel.HeatColor(heat, main, missileColor, locked);
-            heatText.text = weapons.IsOverheated ? "SUPERAQUECIDA" : heat > 0.7f ? "CALOR " + Mathf.RoundToInt(heat * 100f) + "%" : "";
+            heatText.text = weapons.IsOverheated ? "SUPERAQUECIDA" : heat > 0.7f && !ViewModeController.Instance.ShowsCockpit ? "CALOR " + Mathf.RoundToInt(heat * 100f) + "%" : "";
             heatText.color = heatArc.color;
         }
 
@@ -254,7 +229,7 @@ namespace TesteFPS
         {
             radar.SetParent(parent, false);
             radar.localRotation = Quaternion.identity;
-            radar.localScale = Vector3.one * (cockpit ? 0.9f : 1f);
+            radar.localScale = Vector3.one * (cockpit ? 0.7f : 1f);
             if (cockpit) Anchor(radar, Vector2.one * 0.5f, Vector2.zero);
             else Anchor(radar, new Vector2(0f, 1f), new Vector2(160f, -160f));
         }
@@ -362,7 +337,6 @@ namespace TesteFPS
             Tick(NewArc("Arco E", cockpitLines, thin, 620f, 2f, 142f, 62f), 31, 12f);
             NewArc("Arco D2", cockpitLines, thin, 645f, 6f, -14f, 28f);
             NewArc("Arco E2", cockpitLines, thin, 645f, 6f, 166f, 28f);
-            NewArc("Detalhe D", cockpitLines, accent, 600f, 4f, 22f, 10f);
             NewArc("Detalhe E", cockpitLines, accent, 600f, 4f, 148f, 10f);
             UIArc top = NewArc("Arco topo", cockpitLines, thin, 420f, 2f, 215f, 110f);
             top.rectTransform.anchoredPosition = new Vector2(0f, 760f);

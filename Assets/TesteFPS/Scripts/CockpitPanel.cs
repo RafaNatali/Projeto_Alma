@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // Painel físico na parte de baixo do cockpit. Mostra os mesmos dados que em 3ª pessoa ficam no HUD.
+    // Painel físico na parte de baixo do cockpit: energia, propulsor e mísseis. O resto fica no vidro (CockpitHud).
     [DefaultExecutionOrder(190)]
     public class CockpitPanel : MonoBehaviour
     {
@@ -15,40 +15,27 @@ namespace TesteFPS
         }
 
         [SerializeField] private Font font;
-        [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
         [SerializeField] private Color main = new Color(0.55f, 1f, 0.92f, 1f);
         [SerializeField] private Color warning = new Color(1f, 0.75f, 0.2f, 1f);
         [SerializeField] private Color danger = new Color(1f, 0.35f, 0.2f, 1f);
 
-        public RectTransform RadarSlot { get; private set; }
-
-        private const float BarWidth = 300f;
-        private Bar health, energy, fuel, heat;
-        private UIArc dashArc;
-        private Text dashText, missileText;
+        private const float BarWidth = 360f;
+        private Bar energy, fuel;
+        private Text missileText;
         private float denied;
 
         private void Awake()
         {
-            RectTransform root = (RectTransform)transform;
-            RadarSlot = HudController.NewRect("Radar", root);
-            RadarSlot.anchoredPosition = new Vector2(-335f, 0f);
-
-            health = NewBar("BLINDAGEM", 72f);
-            energy = NewBar("ENERGIA", 24f);
-            fuel = NewBar("PROPULSOR", -24f);
-            heat = NewBar("CALOR", -72f);
+            // Só a metade de cima do painel aparece na tela.
+            energy = NewBar("ENERGIA", 86f);
+            fuel = NewBar("PROPULSOR", 44f);
             // Cada divisão da barra de energia vale um dash.
             for (int i = 1; i < 4; i++)
-                HudController.NewImage("Divisão", energy.fill.parent, null, new Color(0f, 0.05f, 0.06f, 1f), new Vector2(4f, 22f)).rectTransform.anchoredPosition = new Vector2(BarWidth * (i / 4f - 0.5f), 0f);
+                HudController.NewImage("Divisão", energy.fill.parent, null, new Color(0f, 0.05f, 0.06f, 1f), new Vector2(5f, 28f)).rectTransform.anchoredPosition = new Vector2(BarWidth * (i / 4f - 0.5f), 0f);
 
-            HudController.NewArc("Dash fundo", root, new Color(main.r, main.g, main.b, 0.18f), 40f, 9f, 90f, -360f).rectTransform.anchoredPosition = new Vector2(355f, 48f);
-            dashArc = HudController.NewArc("Dash", root, main, 40f, 9f, 90f, -360f);
-            dashArc.rectTransform.anchoredPosition = new Vector2(355f, 48f);
-            dashText = NewText("DASH", new Vector2(355f, 48f), 17, TextAnchor.MiddleCenter);
-            NewText("MÍSSEIS", new Vector2(355f, -30f), 18, TextAnchor.MiddleCenter);
-            missileText = NewText("", new Vector2(355f, -64f), 36, TextAnchor.MiddleCenter);
+            NewText("MÍSSEIS", new Vector2(395f, 88f), 24, TextAnchor.MiddleCenter);
+            missileText = NewText("", new Vector2(395f, 46f), 44, TextAnchor.MiddleCenter);
         }
 
         private void OnEnable()
@@ -68,20 +55,9 @@ namespace TesteFPS
             denied = Mathf.MoveTowards(denied, 0f, Time.unscaledDeltaTime / 0.5f);
             bool blink = Mathf.Repeat(Time.unscaledTime * 5f, 1f) < 0.5f;
 
-            float life = PlayerHealth.Instance.Normalized;
-            Set(health, life, life < 0.3f ? (blink ? danger : warning) : main);
-
             PlayerEnergy reserve = PlayerEnergy.Instance;
             Set(energy, reserve.Normalized, denied > 0f && blink ? danger : reserve.CanDash ? main : warning);
             Set(fuel, Player.Instance.FuelNormalized, main);
-
-            float temperature = weapons.Temperature;
-            Set(heat, temperature, weapons.IsOverheated ? (blink ? danger : warning) : HeatColor(temperature, main, warning, danger));
-            if (weapons.IsOverheated) heat.value.text = "ERRO";
-
-            bool dashReady = Player.Instance.DashReady >= 1f && reserve.CanDash;
-            dashArc.Set(40f, Mathf.Min(Player.Instance.DashReady, reserve.Normalized / reserve.DashFraction));
-            dashArc.color = dashText.color = dashReady ? main : warning;
 
             int count = missiles.IsLocking ? missiles.Locks.Count : Mathf.Min(missiles.MaxLocks, reserve.AffordableMissiles);
             missileText.text = count.ToString();
@@ -103,14 +79,14 @@ namespace TesteFPS
 
         private Bar NewBar(string label, float y)
         {
-            Image back = HudController.NewImage(label, transform, null, new Color(main.r, main.g, main.b, 0.14f), new Vector2(BarWidth, 22f));
-            back.rectTransform.anchoredPosition = new Vector2(55f, y);
+            Image back = HudController.NewImage(label, transform, null, new Color(main.r, main.g, main.b, 0.14f), new Vector2(BarWidth, 28f));
+            back.rectTransform.anchoredPosition = new Vector2(5f, y);
             Image fill = HudController.NewImage("Valor", back.transform, null, main, Vector2.zero);
             fill.rectTransform.anchorMin = Vector2.zero;
             fill.rectTransform.anchorMax = Vector2.one;
             fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
-            NewText(label, new Vector2(-106f, y), 20, TextAnchor.MiddleRight);
-            return new Bar { fill = fill.rectTransform, image = fill, value = NewText("", new Vector2(215f, y), 20, TextAnchor.MiddleLeft) };
+            NewText(label, new Vector2(-190f, y), 26, TextAnchor.MiddleRight);
+            return new Bar { fill = fill.rectTransform, image = fill, value = NewText("", new Vector2(200f, y), 26, TextAnchor.MiddleLeft) };
         }
 
         private Text NewText(string content, Vector2 position, int size, TextAnchor anchor) => HudController.NewText(transform, font, content, position, size, anchor, main);

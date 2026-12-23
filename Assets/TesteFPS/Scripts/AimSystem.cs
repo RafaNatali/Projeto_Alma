@@ -145,6 +145,11 @@ namespace TesteFPS
             Vector3 toTarget = AssistTarget.Center - cam.transform.position;
             Vector3 toLead = toTarget + AssistTarget.Velocity * (toTarget.magnitude / weapons.BulletSpeed);
             float angle = Mathf.Min(Vector3.Angle(cam.transform.forward, toTarget), Vector3.Angle(cam.transform.forward, toLead));
+            if (AssistTarget.IsCritical(AimPoint)) // mira na cabeça: a assistência não puxa para o corpo
+            {
+                TargetVelocity = AssistTarget.Velocity;
+                return;
+            }
             if (angle > bulletAssistAngle) return;
             AimPoint = AssistTarget.Center;
             TargetVelocity = AssistTarget.Velocity;
@@ -171,10 +176,12 @@ namespace TesteFPS
         private Enemy FindClosest(float radius, Enemy current)
         {
             Enemy best = null;
-            float bestScore = radius;
+            float bestScore = float.PositiveInfinity;
             foreach (Enemy enemy in Enemy.Active)
             {
                 float score = ScreenOffset(enemy.Center).magnitude;
+                if (score > radius * (enemy == current ? 1.33f : 1f)) continue;
+                score += Vector3.Distance(cam.transform.position, enemy.Center) * 0.002f; // alinhados: escolhe o da frente
                 if (enemy == current) score *= 0.75f;
                 if (score < bestScore && CanLock(enemy))
                 {

@@ -94,3 +94,27 @@ Amostra pequena: serve para comparar perto e longe, não para comparar FPS com T
 | Manual, cruzando a 11 m/s, 40 m | 11/14 | 12/14 |
 
 24 inimigos e uma salva, no editor: 67 fps em FPS e 75 fps em TPS.
+
+## 9. Rodada 3: interface de cockpit menor e playground de teste
+
+### Interface em primeira pessoa
+- O painel de baixo ficou só com energia, propulsor e mísseis. O resto foi para o vidro (`CockpitHud`): blindagem no topo, radar à direita, círculo do dash à esquerda e a silhueta da arma, que enche conforme o calor.
+- As molduras agora são linhas finas nas bordas, com o centro livre.
+- O contador de abates só aparece em terceira pessoa.
+
+### Bonecos de treino (`TrainingDummy`)
+- Três tipos com personagens da Kenney: leve (70 de vida), comum (140) e pesado (360).
+- Ficam parados em idle, inclinam ao levar tiro, caem e explodem ao morrer e voltam depois de 3 segundos.
+- Tiro na cabeça causa 1,5x de dano.
+- Os drones antigos continuam no projeto: desligue `trainingMode` no `EnemySpawner`.
+
+### Leitura do combate
+- `EnemyHealthBars`: ícone, nome e barra vermelha acima da cabeça, com o pedaço perdido sumindo aos poucos.
+- `HitFeedback`: números de dano (branco no corpo, amarelo na cabeça, laranja no míssil), hit marker e caveira no abate.
+
+### Arena
+- 240 x 240 m em blocos de prototipação: pista de tiro (20, 40, 60 e 80 m), grupo para mísseis, altura, cobertura e corredor de dash.
+- `CombatButton`: um tiro começa o combate (vermelho) e outro volta ao treino (verde). Se o jogador morrer, o treino volta sozinho. A mira automática e os mísseis ignoram o botão.
+
+### Mira automática
+- Entre inimigos alinhados na tela, ela agora prefere o que está mais perto.

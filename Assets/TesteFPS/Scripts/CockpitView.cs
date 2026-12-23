@@ -35,6 +35,10 @@ namespace TesteFPS
         [Tooltip("Quanto a velocidade empurra a cabine (unidades do cockpit).")]
         [SerializeField] private float inertia = 0.0022f;
 
+        public float Appear => appear;
+        // Quanto a cabine saiu do lugar, em pixels do HUD: o que está projetado no vidro acompanha.
+        public Vector2 GlassOffset { get; private set; }
+
         private Vector2 sway;
         private Vector3 offset;
         private float appear;
@@ -150,6 +154,7 @@ namespace TesteFPS
             Vector3 noise = new Vector3(Mathf.PerlinNoise(t, 3.1f) - 0.5f, Mathf.PerlinNoise(7.7f, t) - 0.5f, Mathf.PerlinNoise(t, t * 0.3f) - 0.5f) * 2f;
             rig.localPosition = offset * 0.25f + vibration + slide + noise * (0.03f * shake) + Vector3.down * (CameraFeel.Instance.LandingDip * 0.2f);
             rig.localRotation = Quaternion.Euler(sway.y * 0.15f, sway.x * 0.15f, -local.x * 0.06f) * Quaternion.Euler(noise * (1.6f * shake));
+            GlassOffset = Vector2.ClampMagnitude((Vector2)rig.localPosition * 700f + new Vector2(sway.x, -sway.y) * 1.5f, 34f);
             arms.localPosition = offset * 2.5f + slide * 1.5f + Vector3.down * ((1f - enter) * 1.6f);
             UpdateScreens(dt);
             arms.localRotation = Quaternion.Euler(sway.y, sway.x, sway.x * 0.5f);

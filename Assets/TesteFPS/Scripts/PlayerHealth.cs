@@ -62,6 +62,7 @@ namespace TesteFPS
             Player.Instance.enabled = false; // sem controle enquanto está destruído
             yield return new WaitForSeconds(3f);
             Player.Instance.enabled = true;
+            spawner.SetCombat(false);
             spawner.ClearAll();
             health = maxHealth;
             PlayerEnergy.Instance.Refill();

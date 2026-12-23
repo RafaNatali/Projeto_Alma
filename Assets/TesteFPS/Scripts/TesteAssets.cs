@@ -34,8 +34,11 @@ namespace TesteFPS
         public AudioClip[] missileLaunch;
         public AudioClip lockTick;
         public AudioClip[] enemyCharge;
+        public AudioClip[] enemyShot;
         public AudioClip shotLow;
         public AudioClip locksFull;
+        public AudioClip combatOn;
+        public AudioClip combatOff;
         public AudioClip heatWarning;
         public AudioClip overheat;
         public AudioClip weaponReady;

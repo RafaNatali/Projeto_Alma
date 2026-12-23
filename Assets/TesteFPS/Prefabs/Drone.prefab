@@ -61,7 +61,7 @@ Transform:
   m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6751154005675206190}
+  - {fileID: 4967408548085461715}
   m_Father: {fileID: 374776128996328562}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4789168291556603686
@@ -131,7 +131,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f08d0573ca7c2e3408ba85fb05343713, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.Enemy
+  displayName: DRONE
+  icon: {fileID: 0}
   maxHealth: 30
+  criticalMultiplier: 1
   speed: 11
   hoverHeight: 2.2
   keepDistance: 0
@@ -142,8 +145,8 @@ MonoBehaviour:
   body: {fileID: 3959552439337600136}
   visual: {fileID: 374776128996328562}
   renderers:
-  - {fileID: 5619302732635970881}
---- !u!1001 &6501601035805819333
+  - {fileID: 6099258305803225532}
+--- !u!1001 &4856427123207968056
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -216,13 +219,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3596094e1fa465b45b6b1999ad343183, type: 3}
---- !u!23 &5619302732635970881 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 3596094e1fa465b45b6b1999ad343183, type: 3}
-  m_PrefabInstance: {fileID: 6501601035805819333}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6751154005675206190 stripped
+--- !u!4 &4967408548085461715 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3596094e1fa465b45b6b1999ad343183, type: 3}
-  m_PrefabInstance: {fileID: 6501601035805819333}
+  m_PrefabInstance: {fileID: 4856427123207968056}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6099258305803225532 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 3596094e1fa465b45b6b1999ad343183, type: 3}
+  m_PrefabInstance: {fileID: 4856427123207968056}
   m_PrefabAsset: {fileID: 0}

@@ -5,6 +5,18 @@ namespace TesteFPS
 {
     public class EnemySpawner : MonoBehaviour
     {
+        [Header("Treino")]
+        [Tooltip("Ligado: bonecos parados que voltam depois de cair. Desligado: drones que perseguem e atiram.")]
+        [SerializeField] private bool trainingMode = true;
+        [SerializeField] private Enemy[] dummyPrefabs;
+        [Tooltip("Onde fica cada boneco. Pode mover na cena.")]
+        [SerializeField] private Transform[] spots;
+        [Tooltip("Tipo do boneco em cada ponto: 0 leve, 1 comum, 2 pesado.")]
+        [SerializeField] private int[] spotTypes;
+        [Tooltip("Tempo até o boneco voltar (s).")]
+        [SerializeField] private float respawnDelay = 3f;
+
+        [Header("Combate")]
         [SerializeField] private Enemy[] prefabs;
         [Tooltip("Chance de cada tipo, na mesma ordem.")]
         [SerializeField] private float[] weights;
@@ -17,22 +29,68 @@ namespace TesteFPS
         [SerializeField] private float minDistance = 26f;
 
         public int Kills { get; private set; }
+        public bool InCombat { get; private set; }
+        public event Action<bool> OnCombatChanged;
 
+        private Enemy[] standing; // quem está em cada ponto
+        private float[] waiting;
         private float timer = 1.5f;
         private float elapsed;
 
+        private void Awake()
+        {
+            standing = new Enemy[spots.Length];
+            waiting = new float[spots.Length];
+        }
+
         private void OnEnable() => Enemy.OnAnyDamaged += EnemyDamaged;
         private void OnDisable() => Enemy.OnAnyDamaged -= EnemyDamaged;
-        private void EnemyDamaged(Enemy enemy, bool died) { if (died) Kills++; }
+        private void EnemyDamaged(EnemyHit hit) { if (hit.died) Kills++; }
+
+        // Ligado e desligado pelo botão da arena. Ao desligar, todos voltam inteiros para o lugar.
+        public void SetCombat(bool value)
+        {
+            if (InCombat == value) return;
+            InCombat = value;
+            TesteAssets assets = TesteAssets.Instance;
+            assets.Play2D(value ? assets.combatOn : assets.combatOff, 0.6f, 0f);
+            OnCombatChanged?.Invoke(value);
+            if (value) return;
+            int kills = Kills;
+            ClearAll();
+            Kills = kills;
+        }
 
         private void Update()
         {
+            if (trainingMode)
+            {
+                UpdateDummies();
+                return;
+            }
+
             elapsed += Time.deltaTime;
             timer -= Time.deltaTime;
             int limit = Mathf.Min(maxCount, startCount + (int)(elapsed / growEvery));
             if (timer > 0f || Enemy.Active.Count >= limit || PlayerHealth.IsDead) return;
             timer = spawnInterval;
             SpawnOne();
+        }
+
+        private void UpdateDummies()
+        {
+            for (int i = 0; i < spots.Length; i++)
+            {
+                // O pool reaproveita os objetos: confere se o boneco ainda é o deste ponto.
+                if (standing[i] != null && standing[i].isActiveAndEnabled && standing[i].Spot == i) continue;
+                waiting[i] -= Time.deltaTime;
+                if (waiting[i] > 0f) continue;
+                waiting[i] = respawnDelay; // vale para a próxima queda
+                Enemy prefab = dummyPrefabs[spotTypes[i]];
+                standing[i] = TesteAssets.Instance.Get(prefab, spots[i].position, spots[i].rotation);
+                standing[i].Spawn(prefab.gameObject, i);
+                if (standing[i] is TrainingDummy dummy) dummy.Spawner = this;
+            }
         }
 
         public Enemy SpawnOne()
@@ -70,6 +128,7 @@ namespace TesteFPS
         public void ClearAll()
         {
             for (int i = Enemy.Active.Count - 1; i >= 0; i--) Destroy(Enemy.Active[i].gameObject);
+            Array.Clear(waiting, 0, waiting.Length);
             Kills = 0;
             elapsed = 0f;
             timer = 2f;
