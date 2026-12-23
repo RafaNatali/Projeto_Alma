@@ -17,6 +17,8 @@ namespace TesteFPS
         [SerializeField] private Transform tpsMuzzle;
         [Tooltip("Ponta da arma vista do cockpit.")]
         [SerializeField] private Transform fpsMuzzle;
+        [Tooltip("Câmera do cockpit. Tem outro FOV, então a ponta da arma precisa ser convertida para a câmera do cenário.")]
+        [SerializeField] private Camera cockpitCamera;
 
         [Header("Arma")]
         // Versão anterior, para comparar: 0.10 s, dano 10, calor 0.032, recoil 0.55 e 0.25. O dano por segundo é o mesmo.
@@ -109,29 +111,36 @@ namespace TesteFPS
             OnOverheated?.Invoke();
         }
 
+        // Mesmo ponto da tela, visto pela câmera do cenário, 1 m à frente dela.
+        private Vector3 CockpitMuzzleInWorld()
+        {
+            Vector3 screen = cockpitCamera.WorldToViewportPoint(fpsMuzzle.position);
+            return Camera.main.ViewportToWorldPoint(new Vector3(screen.x, screen.y, 1f));
+        }
+
         private void Fire()
         {
             bool firstPerson = ViewModeController.Instance.ShowsCockpit;
             Transform muzzle = firstPerson ? fpsMuzzle : tpsMuzzle;
+            Vector3 origin = firstPerson ? CockpitMuzzleInWorld() : muzzle.position;
 
             // Antecipação: mira onde o inimigo vai estar quando a bala chegar.
             Vector3 point = aim.AimPoint;
-            point += aim.TargetVelocity * (Vector3.Distance(muzzle.position, point) / bulletSpeed);
+            point += aim.TargetVelocity * (Vector3.Distance(origin, point) / bulletSpeed);
 
             float spread = aim.IsAiming ? aimSpread : hipSpread + spreadBloom * Heat;
             if (aim.AutoTarget != null && !aim.IsLocked) spread *= preLockSpread;
             Vector2 offset = UnityEngine.Random.insideUnitCircle * spread;
-            Quaternion rotation = Quaternion.LookRotation(point - muzzle.position) * Quaternion.Euler(offset.y, offset.x, 0f);
+            Quaternion rotation = Quaternion.LookRotation(point - origin) * Quaternion.Euler(offset.y, offset.x, 0f);
 
             TesteAssets assets = TesteAssets.Instance;
-            Projectile bullet = assets.Get(assets.playerBullet, muzzle.position, rotation);
+            Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
             bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, damage);
 
-            assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.08f : 0.8f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
-            // Laser + grave curto. Quente, o som sobe de tom.
-            float pitch = 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature);
-            assets.Play2D(assets.shot, 0.3f * assets.DuckLevel, 0.06f, pitch);
-            assets.Play2D(assets.shotLow, 0.15f * assets.DuckLevel, 0.08f, 1.4f * pitch);
+            GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
+            foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
+            // Quente, o som sobe um pouco de tom.
+            assets.Play2D(assets.shot, 0.62f * assets.DuckLevel, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
 
             float steady = aim.IsAiming ? 0.6f : 1f;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);

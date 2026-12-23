@@ -4,43 +4,78 @@ using UnityEngine;
 namespace TesteFPS
 {
     // Lê o estado do Player e passa para o Animator. O Player não sabe que animação existe.
+    // Os clipes fazem as poses. Aqui ficam as partes que dependem do momento: inclinação, braço da arma, coice e cabeça.
     [DefaultExecutionOrder(20)]
     public class PlayerAnimator : MonoBehaviour
     {
         private static readonly int MoveX = Animator.StringToHash("MoveX");
         private static readonly int MoveY = Animator.StringToHash("MoveY");
+        private static readonly int Moving = Animator.StringToHash("Moving");
+        private static readonly int DashX = Animator.StringToHash("DashX");
+        private static readonly int DashY = Animator.StringToHash("DashY");
         private static readonly int VerticalSpeed = Animator.StringToHash("VerticalSpeed");
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int Hovering = Animator.StringToHash("Hovering");
         private static readonly int Dash = Animator.StringToHash("Dash");
-        private static readonly int Fire = Animator.StringToHash("FireR");
+        private static readonly int Land = Animator.StringToHash("Land");
         private static readonly int Missile = Animator.StringToHash("Missile");
 
+        [Header("Componentes")]
         [SerializeField] private Animator animator;
         [SerializeField] private Player player;
         [SerializeField] private AimSystem aim;
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
-        [Tooltip("Braço da arma: aponta para a mira.")]
-        [SerializeField] private Transform weaponArm;
-        [Tooltip("Depois do último tiro, os braços ficam levantados por este tempo (s).")]
-        [SerializeField] private float armsHoldTime = 0.9f;
-
-        [Tooltip("Corpo inteiro: inclina no dash e cede a cada míssil.")]
+        [Tooltip("Gira a partir dos pés: inclina o corpo inteiro.")]
         [SerializeField] private Transform bodyRoot;
-        [Tooltip("Inclinação máxima no dash (graus).")]
-        [SerializeField] private float dashLean = 12f;
+        [SerializeField] private Transform chest;
+        [SerializeField] private Transform head;
 
-        private Vector2 lean;         // x = frente, y = lado (graus)
-        private Vector2 leanVelocity;
-        private int armsLayer;
-        private float armsWeight;
+        [Header("Inclinação ao acelerar e frear")]
+        [Tooltip("Graus para cada m/s² de aceleração.")]
+        [SerializeField] private float leanPerAcceleration = 0.16f;
+        [SerializeField] private float maxLean = 9f;
+        [Tooltip("Graus para cada grau/s de giro.")]
+        [SerializeField] private float leanPerTurn = 0.025f;
 
-        private void Awake() => armsLayer = animator.GetLayerIndex("Bracos");
+        [Header("Braço da arma")]
+        [SerializeField] private Transform weaponUpperArm;
+        [SerializeField] private Transform weaponForearm;
+        [Tooltip("Braço caído, um pouco à frente do ombro (graus).")]
+        [SerializeField] private float upperArmForward = 17f;
+        [Tooltip("Cotovelo aberto para fora do corpo (graus).")]
+        [SerializeField] private float upperArmOut = 12f;
+        [Tooltip("Sem atirar, a arma aponta para a frente e um pouco para baixo (graus).")]
+        [SerializeField] private float restPitch = 7f;
+        [Tooltip("Depois do último tiro, a arma continua apontada por este tempo (s).")]
+        [SerializeField] private float aimHoldTime = 0.9f;
+        [Tooltip("Limite do giro da arma em relação ao corpo (graus).")]
+        [SerializeField] private float maxAimAngle = 75f;
+
+        [Header("Coice")]
+        [Tooltip("Quanto o cotovelo recua por tiro (graus).")]
+        [SerializeField] private float kickBack = 13f;
+        [Tooltip("Quanto a ponta da arma sobe por tiro (graus).")]
+        [SerializeField] private float kickUp = 6f;
+
+        private Vector2 lean, leanVelocity; // x = frente, y = lado (graus)
+        private Vector2 drag, dragVelocity; // atraso da arma: x = vertical, y = horizontal (graus)
+        private float kick, kickVelocity;   // 0 a 1
+        private Vector3 lastVelocity;
+        private float lastYaw;
+        private float aimWeight;
+        private int landLayer;
+
+        private void Awake()
+        {
+            landLayer = animator.GetLayerIndex("Pouso");
+            lastYaw = player.transform.eulerAngles.y;
+        }
 
         private void OnEnable()
         {
             player.OnDashExecuted += Player_Dash;
+            player.OnLanded += Player_Landed;
             weapons.OnFired += Weapons_Fired;
             missiles.OnLaunched += Missiles_Launched;
             missiles.OnMissileFired += Missile_Fired;
@@ -49,6 +84,7 @@ namespace TesteFPS
         private void OnDisable()
         {
             player.OnDashExecuted -= Player_Dash;
+            player.OnLanded -= Player_Landed;
             weapons.OnFired -= Weapons_Fired;
             missiles.OnLaunched -= Missiles_Launched;
             missiles.OnMissileFired -= Missile_Fired;
@@ -56,43 +92,101 @@ namespace TesteFPS
 
         private void Player_Dash(object sender, EventArgs e)
         {
-            animator.SetTrigger(Dash);
             Vector3 dir = player.transform.InverseTransformDirection(player.Velocity);
-            leanVelocity += new Vector2(dir.z, -dir.x).normalized * (dashLean * 30f);
+            Vector2 flat = new Vector2(dir.x, dir.z).normalized;
+            animator.SetFloat(DashX, flat.x);
+            animator.SetFloat(DashY, flat.y);
+            animator.SetTrigger(Dash);
         }
 
-        private void Missile_Fired() => leanVelocity.x -= 2f * 30f;
-        private void Weapons_Fired() => animator.SetTrigger(Fire);
+        private void Player_Landed(object sender, float fallSpeed)
+        {
+            if (fallSpeed < 5f) return;
+            animator.SetLayerWeight(landLayer, Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(5f, 25f, fallSpeed)));
+            animator.SetTrigger(Land);
+        }
+
+        private void Weapons_Fired() => kickVelocity = 34f;
+        private void Missile_Fired() => leanVelocity.x -= 45f;
         private void Missiles_Launched() => animator.SetTrigger(Missile);
 
         private void Update()
         {
             Vector3 local = player.transform.InverseTransformDirection(player.Velocity) / player.MaxSpeed;
-            animator.SetFloat(MoveX, local.x, 0.1f, Time.deltaTime);
-            animator.SetFloat(MoveY, local.z, 0.1f, Time.deltaTime);
+            local = Vector3.ClampMagnitude(new Vector3(local.x, 0f, local.z), 1f);
+            animator.SetFloat(MoveX, local.x, 0.08f, Time.deltaTime);
+            animator.SetFloat(MoveY, local.z, 0.08f, Time.deltaTime);
+            animator.SetFloat(Moving, local.magnitude);
             animator.SetFloat(VerticalSpeed, player.Velocity.y);
             animator.SetBool(Grounded, player.IsGrounded);
             animator.SetBool(Hovering, player.IsHovering);
-
-            bool raised = aim.IsAiming || Time.time - weapons.LastFireTime < armsHoldTime;
-            armsWeight = Mathf.MoveTowards(armsWeight, raised ? 1f : 0f, Time.deltaTime / (raised ? 0.07f : 0.3f));
-            animator.SetLayerWeight(armsLayer, Mathf.SmoothStep(0f, 1f, armsWeight));
         }
 
-        // Depois do Animator: a pose aponta para a frente, e aqui os braços giram até o ponto de mira. O coice da animação continua.
+        // Depois do Animator: soma por cima da pose do clipe.
         private void LateUpdate()
         {
-            // Mola: inclina rápido, volta passando um pouco do ponto. O corpo reage, o comando não atrasa.
-            float dt = Time.deltaTime;
-            leanVelocity += (-190f * lean - 17f * leanVelocity) * dt;
-            lean += leanVelocity * dt;
-            bodyRoot.localRotation *= Quaternion.Euler(lean.x, 0f, lean.y);
+            float dt = Mathf.Min(Time.deltaTime, 0.04f);
+            if (dt <= 0f) return;
+            UpdateSprings(dt);
 
-            if (armsWeight <= 0f) return;
-            Vector3 toAim = aim.AimPoint - weaponArm.position;
-            if (toAim.sqrMagnitude < 4f) return;
-            Quaternion turn = Quaternion.LookRotation(toAim) * Quaternion.Inverse(Quaternion.LookRotation(player.transform.forward));
-            weaponArm.rotation = Quaternion.Slerp(Quaternion.identity, turn, armsWeight) * weaponArm.rotation;
+            bodyRoot.localRotation = Quaternion.Euler(lean.x, 0f, lean.y); // nenhum clipe gira este osso, por isso "=" e não "*="
+            chest.localRotation *= Quaternion.Euler(-2.5f * kick, 4f * kick, 0f);
+            PoseHead();
+            PoseWeaponArm(dt);
+        }
+
+        // Molas: passam do ponto e voltam. É o que dá peso e continuação ao movimento.
+        private void UpdateSprings(float dt)
+        {
+            Vector3 acceleration = player.transform.InverseTransformDirection(player.Velocity - lastVelocity) / dt;
+            lastVelocity = player.Velocity;
+            float yaw = player.transform.eulerAngles.y;
+            float turn = Mathf.DeltaAngle(lastYaw, yaw) / dt;
+            lastYaw = yaw;
+
+            Vector2 wanted = new Vector2(acceleration.z, -acceleration.x) * leanPerAcceleration;
+            wanted.y -= turn * leanPerTurn * Mathf.Clamp01(player.Velocity.magnitude / player.MaxSpeed);
+            wanted = Vector2.ClampMagnitude(wanted, maxLean);
+            leanVelocity += (150f * (wanted - lean) - 14f * leanVelocity) * dt;
+            lean += leanVelocity * dt;
+
+            // A arma é pesada: atrasa quando o corpo acelera, sobe, cai ou gira.
+            Vector2 pull = new Vector2(Mathf.Clamp(acceleration.y * 0.06f, -14f, 14f), Mathf.Clamp(-turn * 0.035f - acceleration.x * 0.06f, -12f, 12f));
+            dragVelocity += (120f * (pull - drag) - 13f * dragVelocity) * dt;
+            drag += dragVelocity * dt;
+
+            kickVelocity += (-520f * kick - 30f * kickVelocity) * dt;
+            kick += kickVelocity * dt;
+        }
+
+        private void PoseHead()
+        {
+            Vector3 toAim = Camera.main.transform.forward;
+            Quaternion look = Quaternion.LookRotation(toAim) * Quaternion.Inverse(Quaternion.LookRotation(player.transform.forward));
+            head.rotation = Quaternion.RotateTowards(Quaternion.identity, look, 45f) * head.rotation;
+        }
+
+        // Pose do sketch: braço para baixo, cotovelo dobrado, antebraço na horizontal e a arma por cima dele.
+        // Para mirar, só o antebraço gira. A arma acompanha porque está presa nele.
+        private void PoseWeaponArm(float dt)
+        {
+            bool aimed = aim.IsAiming || Time.time - weapons.LastFireTime < aimHoldTime;
+            aimWeight = Mathf.MoveTowards(aimWeight, aimed ? 1f : 0f, dt / (aimed ? 0.08f : 0.35f));
+            float blend = Mathf.SmoothStep(0f, 1f, aimWeight);
+            float loose = 1f - blend * 0.8f; // apontando, a arma quase não balança
+
+            Quaternion body = Quaternion.LookRotation(player.transform.forward) * Quaternion.Euler(lean.x * 0.5f, 0f, lean.y * 0.5f);
+            weaponUpperArm.rotation = body * Quaternion.Euler(-upperArmForward + kickBack * kick + drag.x * 0.4f * loose, 0f, upperArmOut);
+
+            Quaternion direction = body * Quaternion.Euler(restPitch, 0f, 0f);
+            Vector3 toAim = aim.AimPoint - weaponForearm.position;
+            if (toAim.sqrMagnitude > 4f)
+            {
+                Quaternion wanted = Quaternion.RotateTowards(body, Quaternion.LookRotation(toAim), maxAimAngle);
+                direction = Quaternion.Slerp(direction, wanted, blend);
+            }
+            direction *= Quaternion.Euler(-kickUp * kick + drag.x * loose, drag.y * loose, 0f);
+            weaponForearm.rotation = direction * Quaternion.Euler(-90f, 0f, 0f); // o osso aponta para -Y
         }
     }
 }

@@ -34,7 +34,7 @@ namespace TesteFPS
             group = glass.gameObject.AddComponent<CanvasGroup>();
 
             RectTransform armor = HudController.NewImage("Blindagem", glass, null, dark, new Vector2(530f, 38f)).rectTransform;
-            armor.anchoredPosition = new Vector2(0f, 434f);
+            armor.anchoredPosition = new Vector2(0f, 448f);
             HudController.NewText(armor, font, "BLINDAGEM", new Vector2(-104f, 0f), 22, TextAnchor.MiddleRight, main);
             RectTransform slot = HudController.NewImage("Fundo", armor, null, new Color(main.r, main.g, main.b, 0.16f), new Vector2(280f, 24f)).rectTransform;
             slot.anchoredPosition = new Vector2(48f, 0f);
@@ -45,10 +45,10 @@ namespace TesteFPS
             healthText = HudController.NewText(armor, font, "", new Vector2(200f, 0f), 22, TextAnchor.MiddleLeft, main);
 
             RadarSlot = HudController.NewRect("Radar", glass);
-            RadarSlot.anchoredPosition = new Vector2(668f, 350f);
+            RadarSlot.anchoredPosition = new Vector2(673f, 364f);
 
             RectTransform dash = HudController.NewRect("Dash", glass);
-            dash.anchoredPosition = new Vector2(-610f, -290f);
+            dash.anchoredPosition = new Vector2(-772f, -370f);
             HudController.NewArc("Fundo", dash, dark, 34f, 68f, 0f, 360f);
             HudController.NewArc("Trilho", dash, new Color(main.r, main.g, main.b, 0.2f), 62f, 13f, 90f, -360f);
             dashArc = HudController.NewArc("Carga", dash, main, 62f, 13f, 90f, -360f);
@@ -56,8 +56,11 @@ namespace TesteFPS
 
             Vector2 size = new Vector2(250f, 250f * weaponIcon.rect.height / weaponIcon.rect.width);
             RectTransform gun = HudController.NewRect("Calor da arma", glass);
-            gun.anchoredPosition = new Vector2(625f, -292f);
-            HudController.NewImage("Silhueta", gun, weaponIcon, new Color(0f, 0.02f, 0.03f, 0.92f), size);
+            gun.anchoredPosition = new Vector2(738f, -369f);
+            Image silhouette = HudController.NewImage("Silhueta", gun, weaponIcon, new Color(0f, 0.02f, 0.03f, 0.92f), size);
+            Outline edge = silhouette.gameObject.AddComponent<Outline>(); // contorno: separa o ícone da arma 3D que fica atrás
+            edge.effectColor = new Color(0.55f, 1f, 0.93f, 0.9f);
+            edge.effectDistance = new Vector2(2f, 2f);
             weaponFill = HudController.NewImage("Calor", gun, weaponIcon, Color.white, size);
             weaponFill.type = Image.Type.Filled;
             weaponFill.fillMethod = Image.FillMethod.Horizontal;

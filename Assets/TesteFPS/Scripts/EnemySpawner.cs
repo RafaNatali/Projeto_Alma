@@ -52,6 +52,7 @@ namespace TesteFPS
         {
             if (InCombat == value) return;
             InCombat = value;
+            TesteAssets.Instance.InCombat = value;
             TesteAssets assets = TesteAssets.Instance;
             assets.Play2D(value ? assets.combatOn : assets.combatOff, 0.6f, 0f);
             OnCombatChanged?.Invoke(value);

@@ -118,3 +118,34 @@ Amostra pequena: serve para comparar perto e longe, não para comparar FPS com T
 
 ### Mira automática
 - Entre inimigos alinhados na tela, ela agora prefere o que está mais perto.
+
+## 10. Rodada 4: mecha de cápsulas, câmera do cockpit e som
+
+### Interface
+- Proporções seguindo a imagem do Rafael: blindagem no topo, radar à direita, dash e arma nos cantos de baixo.
+- A vida só aparece em inimigos a até 420 px da retícula e 36 m. O alvo da mira mostra também ícone e nome.
+
+### Câmera do cockpit
+- Arma, braço e cabine ficam na camada 12, desenhada por uma câmera de overlay (`CameraDoCockpit`) com FOV fixo de 40°.
+- O zoom da mira e o aumento de FOV do dash mudam só o cenário. A arma e a cabine não esticam.
+- As balas são criadas no mundo principal, no ponto da tela em que o cano aparece.
+
+### Mecha de cápsulas (`MechaCapsulas`)
+- Corpo inteiro feito com cápsulas em tons de cinza, por código. Os inimigos também ficaram cinza.
+- O braço da arma é posicionado por `PlayerAnimator.PoseWeaponArm`: braço para baixo, cotovelo a 90°, antebraço na horizontal e arma apoiada por cima.
+
+### Fundamentos de animação usados
+| Fundamento | Onde aparece |
+| --- | --- |
+| Antecipação | agachada antes do dash (0,05 s), do pulo e dos mísseis |
+| Comprimir e esticar | dash e pulo |
+| Ação sobreposta | tronco, cabeça e braço chegam depois do quadril |
+| Continuação e acomodação | freada depois do dash, pouso que passa do ponto e volta |
+| Arcos e troca de peso | deslize com um pé empurrando por vez, respiração parado |
+
+- A 20 m/s um passo de corrida ficaria rápido demais. Por isso o mecha desliza com os propulsores, em quatro direções.
+
+### Som
+- Sem som de fundo contínuo. O propulsor só toca ao planar ou acelerar, na metade do volume antigo.
+- Tiros trocados por sons reais de arma que já estavam em `Assets/StorePackages/Audio` (origem em `Assets/TesteFPS/Audio/ORIGEM.md`).
+- Música calma no treino e intensa no combate, com transição de 1,2 s. F3 liga e desliga. Créditos em `Assets/TesteFPS/Musica/CREDITOS.md`.

@@ -48,7 +48,6 @@ namespace TesteFPS
         public float EffectScale { get; private set; } = 1f;
         public float ShakeAmount => Mathf.Clamp01(shakeLoad / maxShake) * shakeIntensity * EffectScale;
         public float LandingDip { get; private set; } // quanto a câmera afunda agora (m)
-        public float FpsBaseFov => fpsFov;
 
         public float AimBlend { get; private set; } // 0 = sem mirar, 1 = mirando
         public float DashAmount => kick / Mathf.Max(0.01f, dashFovKick);

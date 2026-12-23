@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace TesteFPS
 {
-    // Cockpit preso à câmera. É pequeno e fica colado nela, por isso não atravessa paredes.
+    // Cockpit e arma são desenhados por uma câmera própria, por cima do cenário. O FOV dela é fixo:
+    // quando o do cenário abre no dash ou fecha na mira, a cabine e a arma não esticam. Também não atravessam paredes.
     [DefaultExecutionOrder(105)]
     public class CockpitView : MonoBehaviour
     {
@@ -21,6 +23,11 @@ namespace TesteFPS
         [SerializeField] private ThirdPersonCameraController look;
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
+        [Tooltip("Câmera que desenha só o cockpit e a arma.")]
+        [SerializeField] private Camera overlayCamera;
+        [SerializeField] private Camera worldCamera;
+        [Tooltip("A cabine foi modelada para um FOV maior: este valor converte os deslocamentos dela.")]
+        [SerializeField] private float glassScale = 0.583f;
 
         [Header("Telas")]
         [SerializeField] private Renderer[] screens;
@@ -86,6 +93,10 @@ namespace TesteFPS
         {
             visible = value;
             rig.gameObject.SetActive(value);
+            overlayCamera.enabled = value;
+            // O pós-processamento é aplicado uma vez só, pela última câmera que desenha.
+            overlayCamera.GetUniversalAdditionalCameraData().renderPostProcessing = value;
+            worldCamera.GetUniversalAdditionalCameraData().renderPostProcessing = !value;
             appear = 0f;
         }
 
@@ -137,10 +148,6 @@ namespace TesteFPS
             Vector3 push = Vector3.ClampMagnitude(-local * inertia, 0.07f);
             offset = Vector3.Lerp(offset, push, 1f - Mathf.Exp(-7f * dt));
 
-            // O FOV muda no dash e na mira. A cabine recua ou avança para continuar do mesmo tamanho na tela.
-            float fovScale = Mathf.Tan(Camera.main.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(CameraFeel.Instance.FpsBaseFov * 0.5f * Mathf.Deg2Rad);
-            float keep = Mathf.Lerp(1f, fovScale, 0.95f);
-            rig.localScale = new Vector3(keep, keep, 1f);
             // Propulsores ligados fazem a cabine vibrar.
             hum = Mathf.Lerp(hum, player.IsHovering ? 1f : 0f, 1f - Mathf.Exp(-8f * dt));
             Vector3 vibration = new Vector3(Mathf.PerlinNoise(Time.time * 31f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 37f) - 0.5f, 0f) * (0.006f * hum);
@@ -152,9 +159,10 @@ namespace TesteFPS
             shake *= shake;
             float t = Time.time * 18f;
             Vector3 noise = new Vector3(Mathf.PerlinNoise(t, 3.1f) - 0.5f, Mathf.PerlinNoise(7.7f, t) - 0.5f, Mathf.PerlinNoise(t, t * 0.3f) - 0.5f) * 2f;
-            rig.localPosition = offset * 0.25f + vibration + slide + noise * (0.03f * shake) + Vector3.down * (CameraFeel.Instance.LandingDip * 0.2f);
+            Vector3 move = offset * 0.25f + vibration + slide + noise * (0.03f * shake) + Vector3.down * (CameraFeel.Instance.LandingDip * 0.2f);
+            rig.localPosition = move * glassScale;
             rig.localRotation = Quaternion.Euler(sway.y * 0.15f, sway.x * 0.15f, -local.x * 0.06f) * Quaternion.Euler(noise * (1.6f * shake));
-            GlassOffset = Vector2.ClampMagnitude((Vector2)rig.localPosition * 700f + new Vector2(sway.x, -sway.y) * 1.5f, 34f);
+            GlassOffset = Vector2.ClampMagnitude((Vector2)move * 700f + new Vector2(sway.x, -sway.y) * 1.5f, 34f);
             arms.localPosition = offset * 2.5f + slide * 1.5f + Vector3.down * ((1f - enter) * 1.6f);
             UpdateScreens(dt);
             arms.localRotation = Quaternion.Euler(sway.y, sway.x, sway.x * 0.5f);

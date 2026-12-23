@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TesteFPS
 {
@@ -35,7 +36,6 @@ namespace TesteFPS
         public AudioClip lockTick;
         public AudioClip[] enemyCharge;
         public AudioClip[] enemyShot;
-        public AudioClip shotLow;
         public AudioClip locksFull;
         public AudioClip combatOn;
         public AudioClip combatOff;
@@ -51,16 +51,26 @@ namespace TesteFPS
         public AudioClip denied;
         public AudioClip startJingle;
         public AudioClip gameOverJingle;
-        public AudioClip ambience;
         [Range(0f, 1f)] public float sfxVolume = 0.7f;
-        [Range(0f, 1f)] public float ambienceVolume = 0.18f;
+
+        [Header("Música (CC0, créditos em Musica/CREDITOS.md)")]
+        public AudioClip trainingMusic;
+        public AudioClip combatMusic;
+        [Range(0f, 1f)] public float trainingVolume = 0.28f;
+        [Tooltip("A faixa de combate foi gravada mais alta, por isso o valor é menor.")]
+        [Range(0f, 1f)] public float combatVolume = 0.13f;
+        [Tooltip("Tempo para uma música virar a outra (s).")]
+        public float musicFade = 1.2f;
 
         private readonly Dictionary<GameObject, Stack<GameObject>> pools = new Dictionary<GameObject, Stack<GameObject>>();
         private readonly List<AudioSource> voices = new List<AudioSource>();
         private const int ImportantVoices = 6; // reservadas para explosão, dano e abate não serem cortados pelos tiros
         private int nextVoice;
         private int nextImportant;
-        private AudioSource bed;
+        private AudioSource trainingSource, combatSource;
+        private float musicBlend; // 0 = treino, 1 = combate
+        private bool musicMuted;
+        public bool InCombat { private get; set; }
         private float duck;
         private float lastHitTime;
         private float lastExplosionTime;
@@ -83,21 +93,38 @@ namespace TesteFPS
 
         private void Start()
         {
-            bed = gameObject.AddComponent<AudioSource>();
-            bed.clip = ambience;
-            bed.loop = true;
-            bed.volume = ambienceVolume;
-            bed.Play();
+            trainingSource = NewMusic(trainingMusic);
+            combatSource = NewMusic(combatMusic);
+            trainingSource.Play();
             Play2D(startJingle, 0.6f, 0f);
         }
 
         private void Update()
         {
             duck -= Time.unscaledDeltaTime;
-            bed.volume = ambienceVolume * DuckLevel;
+            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) musicMuted = !musicMuted;
+
+            // A música de combate começa do início a cada luta. As duas se cruzam, sem corte seco.
+            if (InCombat && !combatSource.isPlaying) combatSource.Play();
+            musicBlend = Mathf.MoveTowards(musicBlend, InCombat ? 1f : 0f, Time.unscaledDeltaTime / musicFade);
+            if (!InCombat && musicBlend <= 0f && combatSource.isPlaying) combatSource.Stop();
+            float level = musicMuted ? 0f : DuckLevel;
+            trainingSource.volume = trainingVolume * level * Mathf.Sqrt(1f - musicBlend);
+            combatSource.volume = combatVolume * level * Mathf.Sqrt(musicBlend);
         }
 
-        // Abaixa tiro e ambiente por um instante, para o evento importante aparecer.
+        private AudioSource NewMusic(AudioClip clip)
+        {
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.volume = 0f;
+            source.priority = 0; // nunca é cortada quando há muitos sons
+            return source;
+        }
+
+        // Abaixa tiro e música por um instante, para o evento importante aparecer.
         public void Duck() => duck = 0.2f;
 
         public void PlayHit(Vector3 position)
