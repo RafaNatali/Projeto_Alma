@@ -1,0 +1,79 @@
+using System;
+using UnityEngine;
+
+namespace TesteFPS
+{
+    // Escolhas do jogador, salvas no computador. Sensibilidade, tremor e FOV são guardados em relação
+    // ao valor do prefab: se o prefab mudar, o padrão do menu muda junto.
+    public static class GameSettings
+    {
+        [Serializable]
+        public class Data
+        {
+            // Controles
+            public float mouse = 1f;
+            public float gamepad = 1f;
+            public bool invertY;
+            public float vibration = 1f;
+            public string bindings = ""; // teclas trocadas, no formato do Input System
+            // Gráficos
+            public int width;            // 0 = resolução do monitor
+            public int height;
+            public int windowMode;       // 0 = tela cheia sem borda, 1 = exclusiva, 2 = janela
+            public int quality = 2;      // 0 = baixa, 1 = média, 2 = alta
+            public bool vsync = true;
+            public int fpsLimit;         // 0 = sem limite
+            // Áudio
+            public float master = 1f;
+            public float music = 1f;
+            public float effects = 1f;
+            // Jogabilidade
+            public float fovTps;         // graus somados ao FOV do prefab
+            public float fovFps;
+            public float shake = 1f;
+            public float cameraEffects = 1f; // FOV do dash e clarões
+            public bool startFirstPerson;
+            public bool aimAssist = true;
+        }
+
+        private const string Key = "TesteFPS.Configuracoes";
+        private static Data current;
+
+        public static event Action OnChanged;
+
+        public static Data Current
+        {
+            get
+            {
+                if (current == null) Load();
+                return current;
+            }
+        }
+
+        private static void Load()
+        {
+            current = new Data();
+            try
+            {
+                JsonUtility.FromJsonOverwrite(PlayerPrefs.GetString(Key, "{}"), current);
+            }
+            catch (ArgumentException)
+            {
+                current = new Data(); // arquivo estragado: volta ao padrão
+            }
+        }
+
+        // Chame depois de mudar qualquer valor de Current.
+        public static void Save()
+        {
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(Current));
+            OnChanged?.Invoke();
+        }
+
+        public static void ResetAll()
+        {
+            current = new Data();
+            Save();
+        }
+    }
+}

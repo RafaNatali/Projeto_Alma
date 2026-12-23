@@ -143,7 +143,7 @@ namespace TesteFPS
             AimPoint = CrosshairPoint();
             TargetVelocity = Vector3.zero;
             look.LookScale = aimSensitivity;
-            if (AssistTarget == null) return;
+            if (AssistTarget == null || !GameSettings.Current.aimAssist) return;
 
             float offCenter = ScreenOffset(AssistTarget.Center).magnitude;
             float closeness = Mathf.Clamp01(1f - offCenter / 0.1f);

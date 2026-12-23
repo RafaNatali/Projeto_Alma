@@ -31,7 +31,6 @@ namespace TesteFPS
         [SerializeField] private float eyeHeight = 2.75f;
         [Tooltip("Instante da transição em que o corpo some e o cockpit aparece (s).")]
         [SerializeField] private float swapDelay = 0.2f;
-        [SerializeField] private bool startInFirstPerson;
 
         [Header("Terceira pessoa")]
         [SerializeField] private float tpsDistance = 15f;
@@ -55,7 +54,7 @@ namespace TesteFPS
         private void OnEnable() => gameInput.OnSwitchViewAction += SwitchView_Action;
         private void OnDisable() => gameInput.OnSwitchViewAction -= SwitchView_Action;
 
-        private void Start() => SetMode(startInFirstPerson, true);
+        private void Start() => SetMode(GameSettings.Current.startFirstPerson, true);
 
         private void OnDestroy()
         {
@@ -108,13 +107,13 @@ namespace TesteFPS
 
         private static void HandleCursor()
         {
-            if (!AllowCursorLock) return;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) SetCursor(false);
-            else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) SetCursor(true);
+            if (PauseMenu.IsPaused) return;
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) SetCursor(true);
         }
 
-        private static void SetCursor(bool locked)
+        public static void SetCursor(bool locked)
         {
+            if (locked && !AllowCursorLock) return;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }

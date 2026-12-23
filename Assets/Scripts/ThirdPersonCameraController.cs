@@ -36,6 +36,10 @@ public class ThirdPersonCameraController : MonoBehaviour
 
     // Usados pelo teste FPS: recuo da arma e desaceleração da mira.
     public float LookScale { get; set; } = 1f;
+    // Escolhas do jogador no menu. Multiplicam a sensibilidade do Inspector.
+    public float MouseScale { get; set; } = 1f;
+    public float GamepadScale { get; set; } = 1f;
+    public bool InvertY { get; set; }
     public Transform Pivot => cameraPivot;
     public Vector2 LookDelta { get; private set; }
     private Vector2 recoilOffset;
@@ -60,6 +64,7 @@ public class ThirdPersonCameraController : MonoBehaviour
     private void LateUpdate()
     {
         FollowTarget(); 
+        if (Time.deltaTime <= 0f) return; // pausado: SmoothDamp com tempo zero gera valores inválidos
         GetLookInput();
         HandleCameraLook();
     }
@@ -78,14 +83,15 @@ public class ThirdPersonCameraController : MonoBehaviour
 
         if (gameInput.LookIsFromMouse)
         {
-            currentLookSensitivity = mouseLookSensitivity;
+            currentLookSensitivity = mouseLookSensitivity * MouseScale;
         }
         else
         {
-            currentLookSensitivity = controllerLookSensitivity * Time.deltaTime;
+            currentLookSensitivity = controllerLookSensitivity * GamepadScale * Time.deltaTime;
         }
         
         Vector2 lookInput = gameInput.LookInput * (currentLookSensitivity * LookScale);
+        if (InvertY) lookInput.y = -lookInput.y;
         LookDelta = lookInput;
         
         if (enablePitch)

@@ -100,7 +100,12 @@ namespace TesteFPS
             group.alpha = firstPerson ? cockpit.Appear : 1f;
             glass.anchoredPosition = firstPerson ? cockpit.GlassOffset : Vector2.zero;
             Vector2 corner = firstPerson ? cornerFps : cornerTps;
-            RadarSlot.anchoredPosition = firstPerson ? corner : mapTps;
+            Vector2 map = firstPerson ? corner : mapTps;
+            // Em telas menos largas que 16:9 os cantos chegam para dentro, senão ficam cortados.
+            float side = (Mathf.Min(960f, HudUI.ScreenHeight * 0.5f * Screen.width / Screen.height) - 960f);
+            corner.x += side;
+            map.x += map.x > 0f ? side : -side;
+            RadarSlot.anchoredPosition = map;
             dash.anchoredPosition = -corner;
             gun.anchoredPosition = new Vector2(corner.x, -corner.y);
             if (strip.gameObject.activeSelf == firstPerson) strip.gameObject.SetActive(!firstPerson);

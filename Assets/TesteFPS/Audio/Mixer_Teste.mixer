@@ -260,7 +260,21 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: 978c1ab7da74852428f67e3ced99c120
+    name: VolumeGeral
+  - guid: ca8c653c22005ec4a947203e22827353
+    name: VolumeMusica
+  - guid: bcd7b2a625b98b34d8c5d61685c1b12e
+    name: VolumeArmas
+  - guid: 38c5bb0a8bb8bb8499196d3068820732
+    name: VolumeInimigos
+  - guid: 4bc4450d941a3f64b99c9d77ca9bf03f
+    name: VolumeExplosoes
+  - guid: a215bc14a1a8eb44f9f31f445594c1d4
+    name: VolumeInterface
+  - guid: a7ec226e5dccec241b0a92bdd5b779b6
+    name: VolumeMovimento
   m_AudioMixerGroupViews:
   - guids:
     - a36fc0e9e1bf7a94db40fc651b254721

@@ -1,0 +1,93 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace TesteFPS
+{
+    // Pause da cena do jogo: Esc no teclado, Start no controle. Congela o jogo e o som.
+    public class PauseMenu : MonoBehaviour
+    {
+        public static bool IsPaused { get; private set; }
+
+        private MenuKit kit;
+        private RectTransform canvas, panel;
+        private SettingsPanel settings;
+        private Button first, settingsButton;
+        private bool leaving;
+
+        private void Awake() => IsPaused = false;
+        private void OnDestroy() => IsPaused = false;
+
+        private void Start()
+        {
+            kit = MenuKit.Instance;
+            kit.Input.SetGameplayEnabled(true);
+            ViewModeController.SetCursor(true);
+
+            canvas = kit.NewCanvas("Pause", 100);
+            panel = HudUI.NewRect("Painel", canvas);
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.sizeDelta = Vector2.zero;
+            kit.NewShade(panel, 0.62f);
+            kit.NewText(panel, "PAUSADO", new Vector2(0f, 230f), 64, TextAnchor.MiddleCenter, true);
+            first = Item("CONTINUAR", 100f, () => SetPaused(false));
+            settingsButton = Item("CONFIGURAÇÕES", 14f, OpenSettings);
+            Item("VOLTAR AO MENU", -72f, BackToMenu);
+            settings = SettingsPanel.Create(canvas);
+            canvas.gameObject.SetActive(false);
+        }
+
+        private Button Item(string label, float y, System.Action onClick) => kit.NewButton(panel, label, new Vector2(0f, y), new Vector2(460f, 74f), onClick);
+
+        private void Update()
+        {
+            if (leaving || settings.IsOpen || settingsClosedFrame == Time.frameCount) return;
+            bool toggle = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
+                          (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+            if (toggle) SetPaused(!IsPaused);
+            else if (IsPaused && MenuKit.CancelPressed) SetPaused(false);
+            else if (IsPaused && EventSystem.current.currentSelectedGameObject == null) MenuKit.Select(first);
+        }
+
+        // Alt+Tab pausa sozinho.
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && !Application.isEditor && canvas != null && !IsPaused && !leaving) SetPaused(true);
+        }
+
+        private void SetPaused(bool value)
+        {
+            IsPaused = value;
+            Time.timeScale = value ? 0f : 1f;
+            AudioListener.pause = value;
+            CameraFeel.Instance.StopRumble();
+            kit.Input.SetGameplayEnabled(!value);
+            ViewModeController.SetCursor(!value);
+            canvas.gameObject.SetActive(value);
+            if (value) MenuKit.Select(first);
+        }
+
+        private int settingsClosedFrame = -1; // o mesmo Esc que fecha as configurações não pode despausar
+
+        private void OpenSettings()
+        {
+            panel.gameObject.SetActive(false);
+            settings.Open(() =>
+            {
+                settingsClosedFrame = Time.frameCount;
+                panel.gameObject.SetActive(true);
+                MenuKit.Select(settingsButton);
+            });
+        }
+
+        private void BackToMenu()
+        {
+            leaving = true;
+            IsPaused = false;
+            PlayerPrefs.Save();
+            GameSession.Load(GameSession.MenuScene);
+        }
+    }
+}

@@ -17,6 +17,7 @@ public class GameInput : ScriptableObject
     private PlayerInputActions playerInputActions;
     
     public Vector2 MoveInput { get; private set; }
+    public InputActionAsset Actions => playerInputActions.asset; // para trocar as teclas no menu
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
     public bool JumpHeld => playerInputActions.Player.Jump.IsPressed();
@@ -81,6 +82,13 @@ public class GameInput : ScriptableObject
         OnJumpAction?.Invoke(this, EventArgs.Empty);
         
         
+    }
+
+    // Desligado nos menus e no pause.
+    public void SetGameplayEnabled(bool value)
+    {
+        if (value) playerInputActions.Player.Enable();
+        else playerInputActions.Player.Disable();
     }
 
     private void OnMissileDown(InputAction.CallbackContext obj) => OnMissilePressed?.Invoke(this, EventArgs.Empty);

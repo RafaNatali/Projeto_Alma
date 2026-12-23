@@ -1593,6 +1593,91 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 272726270}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &295343040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 295343044}
+  - component: {fileID: 295343043}
+  - component: {fileID: 295343042}
+  - component: {fileID: 295343041}
+  m_Layer: 0
+  m_Name: Menus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &295343041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295343040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e569c45fcb680148927ad16b22ce86a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.Tutorial
+  look: {fileID: 1265449844861789535}
+  aim: {fileID: 1265449844861789540}
+  weapons: {fileID: 1265449844861789539}
+  missiles: {fileID: 1265449844861789538}
+  spawner: {fileID: 1265449844861789537}
+  doneTime: 0.9
+--- !u!114 &295343042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295343040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a0b1a6aaa983964aa6f7769c25520b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PauseMenu
+--- !u!114 &295343043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295343040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96fe6c1e68e4d634dbeb9e736b14f70d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.MenuKit
+  style: {fileID: 11400000, guid: f51a61cd708d1514d9befefde607ed13, type: 2}
+  gameInput: {fileID: 11400000, guid: 8b355126f5d75aa4f9327688adf199bd, type: 2}
+  cameraDefaults: {fileID: 2389346945009273177, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+  look: {fileID: 1265449844861789535}
+  mixer: {fileID: 24100000, guid: cb5a67482f8b28b45b1f0cf9538e8faa, type: 2}
+  interfaceGroup: {fileID: -5259247918025370584, guid: cb5a67482f8b28b45b1f0cf9538e8faa, type: 2}
+  moveSound: {fileID: 8300000, guid: 81c9cc0d2fb9f024da2f4b509c63fd76, type: 3}
+  confirmSound: {fileID: 8300000, guid: 4a93952f9a1c60c41b1bc799fc350f8c, type: 3}
+  soundVolume: 0.25
+--- !u!4 &295343044
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295343040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &296540825
 GameObject:
   m_ObjectHideFlags: 0
@@ -19855,3 +19940,4 @@ SceneRoots:
   - {fileID: 2009657833}
   - {fileID: 1662134185}
   - {fileID: 1592887798}
+  - {fileID: 295343044}

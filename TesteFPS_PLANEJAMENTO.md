@@ -265,3 +265,15 @@ Tudo fica no prefab `PlayerRoot_TesteFPS`. O prefab original não mudou.
 - Planar usa Parado e Locomocao. A camada `Asas` do controlador, com a máscara `Mascara_Asas`, abre só as asas. O leque e o tamanho ficam em `PlayerAnimator` (Wing Open, Wing Scale) e a chama em `MovementFeel` (Back Scale, Back Speed, Back Rate).
 - Cada toque no ar gasta um pulo extra. Segurar o botão só plana, quando o mecha começa a cair.
 - `LimitesDaArena` na cena são paredes invisíveis acima dos muros, porque o pulo duplo alcança mais alto.
+
+## 15. Rodada 9: menu, pause, tutorial e build do playtest
+
+- Cena `Menu` (primeira da build) e `TesteFPS`. O `Playground` não entra na build do playtest.
+- Código em `Scripts/Menu`:
+  - `GameSettings`: escolhas do jogador, salvas em PlayerPrefs. Sensibilidade, tremor e FOV são relativos ao prefab, então mudar o prefab muda o padrão do menu.
+  - `MenuKit`: um por cena. Cria botões, barras e opções no estilo do HUD e aplica as configurações.
+  - `SettingsPanel`: a tela de configurações, igual no menu e no pause. `MainMenu`, `PauseMenu` e `Tutorial` são as outras telas.
+- Volumes: parâmetros `VolumeGeral`, `VolumeMusica` e um por grupo de efeitos, expostos no `Mixer_Teste`. 100% é a mixagem original.
+- A qualidade gráfica só muda na build. No editor ela alteraria o arquivo do URP do projeto.
+- F2 (efeitos) e F3 (música) saíram. As duas funções estão nas configurações.
+- Correção: `TesteAssets.Get` cria os bonecos já no lugar. Vindo do menu, eles nasciam empilhados na origem.

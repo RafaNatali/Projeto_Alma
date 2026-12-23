@@ -44,9 +44,11 @@ namespace TesteFPS
         [SerializeField] [Range(0f, 1f)] private float rumbleIntensity = 0.8f;
         [SerializeField] private ThirdPersonCameraController look;
 
-        // Conforto: F2 alterna 100%, 50% e 0% de tremor, FOV e clarões.
-        public float EffectScale { get; private set; } = 1f;
-        public float ShakeIntensity => shakeIntensity * EffectScale;
+        public float TpsFov => tpsFov;
+        public float FpsFov => fpsFov;
+        // Escolhas do jogador no menu: FOV do dash e clarões, e tremor.
+        public float EffectScale => GameSettings.Current.cameraEffects;
+        public float ShakeIntensity => shakeIntensity * GameSettings.Current.shake;
         // Ao quadrado: tremores fracos somem logo e os fortes aparecem.
         public float ShakeAmount => Mathf.Pow(Mathf.Clamp01(shakeLoad / maxShake), 2f) * ShakeIntensity;
         public float LandingDip { get; private set; } // quanto a câmera afunda agora (m)
@@ -81,8 +83,11 @@ namespace TesteFPS
             kick = Mathf.Lerp(kick, kickTarget, 1f - Mathf.Exp(-(kickTarget > kick ? 22f : 9f) * Time.deltaTime));
 
             float blend = Mathf.SmoothStep(0f, 1f, AimBlend);
-            tpsCamera.Lens.FieldOfView = Mathf.Lerp(tpsFov, tpsAimFov, blend) * (1f + kick * EffectScale);
-            fpsCamera.Lens.FieldOfView = Mathf.Lerp(fpsFov, fpsAimFov, blend) * (1f + kick * 0.75f * EffectScale);
+            // O FOV escolhido no menu muda o zoom na mesma proporção.
+            float tpsScale = 1f + GameSettings.Current.fovTps / tpsFov;
+            float fpsScale = 1f + GameSettings.Current.fovFps / fpsFov;
+            tpsCamera.Lens.FieldOfView = Mathf.Lerp(tpsFov, tpsAimFov, blend) * tpsScale * (1f + kick * EffectScale);
+            fpsCamera.Lens.FieldOfView = Mathf.Lerp(fpsFov, fpsAimFov, blend) * fpsScale * (1f + kick * 0.75f * EffectScale);
 
             float side = Vector3.Dot(Player.Instance.Velocity, Camera.main.transform.right) / Player.Instance.MaxSpeed;
             roll = Mathf.Lerp(roll, -Mathf.Clamp(side, -1.5f, 1.5f) * maxRoll * (1f - blend * 0.7f), 1f - Mathf.Exp(-7f * Time.deltaTime));
@@ -90,11 +95,10 @@ namespace TesteFPS
             tpsCamera.Lens.Dutch = roll;
             shakeLoad = Mathf.MoveTowards(shakeLoad, 0f, maxShake / 0.35f * Time.deltaTime);
             UpdateLanding(Time.deltaTime);
-            if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) EffectScale = EffectScale > 0.75f ? 0.5f : EffectScale > 0.25f ? 0f : 1f;
             UpdateRumble();
         }
 
-        private static bool UsingGamepad()
+        public static bool UsingGamepad()
         {
             if (Gamepad.current == null) return false;
             double keys = Keyboard.current != null ? Keyboard.current.lastUpdateTime : 0;
@@ -128,7 +132,7 @@ namespace TesteFPS
             rumbleLow = Mathf.Max(rumbleLow, low);
             rumbleHigh = Mathf.Max(rumbleHigh, high);
             rumbleTime = Mathf.Max(rumbleTime, seconds);
-            Gamepad.current.SetMotorSpeeds(rumbleLow * rumbleIntensity, rumbleHigh * rumbleIntensity);
+            Gamepad.current.SetMotorSpeeds(rumbleLow * rumbleIntensity * GameSettings.Current.vibration, rumbleHigh * rumbleIntensity * GameSettings.Current.vibration);
         }
 
         private void UpdateRumble()
@@ -155,7 +159,7 @@ namespace TesteFPS
             strength = Mathf.Min(strength, maxShake - shakeLoad);
             if (strength <= 0f) return;
             shakeLoad += strength;
-            float amount = strength * shakeIntensity * EffectScale * (IsFirstPerson ? fpsShakeScale : 1f);
+            float amount = strength * ShakeIntensity * (IsFirstPerson ? fpsShakeScale : 1f);
             if (amount <= 0.001f) return;
 
             Transform cam = Camera.main.transform;
@@ -193,7 +197,7 @@ namespace TesteFPS
             hitStopRunning = true;
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(seconds);
-            Time.timeScale = 1f;
+            if (!PauseMenu.IsPaused) Time.timeScale = 1f; // pausado: quem volta o tempo é o pause
             yield return new WaitForSecondsRealtime(0.25f); // evita congelar em sequência
             hitStopRunning = false;
         }

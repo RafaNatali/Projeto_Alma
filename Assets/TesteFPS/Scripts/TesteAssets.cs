@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
-using UnityEngine.InputSystem;
 
 namespace TesteFPS
 {
@@ -85,7 +84,6 @@ namespace TesteFPS
         private int nextImportant;
         private AudioSource trainingSource, combatSource;
         private float musicBlend; // 0 = treino, 1 = combate
-        private bool musicMuted;
         public bool InCombat { private get; set; }
         private float lastHitTime;
         private float lastExplosionTime;
@@ -130,15 +128,12 @@ namespace TesteFPS
 
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) musicMuted = !musicMuted;
-
             // A música de combate começa do início a cada luta. As duas se cruzam, sem corte seco.
             if (InCombat && !combatSource.isPlaying) combatSource.Play();
             musicBlend = Mathf.MoveTowards(musicBlend, InCombat ? 1f : 0f, Time.unscaledDeltaTime / musicFade);
             if (!InCombat && musicBlend <= 0f && combatSource.isPlaying) combatSource.Stop();
-            float level = musicMuted ? 0f : 1f;
-            trainingSource.volume = trainingVolume * level * Mathf.Sqrt(1f - musicBlend);
-            combatSource.volume = combatVolume * level * Mathf.Sqrt(musicBlend);
+            trainingSource.volume = trainingVolume * Mathf.Sqrt(1f - musicBlend);
+            combatSource.volume = combatVolume * Mathf.Sqrt(musicBlend);
         }
 
         private AudioSource NewMusic(AudioClip clip)
@@ -238,7 +233,8 @@ namespace TesteFPS
         public GameObject Get(GameObject prefab, Vector3 position, Quaternion rotation)
         {
             if (!pools.TryGetValue(prefab, out Stack<GameObject> pool)) pools[prefab] = pool = new Stack<GameObject>();
-            GameObject instance = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, transform);
+            // Já nasce no lugar certo: movido depois, o CharacterController puxava o boneco de volta para a origem.
+            GameObject instance = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, position, rotation, transform);
             instance.transform.SetPositionAndRotation(position, rotation);
             instance.SetActive(true);
             return instance;

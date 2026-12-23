@@ -55,7 +55,7 @@ namespace TesteFPS
         private readonly List<Image> markers = new List<Image>();
         private readonly Dictionary<Enemy, float> markTime = new Dictionary<Enemy, float>();
         private float hintTimer = 14f;
-        private float energyDenied, armorNotice, effectNotice, combatNotice;
+        private float energyDenied, armorNotice, combatNotice;
         private bool wasCritical;
 
         private void Awake()
@@ -285,18 +285,25 @@ namespace TesteFPS
             else warning.Set(energyDenied > 0f ? "SEM ENERGIA" : "", style.Attention);
             warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 30f);
 
-            if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) effectNotice = 1.2f;
             if (PlayerHealth.IsDead) notice.Set("MECHA DESTRUÍDO", style.Neutral, 1f, true);
-            else if (combatNotice > 0f) notice.Set(spawner.InCombat ? "COMBATE INICIADO" : "MODO TREINO", style.Neutral);
-            else notice.Set(effectNotice > 0f ? "EFEITOS " + Mathf.RoundToInt(CameraFeel.Instance.EffectScale * 100f) + "%" : "", style.Neutral);
+            else notice.Set(combatNotice <= 0f ? "" : spawner.InCombat ? "COMBATE INICIADO" : "MODO TREINO", style.Neutral);
 
-            help.Set("WASD mover   ESPAÇO pular/planar   SHIFT dash   V câmera   F2 efeitos\nESQ atirar   DIR mirar   Q segurar: mísseis", style.Neutral, Mathf.Clamp01(hintTimer));
+            help.Set(GameSession.Tutorial || hintTimer <= 0f ? "" : HelpText(), style.Neutral, Mathf.Clamp01(hintTimer));
 
             hintTimer -= dt;
             armorNotice -= dt;
             energyDenied -= dt;
-            effectNotice -= dt;
             combatNotice -= dt;
+        }
+
+        // Usa as teclas atuais, mesmo se o jogador trocou alguma.
+        private static string HelpText()
+        {
+            InputActionAsset actions = MenuKit.Instance.Input.Actions;
+            bool pad = CameraFeel.UsingGamepad();
+            string Key(string action) => BindingNames.Get(actions[action], pad);
+            return BindingNames.Movement(actions["Move"], pad) + " mover   " + Key("Jump") + " pular/planar   " + Key("Dash") + " dash   " + Key("SwitchView") + " câmera\n" +
+                   Key("Fire") + " atirar   " + Key("Aim") + " mirar   " + Key("Missile") + " segurar: mísseis   " + (pad ? "START" : "ESC") + " pause";
         }
 
         private Vector2 ToCanvas(Vector3 world) => aim.ScreenOffset(world) * HudUI.ScreenHeight;

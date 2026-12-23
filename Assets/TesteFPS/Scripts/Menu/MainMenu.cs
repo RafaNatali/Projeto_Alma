@@ -1,0 +1,81 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace TesteFPS
+{
+    // Tela inicial.
+    public class MainMenu : MonoBehaviour
+    {
+        [SerializeField] private AudioSource music;
+        [SerializeField] private Animator mecha;
+        [Tooltip("Giro lento do mecha no fundo (graus por segundo).")]
+        [SerializeField] private float turnSpeed = 8f;
+
+        private MenuKit kit;
+        private RectTransform buttons;
+        private Text loading;
+        private SettingsPanel settings;
+        private Button first, settingsButton;
+
+        private void Start()
+        {
+            kit = MenuKit.Instance;
+            kit.Input.SetGameplayEnabled(false);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            mecha.SetBool("Grounded", true);
+
+            RectTransform canvas = kit.NewCanvas("Menu", 10);
+            buttons = HudUI.NewRect("Botões", canvas, new Vector2(-560f, 0f));
+            Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 330f), 150, TextAnchor.MiddleLeft, true);
+            HudUI.AddEdge(title, 2f);
+            HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 236f), 26, TextAnchor.MiddleLeft), 1f);
+            first = Item("INICIAR", 110f, () => Play(false));
+            Item("TUTORIAL", 24f, () => Play(true));
+            settingsButton = Item("CONFIGURAÇÕES", -62f, OpenSettings);
+            Item("SAIR", -148f, Quit);
+            loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
+            loading.gameObject.SetActive(false);
+            settings = SettingsPanel.Create(canvas);
+            MenuKit.Select(first);
+            music.Play();
+        }
+
+        private Button Item(string label, float y, System.Action onClick) => kit.NewButton(buttons, label, new Vector2(0f, y), new Vector2(440f, 74f), onClick, TextAnchor.MiddleLeft);
+
+        private void Update()
+        {
+            mecha.transform.parent.Rotate(0f, turnSpeed * Time.deltaTime, 0f);
+            // Clicar no vazio tira a seleção; sem isto o teclado e o controle parariam de funcionar.
+            if (!settings.IsOpen && EventSystem.current.currentSelectedGameObject == null && buttons.gameObject.activeSelf) MenuKit.Select(first);
+        }
+
+        private void Play(bool tutorial)
+        {
+            buttons.gameObject.SetActive(false);
+            loading.gameObject.SetActive(true);
+            GameSession.Load(GameSession.GameScene, tutorial);
+        }
+
+        private void OpenSettings()
+        {
+            buttons.gameObject.SetActive(false);
+            settings.Open(() =>
+            {
+                buttons.gameObject.SetActive(true);
+                MenuKit.Select(settingsButton);
+            });
+        }
+
+        private void Quit()
+        {
+            PlayerPrefs.Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}
