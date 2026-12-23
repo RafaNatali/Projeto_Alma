@@ -31,10 +31,11 @@ namespace TesteFPS
             Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 330f), 150, TextAnchor.MiddleLeft, true);
             HudUI.AddEdge(title, 2f);
             HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 236f), 26, TextAnchor.MiddleLeft), 1f);
-            first = Item("INICIAR", 110f, () => Play(false));
-            Item("TUTORIAL", 24f, () => Play(true));
-            settingsButton = Item("CONFIGURAÇÕES", -62f, OpenSettings);
-            Item("SAIR", -148f, Quit);
+            first = Item("CONTRATO", 110f, () => Play(GameMode.Contrato, false));
+            Item("TREINO", 24f, () => Play(GameMode.Treino, false));
+            Item("TUTORIAL", -62f, () => Play(GameMode.Treino, true));
+            settingsButton = Item("CONFIGURAÇÕES", -148f, OpenSettings);
+            Item("SAIR", -234f, Quit);
             loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
             loading.gameObject.SetActive(false);
             settings = SettingsPanel.Create(canvas);
@@ -51,11 +52,11 @@ namespace TesteFPS
             if (!settings.IsOpen && EventSystem.current.currentSelectedGameObject == null && buttons.gameObject.activeSelf) MenuKit.Select(first);
         }
 
-        private void Play(bool tutorial)
+        private void Play(GameMode mode, bool tutorial)
         {
             buttons.gameObject.SetActive(false);
             loading.gameObject.SetActive(true);
-            GameSession.Load(GameSession.GameScene, tutorial);
+            GameSession.Load(GameSession.GameScene, mode, tutorial);
         }
 
         private void OpenSettings()

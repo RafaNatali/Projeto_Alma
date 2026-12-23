@@ -16,11 +16,15 @@
         public Func<bool> DashGate { get; set; }
         public float DashReady => Mathf.Clamp01((Time.time - lastDashTime) / dashCooldown);
 
+        // Bônus da partida de hordas. 1 = valores do Inspector.
+        public float SpeedScale { get; set; } = 1f;
+        public float FuelScale { get; set; } = 1f;
+
         public Vector3 Velocity => velocity;
-        public float MaxSpeed => maxSpeed;
+        public float MaxSpeed => maxSpeed * SpeedScale;
         public bool IsGrounded => isGrounded;
         public bool IsHovering => isHovering;
-        public float FuelNormalized => maxFuel > 0f ? currentFuel / maxFuel : 0f;
+        public float FuelNormalized => maxFuel > 0f ? currentFuel / (maxFuel * FuelScale) : 0f;
 
         [Header("Componentes")]
         [SerializeField,ReadOnly] private CharacterController controller;
@@ -313,7 +317,7 @@
                 currentFuel += fuelRegenPerSecond * dt;
             }
 
-            currentFuel = Mathf.Clamp(currentFuel, 0f, maxFuel);
+            currentFuel = Mathf.Clamp(currentFuel, 0f, maxFuel * FuelScale);
         }
 
         private Vector3 GetCameraForward()
@@ -325,7 +329,7 @@
         {
             
             currentMoveAccel = isGrounded ? moveAccel : airMoveAccel;
-            currentMaxSpeed  = isGrounded ? maxSpeed  : airMaxSpeed;
+            currentMaxSpeed  = (isGrounded ? maxSpeed : airMaxSpeed) * SpeedScale;
             currentTurnSpeed = isGrounded ? turnSpeed : airTurnSpeed;
             currentDragSpeed = isGrounded ? dragSpeed : airDragSpeed;
             

@@ -32,6 +32,7 @@ namespace TesteFPS
         public bool InCombat { get; private set; }
         public event Action<bool> OnCombatChanged;
 
+        private bool contract; // num contrato, quem cria inimigos é o WaveDirector
         private Enemy[] standing; // quem está em cada ponto
         private float[] waiting;
         private float timer = 1.5f;
@@ -62,8 +63,16 @@ namespace TesteFPS
             Kills = kills;
         }
 
+        public void BeginContract()
+        {
+            contract = true;
+            InCombat = true;
+            TesteAssets.Instance.InCombat = true; // música
+        }
+
         private void Update()
         {
+            if (contract) return;
             if (trainingMode)
             {
                 UpdateDummies();
@@ -128,7 +137,7 @@ namespace TesteFPS
 
         public void ClearAll()
         {
-            for (int i = Enemy.Active.Count - 1; i >= 0; i--) Destroy(Enemy.Active[i].gameObject);
+            Enemy.RemoveAll();
             Array.Clear(waiting, 0, waiting.Length);
             Kills = 0;
             elapsed = 0f;

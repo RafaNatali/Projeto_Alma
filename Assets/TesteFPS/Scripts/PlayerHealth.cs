@@ -18,9 +18,13 @@ namespace TesteFPS
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private PlayerWeapons weapons;
 
-        public float Normalized => Mathf.Clamp01(health / maxHealth);
+        private float MaxHealth => maxHealth + RunStats.ExtraHealth;
+        public float Normalized => Mathf.Clamp01(health / MaxHealth);
+        public float Current => Mathf.Max(0f, health);
 
+        private const float ContactGap = 0.35f; // s
         private float health;
+        private float lastContactTime = float.NegativeInfinity;
         private float lastHitTime = float.NegativeInfinity;
 
         private void Awake()
@@ -36,12 +40,25 @@ namespace TesteFPS
 
         private void Update()
         {
-            if (!IsDead && Time.time - lastHitTime > regenDelay) health = Mathf.Min(maxHealth, health + regenPerSecond * Time.deltaTime);
+            if (!IsDead && Time.time - lastHitTime > regenDelay) health = Mathf.Min(MaxHealth, health + regenPerSecond * Time.deltaTime);
         }
 
-        public void TakeDamage(float amount, Vector3 point, bool fromMissile)
+        public void Heal(float amount)
         {
-            if (IsDead) return;
+            if (!IsDead) health = Mathf.Min(MaxHealth, health + amount);
+        }
+
+        // Encostada de inimigo. Num contrato, dez drones juntos não somam dez golpes no mesmo instante.
+        public void TakeContact(float amount, Vector3 point)
+        {
+            if (RunController.IsRunning && Time.time - lastContactTime < ContactGap) return;
+            lastContactTime = Time.time;
+            TakeDamage(amount, point, DamageSource.Contato);
+        }
+
+        public void TakeDamage(float amount, Vector3 point, DamageSource source)
+        {
+            if (IsDead || RunController.IsSafe) return;
             health -= amount;
             lastHitTime = Time.time;
             TesteAssets.Instance.PlayImportant(TesteAssets.Instance.playerHurt, 0.6f);
@@ -59,6 +76,7 @@ namespace TesteFPS
             assets.Vfx(assets.explosionBig, transform.position + Vector3.up * 1.6f, Quaternion.identity, 1.5f, 2f);
             CameraFeel.Instance.Shake(1.2f);
             Player.Instance.enabled = false; // sem controle enquanto está destruído
+            if (RunController.IsRunning) yield break; // num contrato, quem decide o que vem depois é o RunController
             yield return new WaitForSeconds(3f);
             Player.Instance.enabled = true;
             spawner.SetCombat(false);

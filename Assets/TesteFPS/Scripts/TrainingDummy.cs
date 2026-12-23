@@ -34,6 +34,7 @@ namespace TesteFPS
         public override Vector3 Center => transform.position + Vector3.up * (height * 0.55f);
         public override Vector3 HeadPoint => (head != null ? head.position : Center) + Vector3.up * (height * 0.16f);
 
+        public override bool IsGrounded => true;
         public EnemySpawner Spawner { get; set; }
         protected override Vector3 Muzzle => muzzle.position;
         // A cabeça destes bonecos ocupa quase o quarto de cima do corpo.
@@ -82,7 +83,7 @@ namespace TesteFPS
             UpdateFlash(dt);
         }
 
-        private void Fight(float dt)
+        protected virtual void Fight(float dt)
         {
             bool combat = Spawner != null && Spawner.InCombat && !PlayerHealth.IsDead;
             Vector3 toPlayer = Player.Instance.transform.position + Vector3.up * 1.6f - Center;
@@ -112,16 +113,24 @@ namespace TesteFPS
                 wanted += Vector3.Cross(Vector3.up, forward) * (strafe * speed * (sees ? 0.45f : 0.8f));
                 wanted += Separation() * (speed * 1.5f); // não se amontoam
                 wanted = Vector3.ClampMagnitude(wanted, speed);
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(forward), 1f - Mathf.Exp(-7f * dt));
+                Turn(forward, dt);
 
                 bool turn = Time.time >= nextGroupShot || IsCharging;
                 if (sees && turn && lean.magnitude < 15f) HandleShoot(toPlayer, dt);
                 else StopCharging(); // cambaleando ou sem visão, perde o tiro
             }
             else StopCharging();
+            Walk(wanted, dt);
+        }
 
+        protected void Turn(Vector3 forward, float dt) =>
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(forward), 1f - Mathf.Exp(-7f * dt));
+
+        // response: quanto maior, mais rápido chega na velocidade pedida.
+        protected void Walk(Vector3 wanted, float dt, float response = 5f)
+        {
             Vector3 planar = new Vector3(Velocity.x, 0f, Velocity.z);
-            planar = Vector3.Lerp(planar, wanted, 1f - Mathf.Exp(-5f * dt));
+            planar = Vector3.Lerp(planar, wanted, 1f - Mathf.Exp(-response * dt));
             fall = controller.isGrounded ? -2f : fall - 25f * dt;
             slideVelocity = Vector3.Lerp(slideVelocity, Vector3.zero, 1f - Mathf.Exp(-6f * dt));
             Vector3 before = transform.position;

@@ -1,0 +1,149 @@
+using System;
+using UnityEngine;
+
+namespace TesteFPS
+{
+    // Conduz um contrato do começo ao fim: relógio, chefes, vitória, morte e tela final.
+    // No modo Treino ele se desliga e a arena funciona como sempre.
+    [DefaultExecutionOrder(-30)]
+    public class RunController : MonoBehaviour
+    {
+        public enum State { Preparando, EmCombate, Extraindo, Fim }
+
+        public static RunController Instance { get; private set; }
+        public static bool IsRunning => Instance != null;
+        public static bool IsSafe => Instance != null && Instance.Current == State.Extraindo; // ninguém morre durante a extração
+
+        public event Action<string> OnNotice;
+
+        [SerializeField] private RunDefinition definition;
+        [SerializeField] private EnemySpawner spawner;
+        [SerializeField] private WaveDirector waves;
+        [SerializeField] private SoulOrbs souls;
+        [SerializeField] private RunProgress progress;
+        [SerializeField] private RunResultPanel result;
+        [SerializeField] private RunCrate cratePrefab;
+        [Tooltip("HUD do mecha: some na tela de resultado.")]
+        [SerializeField] private Canvas hud;
+        [Tooltip("O que só existe no treino, como o botão da arena. Some durante o contrato.")]
+        [SerializeField] private GameObject[] trainingOnly;
+        [Tooltip("Tempo entre o fim e a tela de resultado (s).")]
+        [SerializeField] private float endDelay = 2.8f;
+
+        public State Current { get; private set; }
+        public float Elapsed { get; private set; }
+        public float TimeLeft => Mathf.Max(0f, definition.duration - Elapsed);
+        public bool IsFinalBoss => Elapsed >= definition.duration; // o relógio acabou: só falta o chefe, sem limite de tempo
+        public RunDefinition Definition => definition;
+        public float BossTime => Mathf.Max(0f, Elapsed - definition.duration);
+        public string Title => definition.title;
+        public Enemy Boss => waves.CurrentBoss;
+        public RunCrate Crate { get; private set; }
+        public int Kills => spawner.Kills;
+        public RunProgress Progress => progress;
+
+        private bool finalBossDead;
+        private bool died;
+        private float endTimer;
+        private RunLog log;
+
+        private void Awake()
+        {
+            if (GameSession.Mode != GameMode.Contrato)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+            Instance = this;
+            RunStats.Reset();
+            foreach (GameObject item in trainingOnly) item.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Instance = null;
+            log?.Close();
+            RunStats.Reset();
+        }
+
+        private void OnEnable() => Enemy.OnAnyDamaged += Enemy_Damaged;
+        private void OnDisable() => Enemy.OnAnyDamaged -= Enemy_Damaged;
+
+        private void Start()
+        {
+            spawner.BeginContract();
+            waves.Begin(definition, spawner);
+            log = new RunLog();
+            Current = State.EmCombate;
+            Notify(definition.title);
+        }
+
+        private void Update()
+        {
+            if (Current == State.EmCombate) UpdateCombat();
+            else if (Current != State.Preparando && endTimer > 0f)
+            {
+                endTimer -= Time.deltaTime;
+                if (endTimer <= 0f) ShowResult();
+            }
+        }
+
+        private void UpdateCombat()
+        {
+            // A morte vem primeiro: morrer junto com o chefe é derrota.
+            if (PlayerHealth.IsDead)
+            {
+                died = true;
+                End(State.Fim);
+                return;
+            }
+
+            Elapsed += Time.deltaTime;
+            waves.Tick(Elapsed);
+            log.Tick(this);
+            if (finalBossDead) Extract();
+        }
+
+        private void Enemy_Damaged(EnemyHit hit)
+        {
+            log?.AddDamage(hit);
+            RunDefinition.Boss boss = hit.died ? waves.BossKilled(hit.enemy) : null;
+            if (boss == null) return;
+            if (boss.final) finalBossDead = true;
+            if (boss.dropsCrate) Crate = Instantiate(cratePrefab, hit.enemy.transform.position, Quaternion.identity);
+            Notify(hit.enemy.DisplayName + " DESTRUÍDO");
+        }
+
+        public void BossArrived(Enemy boss)
+        {
+            Notify("ALVO PRIORITÁRIO: " + boss.DisplayName);
+            TesteAssets.Instance.PlayImportant(TesteAssets.Instance.combatOn, 0.8f, 0f);
+        }
+
+        public void Notify(string text) => OnNotice?.Invoke(text);
+
+        private void Extract()
+        {
+            Notify("EXTRAÇÃO AUTORIZADA");
+            Enemy.RemoveAll();
+            souls.PullAll();
+            End(State.Extraindo);
+        }
+
+        private void End(State next)
+        {
+            Current = next;
+            endTimer = endDelay;
+            TesteAssets.Instance.InCombat = false;
+            log.Finish(this, died);
+        }
+
+        private void ShowResult()
+        {
+            Current = State.Fim;
+            hud.enabled = false;
+            result.Show(this, died);
+        }
+    }
+}

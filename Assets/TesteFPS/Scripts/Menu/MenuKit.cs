@@ -169,6 +169,15 @@ namespace TesteFPS
 
         public Button NewButton(Transform parent, string label, Vector2 position, Vector2 size, Action onClick, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
+            Button button = NewCard(parent, label, position, size, onClick);
+            float x = anchor == TextAnchor.MiddleLeft ? -size.x * 0.5f + 26f : 0f;
+            NewText(button.transform, label, new Vector2(x, 0f), 26, anchor, true);
+            return button;
+        }
+
+        // Placa clicável vazia. Quem usa põe o conteúdo dentro.
+        public Button NewCard(Transform parent, string label, Vector2 position, Vector2 size, Action onClick)
+        {
             Image plate = NewPlate(parent, label, position, size);
             Button button = plate.gameObject.AddComponent<Button>();
             Setup(button, plate, plate.gameObject);
@@ -177,8 +186,6 @@ namespace TesteFPS
                 PlayConfirm();
                 onClick();
             });
-            float x = anchor == TextAnchor.MiddleLeft ? -size.x * 0.5f + 26f : 0f;
-            NewText(plate.transform, label, new Vector2(x, 0f), 26, anchor, true);
             return button;
         }
 

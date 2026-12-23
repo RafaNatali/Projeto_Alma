@@ -1,0 +1,196 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace TesteFPS
+{
+    // As três cartas. Param o jogo até o jogador escolher uma.
+    public class UpgradePanel : MonoBehaviour
+    {
+        private class Card
+        {
+            public Button button;
+            public Image icon, edge;
+            public Image[] marks;
+            public Text title, level, description, values;
+        }
+
+        [SerializeField] private RunProgress progress;
+        [SerializeField] private Sprite repairIcon;
+        [SerializeField] private Sprite neferiumIcon;
+        [Tooltip("Tempo travado ao abrir, para o tiro em andamento não escolher sozinho (s).")]
+        [SerializeField] private float lockTime = 0.35f;
+        [SerializeField] private float repairAmount = 50f;
+        [SerializeField] private int neferiumAmount = 20;
+
+        private static readonly Vector2 CardSize = new Vector2(400f, 500f);
+        private MenuKit kit;
+        private RectTransform canvas;
+        private CanvasGroup group;
+        private Text header;
+        private Button reroll;
+        private readonly Card[] cards = new Card[3];
+        private List<UpgradeCard> options;
+        private float locked;
+        private int rerolls = 1;
+        private bool open;
+
+        private void Start()
+        {
+            kit = MenuKit.Instance;
+            canvas = kit.NewCanvas("Cartas", 60); // abaixo do pause
+            group = canvas.gameObject.AddComponent<CanvasGroup>();
+            kit.NewShade(canvas, 0.6f);
+            header = kit.NewText(canvas, "", new Vector2(0f, 350f), 44, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < cards.Length; i++) cards[i] = NewCard(i);
+            reroll = kit.NewButton(canvas, "TROCAR CARTAS", new Vector2(0f, -350f), new Vector2(420f, 64f), Reroll);
+            canvas.gameObject.SetActive(false);
+        }
+
+        private Card NewCard(int index)
+        {
+            Card card = new Card { button = kit.NewCard(canvas, "Carta " + (index + 1), new Vector2((index - 1) * (CardSize.x + 36f), 0f), CardSize, () => Choose(index)) };
+            Transform parent = card.button.transform;
+            HudStyle style = kit.Style;
+            kit.NewText(parent, (index + 1).ToString(), new Vector2(-CardSize.x * 0.5f + 22f, CardSize.y * 0.5f - 30f), 26, TextAnchor.MiddleLeft, true).color = style.Label;
+            card.level = kit.NewText(parent, "", new Vector2(CardSize.x * 0.5f - 22f, CardSize.y * 0.5f - 30f), 22, TextAnchor.MiddleRight, true);
+            card.icon = HudUI.NewImage("Ícone", parent, null, style.Neutral, Vector2.one * 120f, new Vector2(0f, 125f));
+            card.icon.preserveAspect = true;
+            card.title = kit.NewText(parent, "", new Vector2(0f, 28f), 32, TextAnchor.MiddleCenter, true);
+            card.description = kit.NewText(parent, "", new Vector2(0f, -52f), 21, TextAnchor.MiddleCenter);
+            card.description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            card.description.rectTransform.sizeDelta = new Vector2(CardSize.x - 50f, 90f);
+            card.description.color = style.Label;
+            card.values = kit.NewText(parent, "", new Vector2(0f, -165f), 24, TextAnchor.MiddleCenter, true);
+            card.values.lineSpacing = 1.25f;
+
+            // Raridade: faixa de cor no topo e de uma a quatro marcas embaixo.
+            card.edge = HudUI.NewImage("Raridade", parent, null, style.Neutral, new Vector2(CardSize.x, 6f), new Vector2(0f, CardSize.y * 0.5f - 3f));
+            card.marks = new Image[4];
+            for (int i = 0; i < card.marks.Length; i++)
+                card.marks[i] = HudUI.NewImage("Marca", parent, null, style.Neutral, new Vector2(22f, 6f), new Vector2((i - 1.5f) * 30f, -CardSize.y * 0.5f + 22f));
+            return card;
+        }
+
+        private void Update()
+        {
+            RunController run = RunController.Instance;
+            if (!open)
+            {
+                if (progress.PendingChoices > 0 && !PauseMenu.IsPaused && !PlayerHealth.IsDead && run.Current == RunController.State.EmCombate) Open();
+                return;
+            }
+
+            locked -= Time.unscaledDeltaTime;
+            // Com o pause por cima, as cartas não recebem nada.
+            bool ready = locked <= 0f && !PauseMenu.IsPaused;
+            if (group.interactable != ready) group.interactable = ready;
+            if (!ready) return;
+            if (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy) MenuKit.Select(cards[0].button);
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Press(0);
+            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Press(1);
+            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) Press(2);
+        }
+
+        private void Press(int index)
+        {
+            if (cards[index].button.gameObject.activeSelf) cards[index].button.onClick.Invoke();
+        }
+
+        private void Open()
+        {
+            open = true;
+            GameClock.Stop(this);
+            canvas.gameObject.SetActive(true);
+            TesteAssets.Instance.PlayImportant(TesteAssets.Instance.levelUp, 0.6f, 0f);
+            Deal();
+        }
+
+        private void Deal()
+        {
+            header.text = progress.NextIsCrate ? "CAIXA DE CAMPO RECUPERADA" : "NÍVEL " + (progress.Level - progress.PendingChoices + 1);
+            options = progress.Draw();
+            bool maxed = options.Count == 0;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                Card card = cards[i];
+                bool used = maxed ? i < 2 : i < options.Count;
+                card.button.gameObject.SetActive(used);
+                if (!used) continue;
+                if (maxed) FillSpare(card, i);
+                else Fill(card, options[i]);
+            }
+            reroll.gameObject.SetActive(rerolls > 0 && !maxed);
+            locked = lockTime;
+            group.interactable = false;
+            MenuKit.Select(null);
+        }
+
+        private void Fill(Card card, UpgradeCard offer)
+        {
+            UpgradeData data = offer.data;
+            SetRarity(card, RarityStyle.ColorOf(offer.rarity), RarityStyle.MarksOf(offer.rarity));
+            int now = progress.LevelOf(data.kind);
+            card.icon.sprite = data.icon;
+            card.title.text = data.title;
+            card.level.text = now == 0 ? "NOVO" : "NÍVEL " + (now + 1);
+            card.level.color = now == 0 ? kit.Style.Attention : kit.Style.Neutral;
+            card.description.text = data.description;
+            card.values.text = progress.Preview(offer);
+        }
+
+        private static void SetRarity(Card card, Color color, int count)
+        {
+            card.edge.color = color;
+            for (int i = 0; i < card.marks.Length; i++)
+            {
+                card.marks[i].enabled = i < count;
+                card.marks[i].color = color;
+            }
+        }
+
+        // Tudo no máximo: reparo ou Neferium.
+        private void FillSpare(Card card, int index)
+        {
+            SetRarity(card, kit.Style.Label, 0);
+            card.icon.sprite = index == 0 ? repairIcon : neferiumIcon;
+            card.title.text = index == 0 ? "REPARO" : "NEFERIUM";
+            card.level.text = "";
+            card.description.text = index == 0 ? "Conserta a blindagem agora." : "Vai direto para o porão da nave.";
+            card.values.text = index == 0 ? "Vida  +" + repairAmount : "NFS-0  +" + neferiumAmount;
+        }
+
+        private void Reroll()
+        {
+            if (!open || !group.interactable || rerolls <= 0) return;
+            rerolls--;
+            Deal();
+        }
+
+        private void Choose(int index)
+        {
+            if (!open || !group.interactable) return;
+            if (options.Count > 0) progress.Choose(options[index]);
+            else
+            {
+                if (index == 0) PlayerHealth.Instance.Heal(repairAmount);
+                else progress.AddNeferium(neferiumAmount);
+                progress.FinishChoice();
+            }
+
+            if (progress.PendingChoices > 0)
+            {
+                Deal();
+                return;
+            }
+            open = false;
+            canvas.gameObject.SetActive(false);
+            GameClock.Resume(this);
+        }
+    }
+}

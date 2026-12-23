@@ -68,8 +68,8 @@ namespace TesteFPS
             {
                 Enemy enemy = Enemy.Active[i];
                 float distance = Vector3.Distance(enemy.Center, point);
-                if (distance > blastRadius) continue;
-                enemy.TakeDamage(enemy == target ? damage : damage * 0.5f, point, true);
+                if (distance > blastRadius * RunStats.BlastRadius) continue;
+                enemy.TakeDamage(enemy == target ? damage : damage * 0.5f, point, DamageSource.Missil);
             }
             assets.Release(assets.missile.gameObject, gameObject);
         }

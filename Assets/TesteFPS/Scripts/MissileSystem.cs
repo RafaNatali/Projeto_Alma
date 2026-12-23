@@ -35,8 +35,9 @@ namespace TesteFPS
         public readonly List<Enemy> Locks = new List<Enemy>();
         public bool IsLocking { get; private set; }
         public Enemy Candidate { get; private set; } // quem está sendo marcado agora
-        public float CandidateProgress => Mathf.Clamp01(lockTimer / lockInterval);
-        public int MaxLocks => maxLocks;
+        public float LockInterval => lockInterval * RunStats.LockInterval;
+        public float CandidateProgress => Mathf.Clamp01(lockTimer / LockInterval);
+        public int MaxLocks => maxLocks + RunStats.ExtraLocks;
         public float LockRadius => Mathf.Lerp(lockRadius, lockRadiusFps, aim.FirstPersonBlend);
         public float Ready => 1f - Mathf.Clamp01(cooldownTimer / cooldown);
 
@@ -85,7 +86,7 @@ namespace TesteFPS
             Locks.RemoveAll(enemy => enemy == null || !enemy.IsAlive);
             // Continua no mesmo inimigo enquanto ele servir. Se ele sair da área, o anel recomeça em outro.
             // Só marca o que a energia paga.
-            if (Locks.Count >= Mathf.Min(maxLocks, PlayerEnergy.Instance.AffordableMissiles)) Candidate = null;
+            if (Locks.Count >= Mathf.Min(MaxLocks, PlayerEnergy.Instance.AffordableMissiles)) Candidate = null;
             else if (!IsValid(Candidate))
             {
                 Candidate = FindNext();
@@ -94,12 +95,12 @@ namespace TesteFPS
             if (Candidate == null) return;
 
             lockTimer += Time.deltaTime;
-            if (lockTimer < lockInterval) return;
+            if (lockTimer < LockInterval) return;
             Locks.Add(Candidate);
             Candidate = null;
             // Sobe de tom a cada marca. A última possível tem som próprio.
             TesteAssets assets = TesteAssets.Instance;
-            bool last = Locks.Count >= Mathf.Min(maxLocks, PlayerEnergy.Instance.AffordableMissiles);
+            bool last = Locks.Count >= Mathf.Min(MaxLocks, PlayerEnergy.Instance.AffordableMissiles);
             assets.Play2D(last ? assets.locksFull : assets.lockTick, 0.7f, 0f, 1f + 0.04f * (Locks.Count - 1));
             CameraFeel.Instance.Rumble(0f, 0.2f, 0.03f);
         }
@@ -147,7 +148,7 @@ namespace TesteFPS
                 if (PlayerEnergy.Instance.AffordableMissiles < 1) break; // um dash no meio gastou o resto
                 PlayerEnergy.Instance.SpendMissile();
                 HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(dir));
-                missile.Launch(targets[i], dir, damage);
+                missile.Launch(targets[i], dir, damage * RunStats.Damage);
                 assets.Play2D(assets.missileLaunch, 0.7f, 0.03f, 1f + 0.03f * i);
                 CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.08f);
                 OnMissileFired?.Invoke();

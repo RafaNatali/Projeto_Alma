@@ -1,0 +1,91 @@
+using System.Text;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace TesteFPS
+{
+    // Fim do contrato: relatório de extração ou fatura de óbito.
+    public class RunResultPanel : MonoBehaviour
+    {
+        // Valores da seção 8 do plano. Nesta etapa a fatura só é mostrada.
+        private const int BodyCost = 2750, FrameCost = 6270, MemoryCost = 480;
+
+        private MenuKit kit;
+        private RectTransform canvas;
+        private Button first;
+        private bool leaving;
+
+        public void Show(RunController run, bool died)
+        {
+            kit = MenuKit.Instance;
+            GameClock.Stop(this);
+            canvas = kit.NewCanvas("Resultado", 80);
+            kit.NewShade(canvas, 0.82f);
+
+            Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : "CONTRATO S01 CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
+            if (died) title.color = kit.Style.DangerText;
+            kit.NewText(canvas, run.Title, new Vector2(0f, 345f), 22, TextAnchor.MiddleCenter).color = kit.Style.Label;
+
+            float y = 270f;
+            if (died)
+            {
+                Row("Reimpressão corporal", Money(BodyCost), ref y);
+                Row("Soul Frame de reposição", Money(FrameCost), ref y);
+                Row("Reindexação de memória", Money(MemoryCost), ref y);
+                Row("SOMADO À DÍVIDA", Money(BodyCost + FrameCost + MemoryCost), ref y, kit.Style.DangerText);
+                y -= 24f;
+                Row("CARGA NÃO EXTRAÍDA: PERDIDA", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
+            }
+            else Row("NEFERIUM EXTRAÍDO", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
+            Row("Tempo em operação", Clock(run.Elapsed), ref y);
+            Row("Abates", run.Kills.ToString(), ref y);
+            Row("Nível", run.Progress.Level.ToString(), ref y);
+
+            Text list = kit.NewText(canvas, UpgradeList(run.Progress), new Vector2(0f, y - 40f), 21, TextAnchor.UpperCenter);
+            list.horizontalOverflow = HorizontalWrapMode.Wrap;
+            list.rectTransform.pivot = new Vector2(0.5f, 1f);
+            list.rectTransform.sizeDelta = new Vector2(1000f, 120f);
+            list.color = kit.Style.Label;
+
+            first = kit.NewButton(canvas, "NOVO CONTRATO", new Vector2(-240f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.GameScene));
+            kit.NewButton(canvas, "MENU", new Vector2(240f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.MenuScene));
+            MenuKit.Select(first);
+        }
+
+        private void Update()
+        {
+            if (first != null && !leaving && !PauseMenu.IsPaused && EventSystem.current.currentSelectedGameObject == null) MenuKit.Select(first);
+        }
+
+        private void Row(string label, string value, ref float y, Color? color = null)
+        {
+            Color tint = color ?? kit.Style.Neutral;
+            kit.NewText(canvas, label, new Vector2(-430f, y), 26, TextAnchor.MiddleLeft, color.HasValue).color = tint;
+            kit.NewText(canvas, value, new Vector2(430f, y), 28, TextAnchor.MiddleRight, true).color = tint;
+            HudUI.NewImage("Linha", canvas, null, kit.Style.Track, new Vector2(860f, 1f), new Vector2(0f, y - 24f));
+            y -= 50f;
+        }
+
+        private static string UpgradeList(RunProgress progress)
+        {
+            StringBuilder text = new StringBuilder();
+            foreach (RunProgress.Owned owned in progress.Upgrades)
+            {
+                if (text.Length > 0) text.Append("   |   ");
+                text.Append(owned.data.title).Append(' ').Append(owned.level);
+            }
+            return text.ToString();
+        }
+
+        private void Leave(string scene)
+        {
+            if (leaving) return;
+            leaving = true;
+            GameSession.Load(scene, GameMode.Contrato);
+        }
+
+        private static string Money(int value) => value.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) + " NFS-0";
+        public static string Clock(float seconds) => Mathf.FloorToInt(seconds / 60f) + ":" + Mathf.FloorToInt(seconds % 60f).ToString("00");
+    }
+}

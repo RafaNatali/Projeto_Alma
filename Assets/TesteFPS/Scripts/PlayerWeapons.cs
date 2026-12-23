@@ -55,6 +55,9 @@ namespace TesteFPS
         [SerializeField] private float recoilYaw = 0.16f;
 
         public float BulletSpeed => bulletSpeed;
+        public float Damage => damage * RunStats.Damage;
+        public float FireInterval => fireInterval * RunStats.FireInterval;
+        public float HeatPerShot => heatPerShot * RunStats.HeatPerShot;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
         public float Temperature { get; private set; } // 0 a 1. Em 1 superaquece
         public bool IsOverheated { get; private set; }
@@ -70,7 +73,7 @@ namespace TesteFPS
             UpdateTemperature();
             Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? bloomTime : 0.3f));
             if (!firing || cooldown > 0f) return;
-            cooldown = fireInterval;
+            cooldown = FireInterval;
             Fire();
         }
 
@@ -93,7 +96,7 @@ namespace TesteFPS
                 return;
             }
 
-            if (Time.time - LastFireTime > coolDelay) Temperature = Mathf.Max(0f, Temperature - coolPerSecond * Time.deltaTime);
+            if (Time.time - LastFireTime > coolDelay) Temperature = Mathf.Max(0f, Temperature - coolPerSecond * RunStats.Cooling * Time.deltaTime);
 
             // Bip cada vez mais rápido perto do limite.
             alarmTimer -= Time.deltaTime;
@@ -104,7 +107,7 @@ namespace TesteFPS
 
         private void AddHeat()
         {
-            Temperature += heatPerShot;
+            Temperature += HeatPerShot;
             if (Temperature < 1f) return;
             Temperature = 1f;
             IsOverheated = true;
@@ -138,7 +141,7 @@ namespace TesteFPS
 
             TesteAssets assets = TesteAssets.Instance;
             Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
-            bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, damage);
+            bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce);
 
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;

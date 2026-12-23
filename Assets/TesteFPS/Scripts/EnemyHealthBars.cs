@@ -11,6 +11,8 @@ namespace TesteFPS
     {
         private class Bar
         {
+            public Enemy enemy;
+            public Image iconImage;
             public RectTransform root, back, slot, plate, fill, trail, icon;
             public CanvasGroup group;
             public Text nameText, distanceText;
@@ -33,7 +35,9 @@ namespace TesteFPS
         private const float TargetBarHeight = 6f;
         private const float IconSize = 24f;
 
-        private readonly Dictionary<Enemy, Bar> bars = new Dictionary<Enemy, Bar>();
+        private readonly Dictionary<Enemy, Bar> bars = new Dictionary<Enemy, Bar>(); // só de quem está mostrando
+        private readonly Stack<Bar> spare = new Stack<Bar>();                          // guardadas para reaproveitar
+        private readonly List<Bar> finished = new List<Bar>();
         private readonly List<Enemy> hurt = new List<Enemy>();
         private readonly List<Rect> placed = new List<Rect>();
         private RectTransform root;
@@ -55,9 +59,8 @@ namespace TesteFPS
             Enemy target = aim.AutoTarget != null ? aim.AutoTarget : aim.AssistTarget;
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!bars.TryGetValue(enemy, out Bar bar)) bars[enemy] = bar = NewBar(enemy);
                 float life = enemy.HealthNormalized;
-                bar.shown = life > bar.shown ? life : Mathf.MoveTowards(bar.shown, life, Time.deltaTime * 0.7f);
+                if (bars.TryGetValue(enemy, out Bar bar)) bar.shown = life > bar.shown ? life : Mathf.MoveTowards(bar.shown, life, Time.deltaTime * 0.7f);
                 if (enemy != target && life < 1f && Time.time - enemy.LastDamageTime < afterDamage) hurt.Add(enemy);
             }
 
@@ -69,22 +72,37 @@ namespace TesteFPS
                 if (Place(hurt[i], false)) count++;
 
             float step = Time.unscaledDeltaTime / 0.12f; // aparece e some suave, para não piscar
-            foreach (Bar bar in bars.Values) bar.group.alpha = Mathf.MoveTowards(bar.group.alpha, bar.wanted, step);
+            foreach (Bar bar in bars.Values)
+            {
+                bar.group.alpha = Mathf.MoveTowards(bar.group.alpha, bar.wanted, step);
+                if (bar.group.alpha <= 0f) finished.Add(bar);
+            }
+            foreach (Bar bar in finished)
+            {
+                bars.Remove(bar.enemy);
+                bar.root.gameObject.SetActive(false);
+                spare.Push(bar);
+            }
+            finished.Clear();
         }
 
         private bool Place(Enemy enemy, bool isTarget)
         {
             Vector2 position = aim.ScreenOffset(enemy.HeadPoint) * HudUI.ScreenHeight + Vector2.up * (isTarget ? 42f : 16f);
             if (!isTarget && position.magnitude > reticleRadius) return false;
-            Bar bar = bars[enemy];
-            if (isTarget) ShowDetails(bar, enemy);
-            Vector2 size = isTarget ? bar.plate.sizeDelta : HurtSize;
+            Vector2 size = HurtSize;
+            if (isTarget)
+            {
+                ShowDetails(BarOf(enemy), enemy);
+                size = bars[enemy].plate.sizeDelta;
+            }
 
             Rect area = new Rect(position - size * 0.5f, size);
             foreach (Rect other in placed)
                 if (other.Overlaps(area)) return false;
             if (Physics.Linecast(cam.transform.position, enemy.HeadPoint, worldMask, QueryTriggerInteraction.Ignore)) return false;
             placed.Add(area);
+            Bar bar = BarOf(enemy);
 
             bar.wanted = 1f;
             if (bar.plate.gameObject.activeSelf != isTarget) bar.plate.gameObject.SetActive(isTarget);
@@ -120,15 +138,30 @@ namespace TesteFPS
             bar.back.sizeDelta = size + Vector2.one * 2f;
         }
 
-        private Bar NewBar(Enemy enemy)
+        private Bar BarOf(Enemy enemy)
         {
-            Bar bar = new Bar { root = HudUI.NewRect("Vida " + enemy.DisplayName, root) };
+            if (bars.TryGetValue(enemy, out Bar bar)) return bar;
+            bar = spare.Count > 0 ? spare.Pop() : NewBar();
+            bars[enemy] = bar;
+            bar.enemy = enemy;
+            bar.shown = Time.time - enemy.LastDamageTime < 0.1f ? enemy.HealthBeforeHit : enemy.HealthNormalized;
+            bar.iconImage.sprite = enemy.Icon;
+            bar.nameText.text = enemy.DisplayName;
+            bar.nameWidth = 0f;
+            bar.root.gameObject.SetActive(true);
+            return bar;
+        }
+
+        private Bar NewBar()
+        {
+            Bar bar = new Bar { root = HudUI.NewRect("Vida", root) };
             bar.group = bar.root.gameObject.AddComponent<CanvasGroup>();
             bar.group.alpha = 0f;
 
             bar.plate = HudUI.NewImage("Placa", bar.root, null, style.Plate, Vector2.zero).rectTransform;
-            bar.icon = HudUI.NewImage("Ícone", bar.plate, enemy.Icon, style.Neutral, Vector2.one * IconSize).rectTransform;
-            bar.nameText = HudUI.NewText(bar.plate, style.Regular, enemy.DisplayName, Vector2.zero, style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
+            bar.iconImage = HudUI.NewImage("Ícone", bar.plate, null, style.Neutral, Vector2.one * IconSize);
+            bar.icon = bar.iconImage.rectTransform;
+            bar.nameText = HudUI.NewText(bar.plate, style.Regular, "", Vector2.zero, style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
             bar.distanceText = HudUI.NewText(bar.plate, style.Regular, "", Vector2.zero, style.SmallText, TextAnchor.MiddleRight, style.Neutral);
 
             bar.back = HudUI.NewImage("Fundo", bar.root, null, HudStyle.Fade(style.Plate, 0.8f), Vector2.zero).rectTransform;

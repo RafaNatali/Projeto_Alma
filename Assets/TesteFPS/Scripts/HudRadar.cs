@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +18,7 @@ namespace TesteFPS
         [SerializeField, Range(0.4f, 1f)] private float cockpitScale = 0.7f;
 
         private const float Radius = 100f;
-        private readonly List<UIArc> blips = new List<UIArc>();
+        private RadarDots dots;
         private RectTransform map, kills;
         private Text killsText;
         private Image skullImage;
@@ -35,6 +34,9 @@ namespace TesteFPS
             HudUI.NewArc("Frente", map, style.Neutral, Radius + 8f, 5f, 60f, 60f);
             HudUI.NewArc("Eu", map, style.Neutral, 2f, 4f, 0f, 360f);
 
+            dots = HudUI.NewRect("Pontos", map).gameObject.AddComponent<RadarDots>();
+            dots.raycastTarget = false;
+
             kills = HudUI.NewImage("Abates", cockpitHud.RadarSlot, null, style.Plate, new Vector2(84f, 30f)).rectTransform;
             skullImage = HudUI.NewImage("Caveira", kills, skull, style.Label, Vector2.one * 20f, new Vector2(-22f, 0f));
             killsText = HudUI.NewText(kills, style.Bold, "", new Vector2(-4f, 0f), style.NumberText, TextAnchor.MiddleLeft, style.Neutral);
@@ -49,21 +51,26 @@ namespace TesteFPS
 
             float yaw = Camera.main.transform.eulerAngles.y;
             Vector3 origin = Player.Instance.transform.position;
-            int used = 0;
+            dots.Clear();
             foreach (Enemy enemy in Enemy.Active)
             {
                 Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (enemy.Center - origin);
                 Vector2 point = new Vector2(rel.x, rel.z) / range;
                 bool inside = point.sqrMagnitude < 1f;
-                if (used == blips.Count) blips.Add(HudUI.NewArc("Inimigo", map, style.Danger, 4.5f, 2f, 0f, 360f));
-                UIArc blip = blips[used++];
-                blip.enabled = true;
-                // Fora do alcance: só um anel fraco na borda, para saber o lado sem encher o mapa.
-                blip.rectTransform.anchoredPosition = (inside ? point : point.normalized) * (Radius - 12f);
-                blip.rectTransform.localScale = Vector3.one * (inside ? 1f : 0.8f);
-                blip.color = HudStyle.Fade(style.Danger, inside ? 1f : 0.45f);
+                if (enemy.IsBoss) // chefe: sempre visível, mesmo fora do alcance
+                {
+                    dots.Add((inside ? point : point.normalized) * (Radius - 12f), 10f, style.Danger);
+                    continue;
+                }
+                // Fora do alcance: só um ponto fraco na borda, para saber o lado sem encher o mapa.
+                dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 5f : 3.5f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f));
             }
-            for (int i = used; i < blips.Count; i++) blips[i].enabled = false;
+            if (RunController.IsRunning && RunController.Instance.Crate != null)
+            {
+                Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (RunController.Instance.Crate.transform.position - origin);
+                dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), 8f, style.Attention);
+            }
+            dots.Draw();
 
             if (shownKills != spawner.Kills)
             {

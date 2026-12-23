@@ -60,11 +60,10 @@ namespace TesteFPS
         private void SetPaused(bool value)
         {
             IsPaused = value;
-            Time.timeScale = value ? 0f : 1f;
+            if (value) GameClock.Stop(this);
+            else GameClock.Resume(this);
             AudioListener.pause = value;
             CameraFeel.Instance.StopRumble();
-            kit.Input.SetGameplayEnabled(!value);
-            ViewModeController.SetCursor(!value);
             canvas.gameObject.SetActive(value);
             if (value) MenuKit.Select(first);
         }

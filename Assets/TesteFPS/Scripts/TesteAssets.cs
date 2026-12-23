@@ -25,6 +25,7 @@ namespace TesteFPS
         public Projectile playerBullet;
         public Projectile enemyBullet;
         public HomingMissile missile;
+        public DangerMark dangerMark;
 
         [Header("Sons (Kenney)")]
         public AudioClip[] shot;
@@ -51,6 +52,8 @@ namespace TesteFPS
         public AudioClip denied;
         public AudioClip startJingle;
         public AudioClip gameOverJingle;
+        public AudioClip bossWarning;
+        public AudioClip levelUp;
 
         [Header("Mixer (abra Audio/Mixer_Teste para ajustar volume e EQ)")]
         [Tooltip("Músicas. Abaixa sozinha nas explosões.")]

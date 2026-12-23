@@ -68,7 +68,7 @@ namespace TesteFPS
 
         private void OnDestroy()
         {
-            if (hitStopRunning) Time.timeScale = 1f;
+            if (hitStopRunning) GameClock.SetSlowMotion(1f);
             Gamepad.current?.ResetHaptics();
             if (Instance == this) Instance = null;
         }
@@ -195,9 +195,9 @@ namespace TesteFPS
         private IEnumerator HitStopRoutine(float seconds)
         {
             hitStopRunning = true;
-            Time.timeScale = 0.05f;
+            GameClock.SetSlowMotion(0.05f);
             yield return new WaitForSecondsRealtime(seconds);
-            if (!PauseMenu.IsPaused) Time.timeScale = 1f; // pausado: quem volta o tempo é o pause
+            GameClock.SetSlowMotion(1f); // se o pause ou as cartas estiverem abertos, o tempo continua parado
             yield return new WaitForSecondsRealtime(0.25f); // evita congelar em sequência
             hitStopRunning = false;
         }

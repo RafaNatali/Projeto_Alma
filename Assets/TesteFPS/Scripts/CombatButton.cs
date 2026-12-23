@@ -30,7 +30,7 @@ namespace TesteFPS
             rest = cap.localPosition;
         }
 
-        public void TakeDamage(float amount, Vector3 point, bool fromMissile)
+        public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
             bool armed = Time.time - lastHit > rearmTime;
             lastHit = Time.time;

@@ -86,10 +86,11 @@ namespace TesteFPS
             number.text.text = Mathf.RoundToInt(hit.amount).ToString();
             number.text.color = color;
 
+            if (hit.automatic && !hit.died) return; // o X confirma só o que o jogador mirou
             Marker marker = markers[nextMarker];
             nextMarker = (nextMarker + 1) % markers.Length;
             // Mirando, o X fica na retícula. Na mira automática e no míssil, em cima de quem apanhou.
-            marker.centered = aim.IsAiming && !hit.fromMissile;
+            marker.centered = aim.IsAiming && hit.source == DamageSource.Rifle;
             marker.world = hit.enemy.Center;
             marker.kill = hit.died;
             marker.color = color;

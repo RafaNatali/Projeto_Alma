@@ -21,8 +21,9 @@ namespace TesteFPS
         [Tooltip("Espera depois do último gasto para começar a recarregar (s).")]
         [SerializeField] private float regenDelay = 0.7f;
 
-        public float Normalized => energy / maxEnergy;
-        public float DashFraction => dashCost / maxEnergy;
+        public float MaxEnergy => maxEnergy + RunStats.ExtraEnergy;
+        public float Normalized => energy / MaxEnergy;
+        public float DashFraction => dashCost / MaxEnergy;
         public bool CanDash => energy >= dashCost;
         public int AffordableMissiles => Mathf.FloorToInt(energy / missileCost + 0.001f);
 
@@ -47,11 +48,11 @@ namespace TesteFPS
         {
             if (Time.time - lastSpendTime < regenDelay) return;
             bool couldDash = CanDash;
-            energy = Mathf.Min(maxEnergy, energy + regenPerSecond * Time.deltaTime);
+            energy = Mathf.Min(MaxEnergy, energy + regenPerSecond * RunStats.EnergyRegen * Time.deltaTime);
             if (!couldDash && CanDash) TesteAssets.Instance.Play2D(TesteAssets.Instance.weaponReady, 0.25f, 0f, 1.3f);
         }
 
-        public void Refill() => energy = maxEnergy;
+        public void Refill() => energy = MaxEnergy;
         public void SpendMissile() => Spend(missileCost);
 
         public void Deny()

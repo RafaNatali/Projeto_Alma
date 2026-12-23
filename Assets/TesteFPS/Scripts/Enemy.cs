@@ -11,14 +11,17 @@ namespace TesteFPS
         public float amount;
         public Vector3 point;
         public bool critical;
-        public bool fromMissile;
+        public DamageSource source;
+        public bool fromMissile => source == DamageSource.Missil;
+        public bool automatic => source >= DamageSource.Torreta;
         public bool died;
     }
 
     // Drone de teste: persegue o jogador; o tipo atirador para longe e dispara.
     public class Enemy : MonoBehaviour, IDamageable
     {
-        public static readonly List<Enemy> Active = new List<Enemy>();
+        public static readonly List<Enemy> Active = new List<Enemy>(); // vivos
+        private static readonly List<Enemy> dyingNow = new List<Enemy>(); // caindo ou soltando faíscas
         public static event Action<EnemyHit> OnAnyDamaged;
 
         [SerializeField] private string displayName = "DRONE";
@@ -37,6 +40,10 @@ namespace TesteFPS
         [SerializeField] private float shootWarning = 0.4f;
         [Tooltip("Tempo soltando faíscas antes de explodir (s). 0 = explode na hora.")]
         [SerializeField] private float dyingTime;
+        [Tooltip("Neferium que solta ao morrer num contrato.")]
+        [SerializeField] private int neferium = 1;
+        [Tooltip("Chefe: não leva empurrão, não é reposicionado e tem barra própria.")]
+        [SerializeField] private bool boss;
         [SerializeField] protected Collider body;
         [SerializeField] protected Transform visual;
         [SerializeField] private Renderer[] renderers;
@@ -46,7 +53,12 @@ namespace TesteFPS
         protected virtual Vector3 BlastPoint => transform.position;
         public string DisplayName => displayName;
         public Sprite Icon => icon;
-        public float HealthNormalized => Mathf.Clamp01(health / maxHealth);
+        public float HealthNormalized => Mathf.Clamp01(health / fullHealth);
+        public float HealthBeforeHit { get; private set; } = 1f;
+        public int Neferium => neferium;
+        public bool IsBoss => boss;
+        public GameObject SourcePrefab => prefab;
+        public virtual bool IsGrounded => false; // anda no chão?
         public float LastDamageTime { get; private set; } = float.NegativeInfinity;
         public int Spot { get; private set; } // ponto da arena; -1 = solto
         public Vector3 Velocity { get; protected set; }
@@ -59,6 +71,7 @@ namespace TesteFPS
         private MaterialPropertyBlock block;
         private GameObject prefab;
         private float health;
+        private float fullHealth = 1f;
         private float flash;
         protected float dying = -1f; // tempo desde a morte; negativo = vivo
         private bool killedByMissile;
@@ -74,15 +87,16 @@ namespace TesteFPS
         private static void ResetStatics()
         {
             Active.Clear();
+            dyingNow.Clear();
             OnAnyDamaged = null;
         }
 
-        public void Spawn(GameObject sourcePrefab, int spot = -1)
+        public void Spawn(GameObject sourcePrefab, int spot = -1, float healthScale = 1f)
         {
             Spot = spot;
             LastDamageTime = float.NegativeInfinity;
             prefab = sourcePrefab;
-            health = maxHealth;
+            health = fullHealth = maxHealth * healthScale;
             IsAlive = true;
             dying = -1f;
             body.enabled = true;
@@ -100,7 +114,28 @@ namespace TesteFPS
 
         protected virtual void OnSpawned() { }
 
-        private void OnDisable() => Active.Remove(this);
+        private void OnDisable()
+        {
+            Active.Remove(this);
+            dyingNow.Remove(this);
+            OnRemoved();
+        }
+
+        protected virtual void OnRemoved() { }
+
+        // Tira todos da arena sem explosão nem recompensa e guarda para reaproveitar.
+        public static void RemoveAll()
+        {
+            for (int i = Active.Count - 1; i >= 0; i--) Active[i].Remove();
+            for (int i = dyingNow.Count - 1; i >= 0; i--) dyingNow[i].Remove();
+        }
+
+        private void Remove()
+        {
+            IsAlive = false;
+            visual.localPosition = Vector3.zero;
+            TesteAssets.Instance.Release(prefab, gameObject);
+        }
 
         private void Update()
         {
@@ -165,7 +200,7 @@ namespace TesteFPS
             if (contactTimer > 0f || PlayerHealth.IsDead || toPlayer.magnitude > 2.6f) return;
             contactTimer = 1.2f;
             retreatTimer = 1.4f;
-            PlayerHealth.Instance.TakeDamage(contactDamage, transform.position, false);
+            PlayerHealth.Instance.TakeContact(contactDamage, transform.position);
             Velocity = -toPlayer.normalized * speed * 1.5f;
         }
 
@@ -182,6 +217,8 @@ namespace TesteFPS
                 return;
             }
 
+            // Num contrato, no máximo 3 carregam tiro ao mesmo tempo: dá para ler e desviar.
+            if (charge <= 0f && RunController.IsRunning && CountCharging() >= 3) return;
             TesteAssets assets = TesteAssets.Instance;
             if (charge <= 0f) assets.Play3D(assets.enemyCharge, transform.position, 0.6f);
             charge = Mathf.Min(1f, charge + dt / shootWarning);
@@ -192,12 +229,20 @@ namespace TesteFPS
             Vector3 dir = (Player.Instance.transform.position + Vector3.up * 1.6f - Muzzle).normalized;
             OnShoot();
             Projectile orb = assets.Get(assets.enemyBullet, Muzzle + dir * 0.8f, Quaternion.LookRotation(dir));
-            orb.Launch(assets.enemyBullet, dir * 22f, 10f);
+            orb.Launch(assets.enemyBullet, dir * 22f, 10f, 0, DamageSource.Inimigo);
+        }
+
+        private static int CountCharging()
+        {
+            int count = 0;
+            foreach (Enemy enemy in Active) if (enemy.charge > 0f) count++;
+            return count;
         }
 
         protected virtual void OnShoot() { }
 
         protected bool IsCharging => charge > 0f;
+        protected void SetGlow(float value) => charge = value; // mesmo brilho do aviso de tiro
 
         protected void StopCharging()
         {
@@ -212,19 +257,21 @@ namespace TesteFPS
             return view.z > 0f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
         }
 
-        public void TakeDamage(float amount, Vector3 point, bool fromMissile)
+        public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
             if (!IsAlive) return;
-            bool critical = !fromMissile && criticalMultiplier > 1f && IsCritical(point);
+            bool fromMissile = source == DamageSource.Missil;
+            bool critical = source == DamageSource.Rifle && criticalMultiplier > 1f && IsCritical(point);
             if (critical) amount *= criticalMultiplier;
+            HealthBeforeHit = HealthNormalized;
             health -= amount;
             flash = 1f;
             LastDamageTime = Time.time;
-            React(amount, point, fromMissile);
+            if (!boss) React(amount, point, fromMissile);
             TesteAssets assets = TesteAssets.Instance;
             assets.PlayHit(point);
 
-            OnAnyDamaged?.Invoke(new EnemyHit { enemy = this, amount = amount, point = point, critical = critical, fromMissile = fromMissile, died = health <= 0f });
+            OnAnyDamaged?.Invoke(new EnemyHit { enemy = this, amount = amount, point = point, critical = critical, source = source, died = health <= 0f });
             if (health <= 0f) BeginDeath(fromMissile);
         }
 
@@ -239,6 +286,7 @@ namespace TesteFPS
             IsAlive = false;
             killedByMissile = fromMissile;
             Active.Remove(this); // sai da mira e do radar já
+            dyingNow.Add(this);
             body.enabled = false;
             StartDying(fromMissile);
         }
