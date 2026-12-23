@@ -45,7 +45,7 @@
         [SerializeField] private float externalForceTimer;
 
         [Header("Ground")]
-        [SerializeField] private LayerMask groundLayers =0;
+        [SerializeField] private LayerMask groundLayers = ~0;
         [SerializeField] [Range(0,1f)] private float groundCheckDistance = 0.2f;
         [SerializeField] private float groundStickSpeed = 2f;
         [SerializeField, ReadOnly] private RaycastHit[] groundHits = new RaycastHit[8];

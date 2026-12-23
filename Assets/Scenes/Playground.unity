@@ -1347,22 +1347,6 @@ PrefabInstance:
       propertyPath: gameInput
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      propertyPath: airMaxSpeedModifier
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      propertyPath: airDragSpeedModifier
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      propertyPath: airMoveAccelModifier
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      propertyPath: airTurnSpeedModifier
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 7449281875690854810, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: m_Name
       value: PlayerRoot

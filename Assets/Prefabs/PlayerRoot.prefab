@@ -307,14 +307,23 @@ MonoBehaviour:
   dashControlTime: 0.5
   dashCooldown: 0.8
   jumpForce: 500
-  airMoveAccelModifier: 10
-  airMaxSpeedModifier: 10
-  airTurnSpeedModifier: 3
-  airDragSpeedModifier: 3
+  airMoveAccelModifier: 0.5
+  airMaxSpeedModifier: 1
+  airTurnSpeedModifier: 0.5
+  airDragSpeedModifier: 0.5
   controlDuringExternal: 0.1
   externalForceTimer: 0
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundCheckDistance: 0.2
+  groundStickSpeed: 2
   isJumping: 0
   isGrounded: 0
+  currentMoveAccel: 0
+  currentMaxSpeed: 0
+  currentTurnSpeed: 0
+  currentDragSpeed: 0
   horizontalSpeedDebug: 0
 --- !u!143 &2534617679290768245
 CharacterController:
