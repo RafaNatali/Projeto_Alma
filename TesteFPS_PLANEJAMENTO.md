@@ -217,6 +217,8 @@ Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar 
 ### Ajuste depois da revisão
 Voltaram os vermelhos antigos: perigo puxado para o laranja, barra dos inimigos mais escura e o brilho vermelho nas bordas com a força e o tamanho de antes. Ele fica atrás dos textos. Cores em `EstiloDoHud.asset`, campos Danger e Enemy Health.
 
+A silhueta da arma voltou ao desenho antigo (contorno claro, sem placa), menor e igual em FPS e TPS. Tamanho em `CockpitHud`, campo Weapon Width (165; a antiga tinha 250). O número fica sempre branco com borda escura, porque em laranja sumia no chão claro.
+
 ## 13. Rodada 7: mais precisão sem mirar
 | Campo (no prefab `PlayerRoot_TesteFPS`) | Antes | Agora |
 | --- | --- | --- |

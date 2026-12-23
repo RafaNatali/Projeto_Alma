@@ -16,6 +16,8 @@ namespace TesteFPS
         [SerializeField] private MissileSystem missiles;
         [Tooltip("Silhueta branca da arma. Enche conforme o calor.")]
         [SerializeField] private Sprite weaponIcon;
+        [Tooltip("Largura da silhueta da arma (pixels em 1080p).")]
+        [SerializeField] private float weaponWidth = 165f;
 
         [Header("Distância do centro até os cantos (pixels em 1080p)")]
         [Tooltip("1ª pessoa: por dentro das divisórias do cockpit.")]
@@ -73,18 +75,20 @@ namespace TesteFPS
             dashText = HudUI.NewText(dash, style.Bold, "DASH", Vector2.zero, style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
         }
 
+        // Silhueta solta, com contorno claro que a separa da arma 3D atrás. Igual em 1ª e 3ª pessoa.
         private void BuildWeapon()
         {
-            Vector2 size = new Vector2(126f, 126f * weaponIcon.rect.height / weaponIcon.rect.width);
-            gun = HudUI.NewImage("Calor da arma", glass, null, style.Plate, new Vector2(150f, size.y + 40f)).rectTransform;
-            float top = size.y * 0.5f + 4f;
-            HudUI.NewText(gun, style.Regular, "CALOR", new Vector2(-63f, top), style.SmallText, TextAnchor.MiddleLeft, style.Label);
-            heatText = HudUI.NewText(gun, style.Bold, "", new Vector2(65f, top), style.SmallText, TextAnchor.MiddleRight, style.Neutral);
-            Vector2 center = new Vector2(0f, -13f);
-            HudUI.NewImage("Silhueta", gun, weaponIcon, style.Track, size, center);
-            weaponFill = HudUI.NewImage("Calor", gun, weaponIcon, style.Neutral, size, center);
+            Vector2 size = new Vector2(weaponWidth, weaponWidth * weaponIcon.rect.height / weaponIcon.rect.width);
+            gun = HudUI.NewRect("Calor da arma", glass);
+            Image silhouette = HudUI.NewImage("Silhueta", gun, weaponIcon, HudStyle.Fade(style.Plate, 0.92f), size);
+            Outline edge = silhouette.gameObject.AddComponent<Outline>();
+            edge.effectColor = HudStyle.Fade(style.Neutral, 0.9f);
+            edge.effectDistance = new Vector2(1.5f, 1.5f);
+            weaponFill = HudUI.NewImage("Calor", gun, weaponIcon, style.Neutral, size);
             weaponFill.type = Image.Type.Filled;
             weaponFill.fillMethod = Image.FillMethod.Horizontal;
+            heatText = HudUI.NewText(gun, style.Bold, "", new Vector2(0f, size.y * 0.5f + 14f), style.NumberText, TextAnchor.MiddleCenter, style.Neutral);
+            HudUI.AddEdge(heatText, 2f); // sem placa: o número fica sempre branco com borda escura, e a cor de alerta está na silhueta
         }
 
         private void LateUpdate()
@@ -115,7 +119,6 @@ namespace TesteFPS
             float heat = weapons.Temperature;
             weaponFill.fillAmount = heat;
             weaponFill.color = weapons.IsOverheated ? style.Danger : style.Heat(heat);
-            heatText.color = weaponFill.color == style.Danger ? style.DangerText : weaponFill.color;
             SetText(heatText, Mathf.RoundToInt(heat * 100f) + "%");
         }
 
