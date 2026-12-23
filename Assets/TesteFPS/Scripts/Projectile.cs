@@ -68,7 +68,8 @@ namespace TesteFPS
         // Bala perfurante: acerta em ordem todos os do caminho e só para quando acabam os furos ou bate na parede.
         private bool PierceStep(Vector3 step)
         {
-            int count = Physics.SphereCastNonAlloc(transform.position, radius, velocity, hits, step.magnitude, hitMask, QueryTriggerInteraction.Collide);
+            if (step.sqrMagnitude <= 0f) return false; // tempo parado
+            int count = Physics.SphereCastNonAlloc(transform.position, radius, velocity.normalized, hits, step.magnitude, hitMask, QueryTriggerInteraction.Collide);
             System.Array.Sort(hits, 0, count, ByDistance.Instance);
             for (int i = 0; i < count; i++)
             {
