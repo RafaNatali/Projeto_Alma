@@ -189,3 +189,26 @@ Combate com 32 inimigos, 1920x1080, RTX 3070 e Ryzen 7 3700X.
 - **Cadência:** intervalo de 0,14 para 0,09 s, dano de 14 para 10, calor de 0,045 para 0,029 e recoil de 0,8 para 0,55. Dano por segundo de 100 para 111. Superaquece com 35 tiros, em 3,3 s.
 - **Sons:** origem em `Assets/TesteFPS/Audio/ORIGEM.md`. No trecho de tiro da gravação, o grave (até 150 Hz) caiu cerca de 9 dB, e o agudo, onde fica o impacto, subiu cerca de 7 dB.
 - **Linhas do dash:** correm no sentido contrário à direção real do dash. Seguem a posição da câmera, mas não a rotação (`MovementFeel`).
+
+## 12. Rodada 6: interface redesenhada para leitura
+Pesquisa, comparação e medições: https://claude.ai/artifact/CUt6d5qKEFTndXQcBFMbRn
+
+### Regra
+Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar = atenção, vermelho = inimigo ou perigo.
+
+| Prioridade | Informação | Onde | Script |
+| --- | --- | --- | --- |
+| 1 | mira, alvo, acerto, direção do dano | centro | `HudController`, `HitFeedback` |
+| 2 | energia e calor (arcos), aviso grave | em volta da mira, só fora do repouso | `HudController` |
+| 3 | blindagem, dash, calor da arma, energia, propulsor, mísseis | bordas, mesmo lugar em FPS e TPS | `CockpitHud`, `MechaRow`, `CockpitPanel` |
+| 3 | radar e abates | em cima à direita | `HudRadar` |
+| 4 | nome, distância e vida do alvo; barra pequena nos feridos | em cima do inimigo | `EnemyHealthBars` |
+
+### Onde ajustar
+- **Cores, fontes, tamanho dos textos e placa:** `Assets/TesteFPS/UI/EstiloDoHud.asset`. Vale para a interface inteira.
+- **Cantos em FPS e TPS:** `CockpitHud`, campos Corner Fps e Corner Tps.
+- **Quantidade de barras e números de dano:** `EnemyHealthBars` e `HitFeedback`.
+- **Som da trava:** `AimSystem`, campo Lock Volume (0,07; antes era 0,35, ou seja, 14 dB a menos). Só toca quando a mira estava vazia, com intervalo mínimo de 0,6 s.
+
+### Peças reaproveitadas
+`HudUI` cria textos, imagens, barras e arcos. `HudLabel` é o texto com placa. `MechaRow` é a fileira de energia, propulsor e mísseis: a mesma no painel do cockpit e na faixa de baixo em TPS.

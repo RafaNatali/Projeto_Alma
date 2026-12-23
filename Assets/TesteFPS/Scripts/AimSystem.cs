@@ -30,6 +30,12 @@ namespace TesteFPS
         [Tooltip("Tempo com o alvo no círculo até a trava fechar (s). Antes disso os tiros espalham mais.")]
         [SerializeField] private float lockTime = 0.3f;
 
+        [Header("Som da trava")]
+        [Tooltip("Volume do som quando a trava fecha. O clique de alvo novo toca um pouco mais baixo.")]
+        [SerializeField, Range(0f, 0.35f)] private float lockVolume = 0.07f;
+        [Tooltip("Intervalo mínimo entre dois sons de trava (s). No meio de muitos inimigos o alvo muda o tempo todo.")]
+        [SerializeField] private float lockSoundInterval = 0.6f;
+
         [Header("Mira manual")]
         [Tooltip("Sensibilidade mirando.")]
         [SerializeField] private float aimSensitivity = 0.55f;
@@ -54,6 +60,8 @@ namespace TesteFPS
         private Camera cam;
         private PlayerWeapons weapons;
         private float lockTimer;
+        private float lastLockSound = float.NegativeInfinity;
+        private bool lockSoundPending;
 
         private void Start()
         {
@@ -99,12 +107,22 @@ namespace TesteFPS
             if (AutoTarget != previous)
             {
                 lockTimer = 0f;
-                if (AutoTarget != null) assets.Play2D(assets.lockTick, 0.25f, 0f);
+                // Só avisa quando a mira estava vazia. Pular de um inimigo para outro é silencioso.
+                lockSoundPending = AutoTarget != null && previous == null && Time.time - lastLockSound > lockSoundInterval;
+                if (lockSoundPending)
+                {
+                    lastLockSound = Time.time;
+                    assets.Play2D(assets.lockTick, lockVolume * 0.7f, 0f);
+                }
             }
             else if (AutoTarget != null && lockTimer < lockTime)
             {
                 lockTimer += Time.deltaTime;
-                if (lockTimer >= lockTime) assets.Play2D(assets.targetAcquired, 0.35f, 0f);
+                if (lockTimer >= lockTime && lockSoundPending)
+                {
+                    lockSoundPending = false;
+                    assets.Play2D(assets.targetAcquired, lockVolume, 0f);
+                }
             }
             if (AutoTarget == null)
             {

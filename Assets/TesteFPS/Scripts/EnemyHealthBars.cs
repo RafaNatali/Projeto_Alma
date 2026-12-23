@@ -4,100 +4,138 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // Vida em cima da cabeça dos inimigos, só perto da retícula. O alvo da mira ganha ícone e nome; os outros, só a barra.
+    // Vida em cima da cabeça dos inimigos. O alvo da mira ganha ícone, nome, distância e barra maior.
+    // Dos outros, só quem acabou de apanhar mostra uma barra pequena, sem empilhar uma em cima da outra.
     [DefaultExecutionOrder(195)]
     public class EnemyHealthBars : MonoBehaviour
     {
         private class Bar
         {
-            public RectTransform root;
-            public CanvasGroup group, details;
-            public RectTransform fill, trail;
+            public RectTransform root, back, slot, plate, fill, trail, icon;
+            public CanvasGroup group;
+            public Text nameText, distanceText;
+            public float nameWidth;
             public float shown = 1f;
+            public float wanted;
         }
 
         [SerializeField] private AimSystem aim;
-        [SerializeField] private Font font;
+        [SerializeField] private HudStyle style;
         [Tooltip("Distância máxima até o centro da mira (pixels em 1080p).")]
         [SerializeField] private float reticleRadius = 420f;
-        [Tooltip("Mais longe que isto, a barra aparece só no alvo e em quem apanhou há pouco (m).")]
-        [SerializeField] private float maxRange = 36f;
-        [Tooltip("Tempo que conta como \"apanhou há pouco\" (s).")]
-        [SerializeField] private float afterDamage = 4f;
+        [Tooltip("Tempo que a barra de um inimigo ferido fica na tela depois do último golpe (s).")]
+        [SerializeField] private float afterDamage = 2.5f;
+        [Tooltip("Barras de feridos ao mesmo tempo, sem contar a do alvo.")]
+        [SerializeField] private int maxHurtBars = 6;
         [SerializeField] private LayerMask worldMask = 1;
-        [SerializeField] private Color health = new Color(0.86f, 0.17f, 0.13f, 1f);
-        [Tooltip("Pedaço que acabou de ser perdido.")]
-        [SerializeField] private Color lost = new Color(1f, 0.85f, 0.6f, 1f);
 
-        private const float Width = 96f;
+        private static readonly Vector2 HurtSize = new Vector2(48f, 5f);
+        private const float TargetBarHeight = 6f;
+        private const float IconSize = 24f;
+
         private readonly Dictionary<Enemy, Bar> bars = new Dictionary<Enemy, Bar>();
+        private readonly List<Enemy> hurt = new List<Enemy>();
+        private readonly List<Rect> placed = new List<Rect>();
         private RectTransform root;
+        private Camera cam;
 
         private void Start()
         {
-            root = HudController.NewRect("Vida dos inimigos", transform);
-            root.SetAsFirstSibling(); // a mira fica por cima
+            cam = Camera.main;
+            root = HudUI.NewRect("Vida dos inimigos", transform);
+            root.SetSiblingIndex(1); // acima do brilho de dano e abaixo da mira
         }
 
         private void LateUpdate()
         {
-            foreach (Bar bar in bars.Values) bar.group.alpha = 0f;
+            foreach (Bar bar in bars.Values) bar.wanted = 0f;
+            placed.Clear();
+            hurt.Clear();
 
-            Camera cam = Camera.main;
+            Enemy target = aim.AutoTarget != null ? aim.AutoTarget : aim.AssistTarget;
             foreach (Enemy enemy in Enemy.Active)
             {
                 if (!bars.TryGetValue(enemy, out Bar bar)) bars[enemy] = bar = NewBar(enemy);
-
                 float life = enemy.HealthNormalized;
                 bar.shown = life > bar.shown ? life : Mathf.MoveTowards(bar.shown, life, Time.deltaTime * 0.7f);
-
-                float distance = Vector3.Distance(cam.transform.position, enemy.HeadPoint);
-                bool important = enemy == aim.AutoTarget || enemy == aim.AssistTarget || Time.time - enemy.LastDamageTime < afterDamage;
-                if (distance > maxRange && !important) continue;
-                Vector2 offset = aim.ScreenOffset(enemy.HeadPoint);
-                float fromReticle = offset.magnitude * HudController.ScreenHeight;
-                if (fromReticle > reticleRadius) continue;
-                if (Physics.Linecast(cam.transform.position, enemy.HeadPoint, worldMask, QueryTriggerInteraction.Ignore)) continue;
-
-                bool target = enemy == aim.AutoTarget || enemy == aim.AssistTarget;
-                bar.group.alpha = Mathf.Clamp01((reticleRadius - fromReticle) / 60f) * (important ? 1f : Mathf.Clamp01((maxRange - distance) / 6f));
-                bar.details.alpha = target ? 1f : 0f;
-                bar.fill.anchorMax = new Vector2(life, 1f);
-                bar.trail.anchorMax = new Vector2(bar.shown, 1f);
-                bar.root.anchoredPosition = offset * HudController.ScreenHeight + Vector2.up * 22f;
-                if (target) bar.root.SetAsLastSibling();
+                if (enemy != target && life < 1f && Time.time - enemy.LastDamageTime < afterDamage) hurt.Add(enemy);
             }
+
+            if (target != null) Place(target, true);
+            // Quem apanhou por último tem prioridade no espaço.
+            hurt.Sort((a, b) => b.LastDamageTime.CompareTo(a.LastDamageTime));
+            int count = 0;
+            for (int i = 0; i < hurt.Count && count < maxHurtBars; i++)
+                if (Place(hurt[i], false)) count++;
+
+            float step = Time.unscaledDeltaTime / 0.12f; // aparece e some suave, para não piscar
+            foreach (Bar bar in bars.Values) bar.group.alpha = Mathf.MoveTowards(bar.group.alpha, bar.wanted, step);
+        }
+
+        private bool Place(Enemy enemy, bool isTarget)
+        {
+            Vector2 position = aim.ScreenOffset(enemy.HeadPoint) * HudUI.ScreenHeight + Vector2.up * (isTarget ? 42f : 16f);
+            if (!isTarget && position.magnitude > reticleRadius) return false;
+            Bar bar = bars[enemy];
+            if (isTarget) ShowDetails(bar, enemy);
+            Vector2 size = isTarget ? bar.plate.sizeDelta : HurtSize;
+
+            Rect area = new Rect(position - size * 0.5f, size);
+            foreach (Rect other in placed)
+                if (other.Overlaps(area)) return false;
+            if (Physics.Linecast(cam.transform.position, enemy.HeadPoint, worldMask, QueryTriggerInteraction.Ignore)) return false;
+            placed.Add(area);
+
+            bar.wanted = 1f;
+            if (bar.plate.gameObject.activeSelf != isTarget) bar.plate.gameObject.SetActive(isTarget);
+            if (!isTarget) SetBar(bar, Vector2.zero, HurtSize);
+            bar.fill.anchorMax = new Vector2(enemy.HealthNormalized, 1f);
+            bar.trail.anchorMax = new Vector2(bar.shown, 1f);
+            bar.root.anchoredPosition = position;
+            if (isTarget) bar.root.SetAsLastSibling();
+            return true;
+        }
+
+        // Placa do alvo: ícone à esquerda, nome e distância em cima, barra embaixo.
+        private void ShowDetails(Bar bar, Enemy enemy)
+        {
+            string distance = Mathf.RoundToInt(Vector3.Distance(Player.Instance.transform.position, enemy.Center)) + " m";
+            if (bar.distanceText.text != distance) bar.distanceText.text = distance;
+            if (bar.nameWidth <= 0f) bar.nameWidth = bar.nameText.preferredWidth;
+
+            float content = Mathf.Ceil(bar.nameWidth) + 58f; // espaço para "100 m"
+            Vector2 size = new Vector2(content + IconSize + 18f, 36f);
+            if (bar.plate.sizeDelta != size) bar.plate.sizeDelta = size;
+            float left = -size.x * 0.5f + IconSize + 12f;
+            bar.icon.anchoredPosition = new Vector2(-size.x * 0.5f + IconSize * 0.5f + 6f, 0f);
+            bar.nameText.rectTransform.anchoredPosition = new Vector2(left, 5f);
+            bar.distanceText.rectTransform.anchoredPosition = new Vector2(left + content, 5f);
+            SetBar(bar, new Vector2(left + content * 0.5f, -11f), new Vector2(content, TargetBarHeight));
+        }
+
+        private static void SetBar(Bar bar, Vector2 position, Vector2 size)
+        {
+            bar.slot.anchoredPosition = bar.back.anchoredPosition = position;
+            bar.slot.sizeDelta = size;
+            bar.back.sizeDelta = size + Vector2.one * 2f;
         }
 
         private Bar NewBar(Enemy enemy)
         {
-            Bar bar = new Bar { root = HudController.NewRect("Vida " + enemy.DisplayName, root) };
+            Bar bar = new Bar { root = HudUI.NewRect("Vida " + enemy.DisplayName, root) };
             bar.group = bar.root.gameObject.AddComponent<CanvasGroup>();
+            bar.group.alpha = 0f;
 
-            RectTransform details = HudController.NewRect("Alvo", bar.root);
-            bar.details = details.gameObject.AddComponent<CanvasGroup>();
-            Vector2 iconPosition = new Vector2(-Width * 0.5f - 15f, 5f);
-            HudController.NewImage("Borda", details, null, new Color(1f, 1f, 1f, 0.55f), Vector2.one * 24f).rectTransform.anchoredPosition = iconPosition;
-            HudController.NewImage("Quadro", details, null, new Color(0.08f, 0.1f, 0.12f, 1f), Vector2.one * 22f).rectTransform.anchoredPosition = iconPosition;
-            HudController.NewImage("Ícone", details, enemy.Icon, Color.white, Vector2.one * 18f).rectTransform.anchoredPosition = iconPosition;
-            HudController.NewText(details, font, enemy.DisplayName, new Vector2(-Width * 0.5f, 11f), 14, TextAnchor.MiddleLeft, Color.white);
+            bar.plate = HudUI.NewImage("Placa", bar.root, null, style.Plate, Vector2.zero).rectTransform;
+            bar.icon = HudUI.NewImage("Ícone", bar.plate, enemy.Icon, style.Neutral, Vector2.one * IconSize).rectTransform;
+            bar.nameText = HudUI.NewText(bar.plate, style.Regular, enemy.DisplayName, Vector2.zero, style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
+            bar.distanceText = HudUI.NewText(bar.plate, style.Regular, "", Vector2.zero, style.SmallText, TextAnchor.MiddleRight, style.Neutral);
 
-            HudController.NewImage("Fundo", bar.root, null, new Color(0.05f, 0.02f, 0.02f, 0.75f), new Vector2(Width + 2f, 11f)).rectTransform.anchoredPosition = new Vector2(0f, -2f);
-            RectTransform slot = HudController.NewRect("Barra", bar.root);
-            slot.sizeDelta = new Vector2(Width, 9f);
-            slot.anchoredPosition = new Vector2(0f, -2f);
-            bar.trail = NewFill(slot, lost);
-            bar.fill = NewFill(slot, health);
+            bar.back = HudUI.NewImage("Fundo", bar.root, null, HudStyle.Fade(style.Plate, 0.8f), Vector2.zero).rectTransform;
+            bar.slot = HudUI.NewRect("Barra", bar.root);
+            bar.trail = HudUI.NewFill(bar.slot, style.Neutral).rectTransform; // pedaço que acabou de ser perdido
+            bar.fill = HudUI.NewFill(bar.slot, style.Danger).rectTransform;
             return bar;
-        }
-
-        private static RectTransform NewFill(Transform parent, Color color)
-        {
-            RectTransform rect = HudController.NewImage("Valor", parent, null, color, Vector2.zero).rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            return rect;
         }
     }
 }
