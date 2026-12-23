@@ -147,19 +147,7 @@ namespace TesteFPS
             HandleShoot(toPlayer, dt);
         }
 
-        protected Vector3 Separation()
-        {
-            Vector3 push = Vector3.zero;
-            foreach (Enemy other in Active)
-            {
-                if (other == this) continue;
-                Vector3 away = transform.position - other.transform.position;
-                away.y = 0f;
-                float sqr = away.sqrMagnitude;
-                if (sqr < 16f && sqr > 0.001f) push += away.normalized * (1f - Mathf.Sqrt(sqr) / 4f);
-            }
-            return push;
-        }
+        protected Vector3 Separation() => EnemyGrid.Separation(transform.position);
 
         protected void UpdateFlash(float dt)
         {
