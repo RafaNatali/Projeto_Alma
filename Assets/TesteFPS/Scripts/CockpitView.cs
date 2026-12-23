@@ -132,7 +132,7 @@ namespace TesteFPS
         private void LateUpdate()
         {
             if (!visible) return;
-            float dt = Time.deltaTime;
+            float dt = Mathf.Min(Time.deltaTime, 0.04f); // frame longo demais faria a mola da cabine disparar
             appear = Mathf.MoveTowards(appear, 1f, dt / 0.3f);
             float enter = 1f - Mathf.Pow(1f - appear, 3f);
 
