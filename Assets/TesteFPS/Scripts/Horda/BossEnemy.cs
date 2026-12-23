@@ -18,7 +18,7 @@ namespace TesteFPS
         [SerializeField] private float angryRest = 2f;
         [Tooltip("Investidas em sequência.")]
         [SerializeField] private int charges = 1;
-        [SerializeField] private LayerMask groundMask = 1;
+        [SerializeField] private LayerMask groundMask = 65; // Default + Ground
 
         [Header("Investida")]
         [SerializeField] private float chargeWarning = 0.8f;

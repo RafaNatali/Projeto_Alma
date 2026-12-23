@@ -81,6 +81,7 @@ namespace TesteFPS
 
         private void Update()
         {
+            if (GameSession.IsLoading) return; // já está saindo da cena
             if (Current == State.EmCombate) UpdateCombat();
             else if (Current != State.Preparando && endTimer > 0f)
             {
@@ -126,7 +127,7 @@ namespace TesteFPS
         private void Extract()
         {
             Notify("EXTRAÇÃO AUTORIZADA");
-            Enemy.RemoveAll();
+            Enemy.RemoveAll(true); // o chefe ainda está caindo
             souls.PullAll();
             End(State.Extraindo);
         }
@@ -136,11 +137,12 @@ namespace TesteFPS
             Current = next;
             endTimer = endDelay;
             TesteAssets.Instance.InCombat = false;
-            log.Finish(this, died);
         }
 
         private void ShowResult()
         {
+            if (!died) souls.CollectAll(); // o que ainda vinha de longe também conta
+            log.Finish(this, died);
             Current = State.Fim;
             hud.enabled = false;
             result.Show(this, died);

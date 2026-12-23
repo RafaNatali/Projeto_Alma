@@ -71,7 +71,8 @@ namespace TesteFPS
 
         private void MissileReleased(object sender, EventArgs e)
         {
-            if (!IsLocking) return;
+            // Cartas e pause desligam os comandos, e isso não é soltar o botão: a marcação espera.
+            if (!IsLocking || GameClock.IsStopped) return;
             IsLocking = false;
             Candidate = null;
             if (Locks.Count > 0) StartCoroutine(LaunchAll(Locks.ToArray()));
@@ -81,7 +82,12 @@ namespace TesteFPS
         private void LateUpdate()
         {
             cooldownTimer = Mathf.Max(0f, cooldownTimer - Time.deltaTime);
-            if (!IsLocking) return;
+            if (!IsLocking || GameClock.IsStopped) return;
+            if (!gameInput.MissileHeld) // soltou enquanto o tempo estava parado
+            {
+                MissileReleased(this, EventArgs.Empty);
+                return;
+            }
 
             Locks.RemoveAll(enemy => enemy == null || !enemy.IsAlive);
             // Continua no mesmo inimigo enquanto ele servir. Se ele sair da área, o anel recomeça em outro.

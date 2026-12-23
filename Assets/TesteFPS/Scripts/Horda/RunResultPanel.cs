@@ -23,7 +23,7 @@ namespace TesteFPS
             canvas = kit.NewCanvas("Resultado", 80);
             kit.NewShade(canvas, 0.82f);
 
-            Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : "CONTRATO S01 CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
+            Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : "CONTRATO CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
             if (died) title.color = kit.Style.DangerText;
             kit.NewText(canvas, run.Title, new Vector2(0f, 345f), 22, TextAnchor.MiddleCenter).color = kit.Style.Label;
 

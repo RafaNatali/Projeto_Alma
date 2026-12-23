@@ -124,9 +124,11 @@ namespace TesteFPS
         protected virtual void OnRemoved() { }
 
         // Tira todos da arena sem explosão nem recompensa e guarda para reaproveitar.
-        public static void RemoveAll()
+        // keepDying: quem já está caindo termina a queda e explode.
+        public static void RemoveAll(bool keepDying = false)
         {
             for (int i = Active.Count - 1; i >= 0; i--) Active[i].Remove();
+            if (keepDying) return;
             for (int i = dyingNow.Count - 1; i >= 0; i--) dyingNow[i].Remove();
         }
 

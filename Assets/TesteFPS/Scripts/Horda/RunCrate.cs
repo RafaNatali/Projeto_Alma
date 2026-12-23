@@ -12,7 +12,7 @@ namespace TesteFPS
         {
             visual.localPosition = Vector3.up * (1.3f + Mathf.Sin(Time.time * 2f) * 0.2f);
             visual.Rotate(0f, 60f * Time.deltaTime, 0f, Space.World);
-            if (PlayerHealth.IsDead) return;
+            if (RunController.Instance.Current != RunController.State.EmCombate) return;
             Vector3 toPlayer = Player.Instance.transform.position - transform.position;
             // Também vale passando por cima, até 6 m.
             if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;

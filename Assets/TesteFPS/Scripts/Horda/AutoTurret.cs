@@ -17,7 +17,7 @@ namespace TesteFPS
         [SerializeField] private float interval = 0.5f;
         [SerializeField] private float range = 35f;
         [SerializeField] private float bulletSpeed = 110f;
-        [SerializeField] private LayerMask worldMask = 1;
+        [SerializeField] private LayerMask worldMask = 65; // Default + Ground
 
         private const int MaxSightTests = 6; // por alvo, para não gastar raios demais
         private readonly List<Enemy> tested = new List<Enemy>();

@@ -33,7 +33,7 @@ namespace TesteFPS
         private int experience;
         private int pendingCrates;
         private int choicesMade;
-        private bool turretSeen;
+        private bool turretSeen, turretOffered;
         private UpgradeRoller roller;
 
         private void Awake() => roller = new UpgradeRoller(seed);
@@ -76,7 +76,7 @@ namespace TesteFPS
             UpgradeData turret = options.Find(data => data.kind == UpgradeKind.Torreta);
             bool force = !turretSeen && choicesMade + 1 >= turretByChoice;
             List<UpgradeCard> cards = roller.Roll(options, force ? turret : null, 3);
-            if (cards.Exists(card => card.data.kind == UpgradeKind.Torreta)) turretSeen = true;
+            turretOffered = cards.Exists(card => card.data.kind == UpgradeKind.Torreta);
             return cards;
         }
 
@@ -93,6 +93,7 @@ namespace TesteFPS
 
         public void FinishChoice()
         {
+            turretSeen |= turretOffered; // só depois de escolher: trocar as cartas não tira a torreta garantida
             PendingChoices--;
             choicesMade++;
             if (pendingCrates > 0) pendingCrates--;
@@ -112,7 +113,7 @@ namespace TesteFPS
                     case UpgradeKind.Cadencia: RunStats.FireInterval = Mathf.Pow(1f - item.data.amount, item.power); break;
                     case UpgradeKind.Radiador: RunStats.HeatPerShot = 1f - a; RunStats.Cooling = 1f + b; break;
                     case UpgradeKind.Perfuracao: RunStats.Pierce = Mathf.RoundToInt(item.data.amount * item.level); break;
-                    case UpgradeKind.Marcacao: RunStats.ExtraLocks = Mathf.RoundToInt(item.data.amount * item.level); RunStats.LockInterval = Mathf.Pow(1f - item.data.amount2, item.power); break;
+                    case UpgradeKind.Marcacao: RunStats.ExtraLocks = Mathf.RoundToInt(item.data.amount * item.level); RunStats.LockInterval = Mathf.Pow(1f - item.data.amount2, item.power); RunStats.MissileCost = 8f / (8f + RunStats.ExtraLocks); break; // a salva cheia custa a mesma energia de sempre
                     case UpgradeKind.Ogiva: RunStats.BlastRadius = 1f + a; break;
                     case UpgradeKind.Capacitor: RunStats.ExtraEnergy = a; RunStats.EnergyRegen = 1f + b; break;
                     case UpgradeKind.Propulsor: RunStats.Speed = 1f + a; RunStats.Fuel = 1f + b; break;

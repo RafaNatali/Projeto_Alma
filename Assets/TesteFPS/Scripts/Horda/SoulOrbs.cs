@@ -35,7 +35,7 @@ namespace TesteFPS
         [Tooltip("Máximo de orbes. Depois disso o valor entra no mais próximo.")]
         [SerializeField] private int maxOrbs = 250;
         [SerializeField] private AudioClip collectSound;
-        [SerializeField] private LayerMask worldMask = 1;
+        [SerializeField] private LayerMask worldMask = 65; // Default + Ground
 
         public int Count => orbs.Count;
 
@@ -59,6 +59,12 @@ namespace TesteFPS
 
         // Fim do contrato: tudo o que ficou no chão vem para o mecha.
         public void PullAll() => pullAll = true;
+
+        public void CollectAll()
+        {
+            foreach (Orb orb in orbs) OnCollected?.Invoke(orb.value);
+            orbs.Clear();
+        }
 
         public void Add(Vector3 position, int value)
         {
@@ -104,6 +110,7 @@ namespace TesteFPS
                     {
                         Collect(orb.value);
                         orbs[i] = orbs[orbs.Count - 1];
+                        matrices[i] = matrices[orbs.Count - 1]; // o último ocupa o lugar do que saiu
                         orbs.RemoveAt(orbs.Count - 1);
                         continue;
                     }

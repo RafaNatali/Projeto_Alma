@@ -49,18 +49,24 @@ namespace TesteFPS
         {
             if (file == null) return;
             WriteState(run);
-            file.WriteLine("resultado;" + (died ? "morte" : "extracao"));
-            foreach (RunProgress.Owned owned in run.Progress.Upgrades) file.WriteLine("upgrade;" + owned.data.title + ";" + owned.level);
-            for (int i = 0; i < damage.Length; i++) if (damage[i] > 0f) file.WriteLine("dano;" + (DamageSource)i + ";" + Mathf.RoundToInt(damage[i]));
+            Write("resultado;" + (died ? "morte" : "extracao"));
+            foreach (RunProgress.Owned owned in run.Progress.Upgrades) Write("upgrade;" + owned.data.title + ";" + owned.level);
+            for (int i = 0; i < damage.Length; i++) if (damage[i] > 0f) Write("dano;" + (DamageSource)i + ";" + Mathf.RoundToInt(damage[i]));
             Close();
         }
 
         public void Close() => file?.Dispose();
 
+        private void Write(string line)
+        {
+            try { file.WriteLine(line); }
+            catch (Exception error) { Debug.LogWarning("Registro da partida falhou: " + error.Message); }
+        }
+
         private void WriteState(RunController run)
         {
             float fps = frameTime > 0f ? frames / frameTime : 0f;
-            file.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0:0};{1};{2};{3};{4};{5:0};{6:0}",
+            Write(string.Format(CultureInfo.InvariantCulture, "{0:0};{1};{2};{3};{4};{5:0};{6:0}",
                 run.Elapsed, Enemy.Active.Count, run.Kills, run.Progress.Level, run.Progress.Neferium, PlayerHealth.Instance.Current, fps));
         }
     }

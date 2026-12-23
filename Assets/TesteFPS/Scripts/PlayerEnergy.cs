@@ -25,7 +25,9 @@ namespace TesteFPS
         public float Normalized => energy / MaxEnergy;
         public float DashFraction => dashCost / MaxEnergy;
         public bool CanDash => energy >= dashCost;
-        public int AffordableMissiles => Mathf.FloorToInt(energy / missileCost + 0.001f);
+        public int AffordableMissiles => Mathf.FloorToInt(energy / MissileCost + 0.001f);
+
+        private float MissileCost => missileCost * RunStats.MissileCost;
 
         private float energy;
         private float lastSpendTime = float.NegativeInfinity;
@@ -53,7 +55,7 @@ namespace TesteFPS
         }
 
         public void Refill() => energy = MaxEnergy;
-        public void SpendMissile() => Spend(missileCost);
+        public void SpendMissile() => Spend(MissileCost);
 
         public void Deny()
         {

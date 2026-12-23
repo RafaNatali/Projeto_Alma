@@ -7,7 +7,7 @@ namespace TesteFPS
     public static class RunStats
     {
         // Multiplicam
-        public static float Damage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange;
+        public static float Damage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange, MissileCost;
         // Somam
         public static float ExtraEnergy, ExtraHealth;
         public static int Pierce, ExtraLocks;
@@ -15,7 +15,7 @@ namespace TesteFPS
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset()
         {
-            Damage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = 1f;
+            Damage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = MissileCost = 1f;
             ExtraEnergy = ExtraHealth = 0f;
             Pierce = ExtraLocks = 0;
         }

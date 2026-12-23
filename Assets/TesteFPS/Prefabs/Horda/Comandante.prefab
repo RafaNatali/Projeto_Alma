@@ -1657,7 +1657,7 @@ MonoBehaviour:
   groupShotGap: 0.45
   worldMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 65
   height: 7.0400004
   hitAngle: 5
   staggerAngle: 30
@@ -1669,7 +1669,7 @@ MonoBehaviour:
   charges: 2
   groundMask:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 65
   chargeWarning: 0.8
   chargeDistance: 25
   chargeSpeed: 22

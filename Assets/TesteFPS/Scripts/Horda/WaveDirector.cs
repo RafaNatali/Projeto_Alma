@@ -6,7 +6,7 @@ namespace TesteFPS
     // Lê o RunDefinition e põe os inimigos na arena.
     public class WaveDirector : MonoBehaviour
     {
-        [SerializeField] private LayerMask worldMask = 1;
+        [SerializeField] private LayerMask worldMask = 65; // Default + Ground
         [Tooltip("Área onde podem nascer.")]
         [SerializeField] private Bounds arena = new Bounds(Vector3.zero, new Vector3(220f, 1f, 220f));
 
@@ -165,13 +165,16 @@ namespace TesteFPS
             if (recycleTimer > 0f) return;
             recycleTimer = 0.5f;
             float limit = run.recycleDistance * run.recycleDistance;
+            bool moved = false;
             foreach (Enemy enemy in Enemy.Active)
             {
                 if (enemy.IsBoss || Flat(enemy.transform.position - player).sqrMagnitude < limit) continue;
                 Vector3 point = FindPoint(enemy);
                 point.y = enemy.transform.position.y;
                 enemy.transform.position = point;
+                moved = true;
             }
+            if (moved) Physics.SyncTransforms(); // sem isto o CharacterController volta para o lugar antigo
         }
 
         private static int CountAlive(Enemy prefab)

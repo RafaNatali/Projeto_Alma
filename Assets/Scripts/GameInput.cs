@@ -20,9 +20,10 @@ public class GameInput : ScriptableObject
     public InputActionAsset Actions => playerInputActions.asset; // para trocar as teclas no menu
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
-    public bool JumpHeld => playerInputActions.Player.Jump.IsPressed();
-    public bool FireHeld => playerInputActions.Player.Fire.IsPressed();
-    public bool AimHeld => playerInputActions.Player.Aim.IsPressed();
+    public bool JumpHeld => IsHeld(playerInputActions.Player.Jump);
+    public bool FireHeld => IsHeld(playerInputActions.Player.Fire);
+    public bool AimHeld => IsHeld(playerInputActions.Player.Aim);
+    public bool MissileHeld => IsHeld(playerInputActions.Player.Missile);
     
     
     
@@ -89,6 +90,17 @@ public class GameInput : ScriptableObject
     {
         if (value) playerInputActions.Player.Enable();
         else playerInputActions.Player.Disable();
+    }
+
+    // Lê a tecla de verdade, e não o estado da ação: quem segura o gatilho enquanto escolhe uma carta
+    // continua atirando quando os comandos voltam, sem precisar soltar e apertar de novo.
+    private static bool IsHeld(InputAction action)
+    {
+        if (!action.enabled) return false;
+        if (action.IsPressed()) return true;
+        foreach (InputControl control in action.controls)
+            if (control.IsPressed()) return true;
+        return false;
     }
 
     private void OnMissileDown(InputAction.CallbackContext obj) => OnMissilePressed?.Invoke(this, EventArgs.Empty);

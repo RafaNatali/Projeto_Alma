@@ -14,13 +14,16 @@ namespace TesteFPS
         public static bool Tutorial { get; set; }
         public static GameMode Mode { get; private set; }
 
+        public static bool IsLoading { get; private set; }
+
         public static void Load(string scene, GameMode mode = GameMode.Treino, bool tutorial = false)
         {
             Mode = mode;
             Tutorial = tutorial;
             GameClock.Reset();
             AudioListener.pause = false;
-            SceneManager.LoadSceneAsync(scene);
+            IsLoading = true;
+            SceneManager.LoadSceneAsync(scene).completed += _ => IsLoading = false;
         }
     }
 }
