@@ -180,3 +180,11 @@ Combate com 32 inimigos, 1920x1080, RTX 3070 e Ryzen 7 3700X.
 
 - O editor custa cerca de 6 ms por quadro. Para saber o desempenho real, meça na build.
 - A câmera do cockpit é o maior custo próprio do modo FPS. O `VolumeDoCockpit` (camada 13, só ela enxerga) desliga os reflexos nela sem mudar a imagem: cerca de 0,5 ms a menos ligando e desligando no editor. É pouco: no combate completo a média quase não mudou.
+
+## 11. Rodada 5: modelo novo em TPS, sons e cadência
+- **Modelo:** `Assets/TesteFPS/Modelo/Mecha_OrbitalFrame_Unity.fbx`, em escala 1,65 e com o material dele (`Mecha_Clay`). Substitui o `MechaCapsulas` da seção 10, e as animações antigas saíram do projeto. O modo FPS não muda.
+- **Animações do FBX em uso:** parado, marcha, quatro direções, dash (início, loop e fim, em quatro direções), pulo, planar, queda, pouso, mísseis, dano (metade da força) e morte. `Mecha_Mira_Rifle` e `Mecha_Tiro_Rifle` ficaram de fora, porque usam os dois braços esticados.
+- **Tiro:** `PlayerAnimator` posa o braço direito por cima do clipe. Braço para baixo, antebraço na horizontal, arma apontada para o alvo e coice por mola. Na morte, o braço volta a seguir o clipe.
+- **Mísseis:** saem das asas.
+- **Cadência:** intervalo de 0,14 para 0,09 s, dano de 14 para 10, calor de 0,045 para 0,029 e recoil de 0,8 para 0,55. Dano por segundo de 100 para 111. Superaquece com 35 tiros, em 3,3 s.
+- **Sons:** origem em `Assets/TesteFPS/Audio/ORIGEM.md`. No trecho de tiro da gravação, o grave (até 150 Hz) caiu cerca de 9 dB, e o agudo, onde fica o impacto, subiu cerca de 7 dB.

@@ -19,6 +19,8 @@ namespace TesteFPS
         private static readonly int Dash = Animator.StringToHash("Dash");
         private static readonly int Land = Animator.StringToHash("Land");
         private static readonly int Missile = Animator.StringToHash("Missile");
+        private static readonly int Hurt = Animator.StringToHash("Hurt");
+        private static readonly int Dead = Animator.StringToHash("Dead");
 
         [Header("Componentes")]
         [SerializeField] private Animator animator;
@@ -26,6 +28,7 @@ namespace TesteFPS
         [SerializeField] private AimSystem aim;
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
+        [SerializeField] private PlayerHealth health;
         [Tooltip("Gira a partir dos pés: inclina o corpo inteiro.")]
         [SerializeField] private Transform bodyRoot;
         [SerializeField] private Transform chest;
@@ -41,6 +44,7 @@ namespace TesteFPS
         [Header("Braço da arma")]
         [SerializeField] private Transform weaponUpperArm;
         [SerializeField] private Transform weaponForearm;
+        [SerializeField] private Transform weaponHand;
         [Tooltip("Braço caído, um pouco à frente do ombro (graus).")]
         [SerializeField] private float upperArmForward = 17f;
         [Tooltip("Cotovelo aberto para fora do corpo (graus).")]
@@ -64,12 +68,25 @@ namespace TesteFPS
         private Vector3 lastVelocity;
         private float lastYaw;
         private float aimWeight;
+        private float armWeight = 1f; // 0 = o braço segue o clipe (morte)
+        private Quaternion upperArmRest, forearmRest, handRest; // rotação do osso quando ele aponta para baixo
         private int landLayer;
 
         private void Awake()
         {
             landLayer = animator.GetLayerIndex("Pouso");
             lastYaw = player.transform.eulerAngles.y;
+            upperArmRest = PointingDown(weaponUpperArm);
+            forearmRest = PointingDown(weaponForearm);
+            handRest = weaponHand.localRotation;
+        }
+
+        // Cada modelo tem os ossos virados de um jeito. No FBX, o eixo Y corre ao longo do osso.
+        private Quaternion PointingDown(Transform bone)
+        {
+            Quaternion toBody = Quaternion.Inverse(player.transform.rotation);
+            Quaternion rotation = toBody * bone.rotation;
+            return Quaternion.FromToRotation(rotation * Vector3.up, Vector3.down) * rotation;
         }
 
         private void OnEnable()
@@ -79,6 +96,7 @@ namespace TesteFPS
             weapons.OnFired += Weapons_Fired;
             missiles.OnLaunched += Missiles_Launched;
             missiles.OnMissileFired += Missile_Fired;
+            health.OnDamaged += Health_Damaged;
         }
 
         private void OnDisable()
@@ -88,6 +106,7 @@ namespace TesteFPS
             weapons.OnFired -= Weapons_Fired;
             missiles.OnLaunched -= Missiles_Launched;
             missiles.OnMissileFired -= Missile_Fired;
+            health.OnDamaged -= Health_Damaged;
         }
 
         private void Player_Dash(object sender, EventArgs e)
@@ -109,6 +128,7 @@ namespace TesteFPS
         private void Weapons_Fired() => kickVelocity = 34f;
         private void Missile_Fired() => leanVelocity.x -= 45f;
         private void Missiles_Launched() => animator.SetTrigger(Missile);
+        private void Health_Damaged(Vector3 from) => animator.SetTrigger(Hurt);
 
         private void Update()
         {
@@ -120,6 +140,7 @@ namespace TesteFPS
             animator.SetFloat(VerticalSpeed, player.Velocity.y);
             animator.SetBool(Grounded, player.IsGrounded);
             animator.SetBool(Hovering, player.IsHovering);
+            animator.SetBool(Dead, PlayerHealth.IsDead);
         }
 
         // Depois do Animator: soma por cima da pose do clipe.
@@ -130,8 +151,9 @@ namespace TesteFPS
             UpdateSprings(dt);
 
             bodyRoot.localRotation = Quaternion.Euler(lean.x, 0f, lean.y); // nenhum clipe gira este osso, por isso "=" e não "*="
+            armWeight = Mathf.MoveTowards(armWeight, PlayerHealth.IsDead ? 0f : 1f, dt / 0.2f);
             chest.localRotation *= Quaternion.Euler(-2.5f * kick, 4f * kick, 0f);
-            PoseHead();
+            if (!PlayerHealth.IsDead) PoseHead();
             PoseWeaponArm(dt);
         }
 
@@ -176,7 +198,10 @@ namespace TesteFPS
             float loose = 1f - blend * 0.8f; // apontando, a arma quase não balança
 
             Quaternion body = Quaternion.LookRotation(player.transform.forward) * Quaternion.Euler(lean.x * 0.5f, 0f, lean.y * 0.5f);
-            weaponUpperArm.rotation = body * Quaternion.Euler(-upperArmForward + kickBack * kick + drag.x * 0.4f * loose, 0f, upperArmOut);
+            Quaternion upperArm = body * Quaternion.Euler(-upperArmForward + kickBack * kick + drag.x * 0.4f * loose, 0f, upperArmOut);
+            Quaternion clipForearm = weaponForearm.localRotation;
+            weaponUpperArm.rotation = Quaternion.Slerp(weaponUpperArm.rotation, upperArm * upperArmRest, armWeight);
+            weaponHand.localRotation = handRest;
 
             Quaternion direction = body * Quaternion.Euler(restPitch, 0f, 0f);
             Vector3 toAim = aim.AimPoint - weaponForearm.position;
@@ -186,7 +211,8 @@ namespace TesteFPS
                 direction = Quaternion.Slerp(direction, wanted, blend);
             }
             direction *= Quaternion.Euler(-kickUp * kick + drag.x * loose, drag.y * loose, 0f);
-            weaponForearm.rotation = direction * Quaternion.Euler(-90f, 0f, 0f); // o osso aponta para -Y
+            weaponForearm.localRotation = clipForearm;
+            weaponForearm.rotation = Quaternion.Slerp(weaponForearm.rotation, direction * Quaternion.Euler(-90f, 0f, 0f) * forearmRest, armWeight);
         }
     }
 }

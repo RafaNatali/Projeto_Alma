@@ -2,7 +2,8 @@
 
 Cortados dos sons do pacote que já estava no projeto, em `Assets/StorePackages/Audio/Clips/Original FPSSample Clips/Weapons`.
 
-- `Tiro_Mecha_0` a `4`: `Robot_gunfire_14`, `12`, `01`, `10` e `17`, com 0,6 s cada, para os tiros em sequência não se acumularem.
+- `Tiro_Mecha_0` a `4`: `Robot_gunfire_14`, `12`, `01`, `10` e `17` com menos grave, somados a `Rifle_Shoot-001` e `003` (pasta `Clips/Weapons/Rifle/Shoot`). 0,36 s cada, para os tiros em sequência não se acumularem.
+- `Impacto_Bala_0` a `4`: `Impact-001` a `005` (`Clips/Weapons/Pistol/Impact`) com um pouco de `RobotWeaponImpact01`, 0,26 s. São agudos de propósito: o tiro ocupa o grave e o médio, e assim os dois aparecem juntos.
 - `Tiro_Inimigo`: `GirlWeaponFireAlt04`, com 0,4 s.
 
 # Propulsores

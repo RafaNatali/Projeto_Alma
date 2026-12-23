@@ -157,7 +157,7 @@ namespace TesteFPS
         {
             if (Time.unscaledTime - lastHitTime < 0.05f) return;
             lastHitTime = Time.unscaledTime;
-            Play3D(hit, position, 0.6f);
+            Play3D(hit, position, 0.8f);
         }
 
         public void PlayExplosion(Vector3 position, float volume)

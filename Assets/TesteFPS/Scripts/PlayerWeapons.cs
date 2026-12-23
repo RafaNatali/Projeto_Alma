@@ -21,10 +21,10 @@ namespace TesteFPS
         [SerializeField] private Camera cockpitCamera;
 
         [Header("Arma")]
-        // Versão anterior, para comparar: 0.10 s, dano 10, calor 0.032, recoil 0.55 e 0.25. O dano por segundo é o mesmo.
+        // Versão anterior, para comparar: 0.14 s, dano 14, calor 0.045, recoil 0.8 e 0.2.
         [Tooltip("Tempo entre tiros (s).")]
-        [SerializeField] private float fireInterval = 0.14f;
-        [SerializeField] private float damage = 14f;
+        [SerializeField] private float fireInterval = 0.09f;
+        [SerializeField] private float damage = 10f;
         [Tooltip("Velocidade da bala (m/s).")]
         [SerializeField] private float bulletSpeed = 150f;
 
@@ -39,7 +39,7 @@ namespace TesteFPS
 
         [Header("Superaquecimento")]
         [Tooltip("Calor por tiro. Em 1 a arma trava.")]
-        [SerializeField] private float heatPerShot = 0.045f;
+        [SerializeField] private float heatPerShot = 0.029f;
         [Tooltip("Resfriamento por segundo sem atirar.")]
         [SerializeField] private float coolPerSecond = 0.5f;
         [Tooltip("Espera depois do último tiro para começar a esfriar (s).")]
@@ -48,8 +48,8 @@ namespace TesteFPS
         [SerializeField] private float overheatTime = 2f;
 
         [Header("Recoil (graus por tiro)")]
-        [SerializeField] private float recoilPitch = 0.8f;
-        [SerializeField] private float recoilYaw = 0.2f;
+        [SerializeField] private float recoilPitch = 0.55f;
+        [SerializeField] private float recoilYaw = 0.16f;
 
         public float BulletSpeed => bulletSpeed;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
@@ -140,7 +140,7 @@ namespace TesteFPS
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
             // Quente, o som sobe um pouco de tom.
-            assets.Play2D(assets.shot, 0.62f, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
+            assets.Play2D(assets.shot, 0.44f, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
 
             float steady = aim.IsAiming ? 0.6f : 1f;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);
