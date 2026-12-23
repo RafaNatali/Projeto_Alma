@@ -1,0 +1,61 @@
+# Teste FPS: planejamento
+
+Teste descartável. Tudo vive só na branch `teste/FPS` e não entra no Projeto Alma.
+O conteúdo novo fica em `Assets/TesteFPS/`. A cena original (`Playground`) e o prefab `PlayerRoot` não mudam:
+o teste usa uma cena e uma variante de prefab próprias. Fora da pasta só mudam `Player.cs`, `GameInput.cs`,
+`ThirdPersonCameraController.cs`, o Input Actions e as layers.
+
+## 1. Features pendentes do Player
+- Gravidade própria (30 m/s², queda 1.5x, limite de queda), pulo por altura com jump buffer e coyote time, batida no teto.
+- Propulsores com combustível, rotação pela câmera, velocidade zerada contra paredes.
+- `PlayerAnimator` com blend tree 2D (parado, frente, trás, lados), subida, queda e dash.
+- Layers das decisões: Ground 6, Player 7, Enemy 8, PlayerProjectile 9, EnemyProjectile 10, Pickup 11.
+
+## 2. Câmera FPS e TPS
+- Segunda câmera Cinemachine na altura da cabeça; troca por prioridade a qualquer momento (`V` / Select).
+- Em FPS o corpo vira só sombra e aparece o cockpit: estrutura escura, braços com as armas, detalhes verde-água.
+
+## 3. Combate (igual nos dois modos)
+| Estado | Retícula | Mira |
+| --- | --- | --- |
+| Sem mirar | Círculo grande | Automática no inimigo dentro do círculo, com antecipação e dispersão (alguns tiros erram) |
+| Mirando | Círculo pequeno | Manual. Só assistência: câmera desacelera perto do alvo e a bala corrige até ~1.5° |
+
+- Recoil na câmera e na arma, armas da Kenney nas duas mãos, tiro alternado.
+- Mísseis no shoulder button (`Q` / LB): segurar marca inimigos, soltar dispara.
+- Animações de tiro (mecha e braços do cockpit), mira e lançamento de míssil.
+- Inimigos simples em ondas para ter no que atirar, vida do jogador e radar.
+
+## 4. Juice
+- FOV: abre no dash, fecha na mira, pequeno tranco no tiro.
+- Camera shake por Cinemachine Impulse: tiro leve, dash, pouso, dano, explosão. Mais fraco em FPS, por conforto.
+- Hit stop curto só nas mortes por míssil, hit marker, piscada no inimigo, clarão, traçante, impacto e explosão.
+- Regra: todo evento tem resposta visual e sonora em até 100 ms.
+
+## 5. Assets
+- VFX: Free Quick Effects Vol 1 (Gabriel Aguiar), já na conta da Asset Store.
+- Kenney: Blaster Kit, Space Kit, Crosshair Pack, Particle Pack, Sci-fi/Impact/Interface Sounds, Music Jingles, fonte Kenney Future.
+
+## 6. Verificação
+Compilar sem erros, entrar em Play, testar movimento, os dois modos, mira automática e manual, mísseis e capturar telas.
+
+## 7. Ajustes da análise de Luna Abyss e Armored Core VI
+A análise se baseou em guias e análises escritas, não nos vídeos inteiros. Os valores são ponto de partida.
+- **Antecipação igual nas duas miras.** Na manual, vale mirar no inimigo ou um pouco à frente dele (até 1.5°).
+- **Círculo por modo:** 0.20 em TPS e 0.15 em FPS; mísseis 0.38 e 0.285. O FOV maior do FPS deixava a mira fácil demais.
+- **Mira automática com atraso** (taxa 10/s) e dispersão de 1.2° a 2.2°: de perto acerta quase tudo, de longe erra parte.
+- **Retícula por distância:** verde-água sem alvo, branca acima de 45 m, vermelha até 45 m, com os metros embaixo.
+- **Mísseis:** um anel enche em 0.15 s antes de cada marca.
+- **Inimigos justos:** aviso de 0.4 s antes do tiro, ninguém atira de fora da tela em FPS, arco mostra de onde veio o dano.
+- De fora: travar a câmera no inimigo, superaquecimento da arma e escudos por cor.
+
+### Medição (alvo do tamanho do Drone, 2 s de tiro, 19 ou 20 tiros por linha)
+| Situação | FPS | TPS |
+| --- | --- | --- |
+| Automática, parado a 30 m | 20/20 | 19/19 |
+| Automática, parado a 50 m | 14/19 | 10/19 |
+| Automática, parado a 67 m | 11/19 | 9/20 |
+| Automática, cruzando a 11 m/s, 40 m | 10/19 | 17/20 |
+| Manual, cruzando a 11 m/s, 40 m | 15/19 | 16/20 |
+
+Amostra pequena: serve para comparar perto e longe, não para comparar FPS com TPS.

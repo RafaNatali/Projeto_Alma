@@ -34,6 +34,23 @@ public class ThirdPersonCameraController : MonoBehaviour
     [SerializeField, ReadOnly] private float yawVelocity;
 
 
+    // Usados pelo teste FPS: recuo da arma e desaceleração da mira.
+    public float LookScale { get; set; } = 1f;
+    public Transform Pivot => cameraPivot;
+    public Vector2 LookDelta { get; private set; }
+    private Vector2 recoilOffset;
+    private Vector2 recoilTarget;
+
+    // pitch e yaw em graus. O tranco volta sozinho ao centro.
+    public void AddRecoil(float pitchUp, float yaw) => recoilTarget += new Vector2(-pitchUp, yaw);
+
+    // Ajuste fino da assistência de mira (graus).
+    public void Nudge(float pitch, float yaw)
+    {
+        pitchInput = Mathf.Clamp(pitchInput + pitch, minPitch, maxPitch);
+        yawInput += yaw;
+    }
+
     private void Start()
     {
         currentPitch = pitchInput;
@@ -68,7 +85,8 @@ public class ThirdPersonCameraController : MonoBehaviour
             currentLookSensitivity = controllerLookSensitivity * Time.deltaTime;
         }
         
-        Vector2 lookInput = gameInput.LookInput * currentLookSensitivity;
+        Vector2 lookInput = gameInput.LookInput * (currentLookSensitivity * LookScale);
+        LookDelta = lookInput;
         
         if (enablePitch)
         {
@@ -94,7 +112,10 @@ public class ThirdPersonCameraController : MonoBehaviour
         currentYaw = Mathf.SmoothDamp(currentYaw, yawInput, ref yawVelocity, lookSmoothness);
      
         
-        Quaternion lookRotation = Quaternion.Euler(currentPitch, currentYaw, 0);
+        recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, 1f - Mathf.Exp(-9f * Time.deltaTime));
+        recoilOffset = Vector2.Lerp(recoilOffset, recoilTarget, 1f - Mathf.Exp(-35f * Time.deltaTime));
+
+        Quaternion lookRotation = Quaternion.Euler(currentPitch + recoilOffset.x, currentYaw + recoilOffset.y, 0);
         
             
         cameraPivot.rotation = lookRotation;

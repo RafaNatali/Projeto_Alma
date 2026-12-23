@@ -11,11 +11,17 @@ public class GameInput : ScriptableObject
 
     public event EventHandler OnJumpAction;
     public event EventHandler OnDashAction;
+    public event EventHandler OnMissilePressed;
+    public event EventHandler OnMissileReleased;
+    public event EventHandler OnSwitchViewAction;
     private PlayerInputActions playerInputActions;
     
     public Vector2 MoveInput { get; private set; }
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
+    public bool JumpHeld => playerInputActions.Player.Jump.IsPressed();
+    public bool FireHeld => playerInputActions.Player.Fire.IsPressed();
+    public bool AimHeld => playerInputActions.Player.Aim.IsPressed();
     
     
     
@@ -35,6 +41,9 @@ public class GameInput : ScriptableObject
             
         
         playerInputActions.Player.Jump.performed += OnJump;
+        playerInputActions.Player.Missile.performed += OnMissileDown;
+        playerInputActions.Player.Missile.canceled += OnMissileUp;
+        playerInputActions.Player.SwitchView.performed += OnSwitchView;
 
         
         
@@ -52,6 +61,9 @@ public class GameInput : ScriptableObject
 
         
         playerInputActions.Player.Jump.performed -= OnJump;
+        playerInputActions.Player.Missile.performed -= OnMissileDown;
+        playerInputActions.Player.Missile.canceled -= OnMissileUp;
+        playerInputActions.Player.SwitchView.performed -= OnSwitchView;
     }
 
     public void OnMove(InputAction.CallbackContext obj)
@@ -70,6 +82,10 @@ public class GameInput : ScriptableObject
         
         
     }
+
+    private void OnMissileDown(InputAction.CallbackContext obj) => OnMissilePressed?.Invoke(this, EventArgs.Empty);
+    private void OnMissileUp(InputAction.CallbackContext obj) => OnMissileReleased?.Invoke(this, EventArgs.Empty);
+    private void OnSwitchView(InputAction.CallbackContext obj) => OnSwitchViewAction?.Invoke(this, EventArgs.Empty);
 
     public void OnDash(InputAction.CallbackContext obj)
     {

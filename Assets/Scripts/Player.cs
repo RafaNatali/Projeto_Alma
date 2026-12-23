@@ -7,6 +7,16 @@
         
         public static Player Instance { get; private set; }
 
+        public event EventHandler OnDashExecuted;
+        public event EventHandler OnJumped;
+        public event EventHandler<float> OnLanded; // velocidade de queda no pouso (m/s)
+
+        public Vector3 Velocity => velocity;
+        public float MaxSpeed => maxSpeed;
+        public bool IsGrounded => isGrounded;
+        public bool IsHovering => isHovering;
+        public float FuelNormalized => maxFuel > 0f ? currentFuel / maxFuel : 0f;
+
         [Header("Componentes")]
         [SerializeField,ReadOnly] private CharacterController controller;
         [SerializeField] private GameInput gameInput;
@@ -30,8 +40,34 @@
         private float lastDashTime = float.NegativeInfinity;
         private bool dashRequested;
         
-        [Header("Jump")]
-        [SerializeField] private float jumpForce = 300f;
+        [Header("Gravidade")]
+        [Tooltip("Aceleração da gravidade (m/s²). Positiva: o código já puxa para baixo.")]
+        [SerializeField] private float gravity = 30f;
+        [Tooltip("Multiplica a gravidade enquanto cai.")]
+        [SerializeField] private float fallMultiplier = 1.5f;
+        [Tooltip("Velocidade máxima de queda (m/s).")]
+        [SerializeField] private float maxFallSpeed = 25f;
+
+        [Header("Pulo")]
+        [Tooltip("Altura do pulo (m).")]
+        [SerializeField] private float jumpHeight = 2.5f;
+        [Tooltip("Apertar pouco antes de pousar ainda vale por este tempo (s).")]
+        [SerializeField] private float jumpBufferTime = 0.15f;
+        [Tooltip("Ainda dá para pular por este tempo depois de sair da beirada (s).")]
+        [SerializeField] private float coyoteTime = 0.12f;
+        private float lastJumpPressedTime = float.NegativeInfinity;
+
+        [Header("Propulsores")]
+        [Tooltip("Velocidade vertical que os propulsores tentam manter (m/s). Negativa = desce devagar.")]
+        [SerializeField] private float hoverTargetVelocity = -1.5f;
+        [Tooltip("Aceleração máxima para cima (m/s²). Precisa vencer a gravidade da queda.")]
+        [SerializeField] private float thrusterMaxAccel = 75f;
+        [Tooltip("Tamanho do tanque.")]
+        [SerializeField] private float maxFuel = 100f;
+        [Tooltip("Gasto com os propulsores ligados (por segundo).")]
+        [SerializeField] private float fuelDrainPerSecond = 35f;
+        [Tooltip("Recarga no chão (por segundo).")]
+        [SerializeField] private float fuelRegenPerSecond = 50f;
         
         
         [Header("Movimento / Air Modifiers ")]
@@ -55,6 +91,8 @@
         [Header("Estados")]
         [SerializeField,ReadOnly] private bool isJumping;
         [SerializeField,ReadOnly] private bool isGrounded;
+        [SerializeField,ReadOnly] private bool isHovering;
+        [SerializeField,ReadOnly] private float currentFuel;
         [SerializeField, ReadOnly] private float currentMoveAccel;
         [SerializeField, ReadOnly] private float currentMaxSpeed;
         [SerializeField, ReadOnly] private float currentTurnSpeed;
@@ -68,6 +106,7 @@
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            currentFuel = maxFuel;
             
             if (Instance != null)
             {
@@ -101,11 +140,17 @@
         private void Update()
         {
             CalculateDeltaTime();
+            if (dt <= 0f) return;
+
             CheckGround();
+            HandleJump();
+            ApplyGravity();
+            HandleThrusters();
             UpdateMovementContext();
             HandleMovement();
             HandleDash();
             ApplyMove();
+            HandleRotation();
         }
         
 
@@ -113,7 +158,7 @@
         {
             
             
-            Vector3 forwardDir = new Vector3(cameraPivot.forward.x, 0 , cameraPivot.forward.z).normalized;
+            Vector3 forwardDir = GetCameraForward();
             Vector3 rightDir = new Vector3(cameraPivot.right.x, 0 , cameraPivot.right.z).normalized;
 
             Vector2 moveInput = gameInput.MoveInput;
@@ -170,7 +215,10 @@
                 grounded = CheckGroundBelow();
             }
 
+            bool wasGrounded = isGrounded;
+            float fallSpeed = -velocity.y;
             isGrounded = grounded;
+            if (isGrounded && !wasGrounded && velocity.y <= 0f) OnLanded?.Invoke(this, fallSpeed);
 
             if (isGrounded)
             {
@@ -209,6 +257,55 @@
 
         }
 
+        private void HandleJump()
+        {
+            bool jumpBuffered = Time.time - lastJumpPressedTime <= jumpBufferTime;
+            bool canJump = isGrounded || Time.time - lastGroundedTime <= coyoteTime;
+            if (!jumpBuffered || !canJump || isJumping) return;
+
+            velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight);
+            isJumping = true;
+            isGrounded = false;
+            lastJumpPressedTime = float.NegativeInfinity;
+            lastGroundedTime = float.NegativeInfinity;
+            OnJumped?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ApplyGravity()
+        {
+            if (isGrounded) return;
+
+            float currentGravity = gravity;
+            if (velocity.y < 0f) currentGravity *= fallMultiplier;
+
+            velocity.y -= currentGravity * dt;
+            velocity.y = Mathf.Max(velocity.y, -maxFallSpeed);
+        }
+
+        private void HandleThrusters()
+        {
+            isHovering = !isGrounded && gameInput.JumpHeld && velocity.y <= 0f && currentFuel > 0f;
+
+            if (isHovering)
+            {
+                // A gravidade deste frame já está em velocity.y.
+                float neededAccel = (hoverTargetVelocity - velocity.y) / dt;
+                velocity.y += Mathf.Clamp(neededAccel, 0f, thrusterMaxAccel) * dt;
+                currentFuel -= fuelDrainPerSecond * dt;
+            }
+            else if (isGrounded)
+            {
+                currentFuel += fuelRegenPerSecond * dt;
+            }
+
+            currentFuel = Mathf.Clamp(currentFuel, 0f, maxFuel);
+        }
+
+        private Vector3 GetCameraForward()
+        {
+            return new Vector3(cameraPivot.forward.x, 0f, cameraPivot.forward.z).normalized;
+        }
+
         private void UpdateMovementContext()
         {
             
@@ -231,25 +328,27 @@
             Vector3 dashDir = lastMoveDir;
             if (dashDir.sqrMagnitude < 0.01f)
             {
-                dashDir = new Vector3(cameraPivot.forward.x, 0, cameraPivot.forward.z);
+                dashDir = transform.forward;
             }
             dashDir.Normalize();
 
             ApplyExternalImpulse(dashDir * dashImpulse, dashControlTime );
             lastDashTime = Time.time;
+            OnDashExecuted?.Invoke(this, EventArgs.Empty);
 
         }
 
-        void HandleRotation()
+        private void HandleRotation()
         {
-            
-            
+            Quaternion targetRotation = Quaternion.LookRotation(GetCameraForward(), Vector3.up);
+            float t = 1f - Mathf.Exp(-rotateSpeed * dt);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
         
         
         private void OnJump_Action(object sender, EventArgs e)
         {
-            
+            lastJumpPressedTime = Time.time;
         }
 
         public void OnDash_Action(object sender, EventArgs e)
@@ -262,8 +361,22 @@
         public void ApplyMove()
         {
             
-            controller.Move(velocity * dt);
+            CollisionFlags flags = controller.Move(velocity * dt);
 
+            bool hitCeiling = (flags & CollisionFlags.Above) != 0;
+            if (hitCeiling && velocity.y > 0f) velocity.y = 0f;
+
+        }
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            // Encostado na parede, some só com a parte da velocidade que vai contra ela.
+            float minNormalY = Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad);
+            if (hit.normal.y >= minNormalY || Mathf.Abs(hit.normal.y) > 0.9f) return;
+
+            Vector3 wallNormal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+            float intoWall = Vector3.Dot(velocity, wallNormal);
+            if (intoWall < 0f) velocity -= wallNormal * intoWall;
         }
         
         
