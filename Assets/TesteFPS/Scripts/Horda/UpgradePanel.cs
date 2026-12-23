@@ -52,6 +52,10 @@ namespace TesteFPS
         private Card NewCard(int index)
         {
             Card card = new Card { button = kit.NewCard(canvas, "Carta " + (index + 1), new Vector2((index - 1) * (CardSize.x + 36f), 0f), CardSize, () => Choose(index)) };
+            // Travada nos primeiros instantes, a carta continua legível.
+            ColorBlock colors = card.button.colors;
+            colors.disabledColor = colors.normalColor;
+            card.button.colors = colors;
             Transform parent = card.button.transform;
             HudStyle style = kit.Style;
             kit.NewText(parent, (index + 1).ToString(), new Vector2(-CardSize.x * 0.5f + 22f, CardSize.y * 0.5f - 30f), 26, TextAnchor.MiddleLeft, true).color = style.Label;
@@ -87,6 +91,7 @@ namespace TesteFPS
             // Com o pause por cima, as cartas não recebem nada.
             bool ready = locked <= 0f && !PauseMenu.IsPaused;
             if (group.interactable != ready) group.interactable = ready;
+            group.alpha = PauseMenu.IsPaused ? 0.12f : 1f;
             if (!ready) return;
             if (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy) MenuKit.Select(cards[0].button);
 

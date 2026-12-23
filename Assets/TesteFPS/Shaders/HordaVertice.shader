@@ -1,0 +1,141 @@
+// Modelos da horda: cor por vértice, luz em 3 faixas e borda clara. O alfa da cor marca o que emite luz (o olho).
+// Um material só para todos, então a placa de vídeo desenha a horda quase sem troca de estado.
+Shader "TesteFPS/HordaVertice"
+{
+    Properties
+    {
+        _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
+        [HDR] _EmissionColor ("Brilho extra (piscada e aviso)", Color) = (0, 0, 0, 1)
+        _GlowStrength ("Força do olho", Range(0, 8)) = 2.6
+        _RimColor ("Borda de luz", Color) = (0.55, 0.72, 0.8, 1)
+        _RimStrength ("Força da borda", Range(0, 1)) = 0.35
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            half4 _BaseColor;
+            half4 _EmissionColor;
+            half4 _RimColor;
+            half _GlowStrength;
+            half _RimStrength;
+        CBUFFER_END
+
+        struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+
+            struct Varyings { float4 position : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; half4 color : TEXCOORD2; half fog : TEXCOORD3; };
+
+            Varyings vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings output;
+                output.world = TransformObjectToWorld(input.position.xyz);
+                output.position = TransformWorldToHClip(output.world);
+                output.normal = TransformObjectToWorldNormal(input.normal);
+                output.color = input.color;
+                output.fog = ComputeFogFactor(output.position.z);
+                return output;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 normal = normalize(input.normal);
+                float3 view = normalize(GetWorldSpaceViewDir(input.world));
+                Light light = GetMainLight(TransformWorldToShadowCoord(input.world));
+
+                // Três faixas: sombra, meio-tom e luz.
+                half lit = dot(normal, light.direction) * light.shadowAttenuation;
+                half band = smoothstep(0.02, 0.06, lit) * 0.55 + smoothstep(0.5, 0.54, lit) * 0.45;
+                half3 base = input.color.rgb * _BaseColor.rgb;
+                half3 color = base * (SampleSH(normal) + light.color * band);
+
+                half rim = smoothstep(0.62, 0.7, 1 - saturate(dot(normal, view)));
+                color += _RimColor.rgb * (rim * _RimStrength);
+                color = lerp(color, base * _GlowStrength, input.color.a);
+                color += _EmissionColor.rgb;
+                return half4(MixFog(color, input.fog), 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection;
+
+            float4 vert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 world = TransformObjectToWorld(input.position.xyz);
+                float4 clip = TransformWorldToHClip(ApplyShadowBias(world, TransformObjectToWorldNormal(input.normal), _LightDirection));
+                return ApplyShadowClamping(clip);
+            }
+            half4 frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            float4 vert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformObjectToHClip(input.position.xyz);
+            }
+            half frag(float4 position : SV_POSITION) : SV_Target { return position.z; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; };
+            Varyings vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings output;
+                output.position = TransformObjectToHClip(input.position.xyz);
+                output.normal = TransformObjectToWorldNormal(input.normal);
+                return output;
+            }
+            half4 frag(Varyings input) : SV_Target { return half4(NormalizeNormalPerPixel(input.normal), 0); }
+            ENDHLSL
+        }
+    }
+}

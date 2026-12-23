@@ -83,7 +83,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  costPerLevel: 6
+  costPerLevel: 8
   spawnNear: 32
   spawnFar: 50
   recycleDistance: 80

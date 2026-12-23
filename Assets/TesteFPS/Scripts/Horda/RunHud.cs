@@ -108,7 +108,7 @@ namespace TesteFPS
             }
 
             noticeTimer -= Time.deltaTime;
-            notice.Set(noticeTimer > 0f && !PlayerHealth.IsDead ? noticeText : "", style.Neutral, Mathf.Clamp01(noticeTimer * 3f));
+            notice.Set(noticeTimer > 0f && !PlayerHealth.IsDead && !GameClock.IsStopped ? noticeText : "", style.Neutral, Mathf.Clamp01(noticeTimer * 3f));
         }
     }
 }
