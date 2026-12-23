@@ -16,6 +16,9 @@ namespace TesteFPS
         public GameObject explosionSmall;
         public GameObject dashBurst;
         public GameObject landingSmoke;
+        [Tooltip("Um sistema só para todos os destroços e um para as marcas no chão.")]
+        public ParticleSystem debris;
+        public ParticleSystem scorch;
 
         [Header("Prefabs")]
         public Projectile playerBullet;
@@ -31,6 +34,13 @@ namespace TesteFPS
         public AudioClip[] missileLaunch;
         public AudioClip lockTick;
         public AudioClip[] enemyCharge;
+        public AudioClip shotLow;
+        public AudioClip locksFull;
+        public AudioClip heatWarning;
+        public AudioClip overheat;
+        public AudioClip weaponReady;
+        public AudioClip hitConfirm;
+        public AudioClip killConfirm;
         public AudioClip aimIn;
         public AudioClip switchView;
         public AudioClip playerHurt;
@@ -44,7 +54,14 @@ namespace TesteFPS
 
         private readonly Dictionary<GameObject, Stack<GameObject>> pools = new Dictionary<GameObject, Stack<GameObject>>();
         private readonly List<AudioSource> voices = new List<AudioSource>();
+        private const int ImportantVoices = 6; // reservadas para explosão, dano e abate não serem cortados pelos tiros
         private int nextVoice;
+        private int nextImportant;
+        private AudioSource bed;
+        private float duck;
+        private float lastHitTime;
+        private float lastExplosionTime;
+        public float DuckLevel => 1f - 0.3f * Mathf.Clamp01(duck / 0.08f);
 
         private void Awake()
         {
@@ -63,7 +80,7 @@ namespace TesteFPS
 
         private void Start()
         {
-            AudioSource bed = gameObject.AddComponent<AudioSource>();
+            bed = gameObject.AddComponent<AudioSource>();
             bed.clip = ambience;
             bed.loop = true;
             bed.volume = ambienceVolume;
@@ -71,25 +88,75 @@ namespace TesteFPS
             Play2D(startJingle, 0.6f, 0f);
         }
 
+        private void Update()
+        {
+            duck -= Time.unscaledDeltaTime;
+            bed.volume = ambienceVolume * DuckLevel;
+        }
+
+        // Abaixa tiro e ambiente por um instante, para o evento importante aparecer.
+        public void Duck() => duck = 0.2f;
+
+        public void PlayHit(Vector3 position)
+        {
+            if (Time.unscaledTime - lastHitTime < 0.05f) return;
+            lastHitTime = Time.unscaledTime;
+            Play3D(hit, position, 0.32f);
+        }
+
+        public void PlayExplosion(Vector3 position, float volume)
+        {
+            if (Time.unscaledTime - lastExplosionTime < 0.06f) return;
+            lastExplosionTime = Time.unscaledTime;
+            Play(Pick(explosion), position, volume, 0.1f, 0.85f, 1f, true);
+        }
+
+        public void PlayImportant(AudioClip clip, float volume, float pitchVariation = 0.05f) => Play(clip, Vector3.zero, volume, pitchVariation, 0f, 1f, true);
+
+        public void Debris(Vector3 position, Vector3 velocity, int count, float size)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 dir = Random.onUnitSphere;
+                debris.Emit(new ParticleSystem.EmitParams
+                {
+                    position = position + dir * 0.4f,
+                    velocity = velocity * 0.7f + dir * Random.Range(4f, 10f) + Vector3.up * 4f,
+                    startSize3D = new Vector3(Random.Range(0.3f, 0.9f), Random.Range(0.1f, 0.3f), Random.Range(0.3f, 0.7f)) * size,
+                    rotation3D = Random.insideUnitSphere * 180f,
+                    angularVelocity3D = Random.insideUnitSphere * 500f
+                }, 1);
+            }
+        }
+
+        // Mancha escura no chão embaixo da explosão, se houver chão perto.
+        public void Scorch(Vector3 position, LayerMask ground)
+        {
+            if (!Physics.Raycast(position + Vector3.up, Vector3.down, out RaycastHit hit, 3.5f, ground, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return;
+            scorch.Emit(new ParticleSystem.EmitParams { position = hit.point + Vector3.up * 0.04f, rotation = Random.Range(0f, 360f) }, 1);
+        }
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
         }
 
-        public void Play2D(AudioClip clip, float volume = 1f, float pitchVariation = 0.06f) => Play(clip, Vector3.zero, volume, pitchVariation, 0f);
-        public void Play2D(AudioClip[] clips, float volume = 1f, float pitchVariation = 0.08f) => Play(Pick(clips), Vector3.zero, volume, pitchVariation, 0f);
+        public void Play2D(AudioClip clip, float volume = 1f, float pitchVariation = 0.06f, float pitch = 1f) => Play(clip, Vector3.zero, volume, pitchVariation, 0f, pitch);
+        public void Play2D(AudioClip[] clips, float volume = 1f, float pitchVariation = 0.08f, float pitch = 1f) => Play(Pick(clips), Vector3.zero, volume, pitchVariation, 0f, pitch);
         public void Play3D(AudioClip[] clips, Vector3 position, float volume = 1f) => Play(Pick(clips), position, volume, 0.1f, 0.85f);
 
         private static AudioClip Pick(AudioClip[] clips) => clips == null || clips.Length == 0 ? null : clips[Random.Range(0, clips.Length)];
 
-        private void Play(AudioClip clip, Vector3 position, float volume, float pitchVariation, float spatial)
+        private void Play(AudioClip clip, Vector3 position, float volume, float pitchVariation, float spatial, float pitch = 1f, bool important = false)
         {
             if (clip == null) return;
-            AudioSource source = voices[nextVoice];
-            nextVoice = (nextVoice + 1) % voices.Count;
+            int common = voices.Count - ImportantVoices;
+            AudioSource source = important ? voices[common + nextImportant] : voices[nextVoice];
+            if (important) nextImportant = (nextImportant + 1) % ImportantVoices;
+            else nextVoice = (nextVoice + 1) % common;
             source.transform.position = position;
             source.spatialBlend = spatial;
-            source.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
+            source.pitch = pitch + Random.Range(-pitchVariation, pitchVariation);
             source.volume = volume * sfxVolume;
             source.clip = clip;
             source.Play();

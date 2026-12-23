@@ -88,11 +88,11 @@ namespace TesteFPS
 
         private void LateUpdate()
         {
-            eyeAnchor.SetPositionAndRotation(Player.Instance.transform.position + Vector3.up * eyeHeight, look.Pivot.rotation);
+            eyeAnchor.SetPositionAndRotation(Player.Instance.transform.position + Vector3.up * (eyeHeight - CameraFeel.Instance.LandingDip), look.Pivot.rotation);
 
             float aim = Mathf.SmoothStep(0f, 1f, CameraFeel.Instance.AimBlend);
             tpsFollow.CameraDistance = Mathf.Lerp(tpsDistance, tpsAimDistance, aim);
-            tpsFollow.ShoulderOffset = baseShoulder + Vector3.right * (tpsAimShoulder * aim);
+            tpsFollow.ShoulderOffset = baseShoulder + Vector3.right * (tpsAimShoulder * aim) + Vector3.down * CameraFeel.Instance.LandingDip;
         }
 
         private void ApplyVisuals()

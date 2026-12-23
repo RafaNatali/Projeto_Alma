@@ -59,3 +59,38 @@ A análise se baseou em guias e análises escritas, não nos vídeos inteiros. O
 | Manual, cruzando a 11 m/s, 40 m | 15/19 | 16/20 |
 
 Amostra pequena: serve para comparar perto e longe, não para comparar FPS com TPS.
+
+## 8. Segunda rodada: correções e juice
+### Pedidos do Rafael
+- **Uma arma só**, quase o dobro do tamanho, na mão direita do mecha nos dois modos. Em FPS ela fica do lado de fora das telas.
+- **Cockpit de telas:** as barras viraram divisórias finas entre telas. As telas ligam em sequência ao entrar e chiam do lado do golpe.
+- **Painel diegético** na parte de baixo: radar, blindagem, energia, propulsor, calor, dash e mísseis. Em TPS os mesmos dados ficam em arcos.
+- **Energia única (100):** dash gasta 25, cada míssil gasta 10, recarrega 18 por segundo depois de 0.7 s. O propulsor continua com tanque próprio.
+- **Superaquecimento:** cerca de 3.3 s de tiro contínuo. Trava por 2 s. Avisos: arco perto da mira, barra no painel, arma em brasa, bip e vapor.
+
+### Juice aplicado do plano de pesquisa
+| Efeito | FPS | TPS |
+| --- | --- | --- |
+| Tremor | na cabine e na arma | na câmera, com direção |
+| Inclinação de lado | só a cabine | câmera, até cerca de 2.3° |
+| Coice | arma grande na tela | braço e tronco |
+| Dash | cabine desliza, telas acendem, onda à frente | corpo inclina, rastro, onda atrás |
+| Dano | telas do lado atingido, arco e bordas | arco e bordas |
+
+- Nos dois: teto para a soma dos tremores, pausa curta só nos abates grandes, destroços, morte em dois tempos do drone pesado,
+  marca no chão, X em cima de quem foi atingido, cápsulas, luz do clarão, mola no pouso, poeira ao planar, vibração do controle por evento,
+  vozes reservadas para sons importantes e F2 para comparar os efeitos em 100%, 50% e 0%.
+- Mudança para comparar: tiro a cada 0.14 s com dano 14 (antes 0.10 s e dano 10). O dano por segundo é igual. Valores antigos em `PlayerWeapons.cs`.
+- O FOV do FPS subiu de 65 para 78. A câmera do projeto é física e corta parte do ângulo, então 65 mostrava só cerca de 52° na vertical.
+- De fora: música (a Kenney só tem vinhetas), balanço ao andar, motion blur, câmera lenta em abate comum e números de dano.
+
+### Medição (2 s de tiro, 14 tiros por linha; compara perto e longe, não FPS com TPS)
+| Situação | FPS | TPS |
+| --- | --- | --- |
+| Automática, parado a 30 m | 14/14 | 14/14 |
+| Automática, parado a 50 m | 12/14 | 10/14 |
+| Automática, parado a 67 m | 9/14 | 5/14 |
+| Automática, cruzando a 11 m/s, 40 m | 9/14 | 9/14 |
+| Manual, cruzando a 11 m/s, 40 m | 11/14 | 12/14 |
+
+24 inimigos e uma salva, no editor: 67 fps em FPS e 75 fps em TPS.

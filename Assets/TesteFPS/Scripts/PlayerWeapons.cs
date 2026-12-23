@@ -6,21 +6,23 @@ namespace TesteFPS
     [DefaultExecutionOrder(120)]
     public class PlayerWeapons : MonoBehaviour
     {
-        public event Action<int> OnFired; // 0 = esquerda, 1 = direita
+        public event Action OnFired;
+        public event Action OnOverheated;
 
         [Header("Componentes")]
         [SerializeField] private GameInput gameInput;
         [SerializeField] private AimSystem aim;
         [SerializeField] private ThirdPersonCameraController look;
-        [Tooltip("Ponta das armas no mecha: esquerda, direita.")]
-        [SerializeField] private Transform[] tpsMuzzles;
-        [Tooltip("Ponta das armas no cockpit: esquerda, direita.")]
-        [SerializeField] private Transform[] fpsMuzzles;
+        [Tooltip("Ponta da arma na mão direita do mecha.")]
+        [SerializeField] private Transform tpsMuzzle;
+        [Tooltip("Ponta da arma vista do cockpit.")]
+        [SerializeField] private Transform fpsMuzzle;
 
         [Header("Arma")]
+        // Versão anterior, para comparar: 0.10 s, dano 10, calor 0.032, recoil 0.55 e 0.25. O dano por segundo é o mesmo.
         [Tooltip("Tempo entre tiros (s).")]
-        [SerializeField] private float fireInterval = 0.1f;
-        [SerializeField] private float damage = 10f;
+        [SerializeField] private float fireInterval = 0.14f;
+        [SerializeField] private float damage = 14f;
         [Tooltip("Velocidade da bala (m/s).")]
         [SerializeField] private float bulletSpeed = 150f;
 
@@ -30,38 +32,94 @@ namespace TesteFPS
         [Tooltip("Quanto a dispersão cresce segurando o gatilho.")]
         [SerializeField] private float spreadBloom = 1f;
 
+        [Tooltip("Multiplica a dispersão enquanto a trava ainda não fechou.")]
+        [SerializeField] private float preLockSpread = 1.8f;
+
+        [Header("Superaquecimento")]
+        [Tooltip("Calor por tiro. Em 1 a arma trava.")]
+        [SerializeField] private float heatPerShot = 0.045f;
+        [Tooltip("Resfriamento por segundo sem atirar.")]
+        [SerializeField] private float coolPerSecond = 0.5f;
+        [Tooltip("Espera depois do último tiro para começar a esfriar (s).")]
+        [SerializeField] private float coolDelay = 0.3f;
+        [Tooltip("Tempo travada depois de superaquecer (s).")]
+        [SerializeField] private float overheatTime = 2f;
+
         [Header("Recoil (graus por tiro)")]
-        [SerializeField] private float recoilPitch = 0.55f;
-        [SerializeField] private float recoilYaw = 0.25f;
+        [SerializeField] private float recoilPitch = 0.8f;
+        [SerializeField] private float recoilYaw = 0.2f;
 
         public float BulletSpeed => bulletSpeed;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
+        public float Temperature { get; private set; } // 0 a 1. Em 1 superaquece
+        public bool IsOverheated { get; private set; }
         public float LastFireTime { get; private set; } = float.NegativeInfinity;
 
         private float cooldown;
-        private int side;
+        private float alarmTimer;
 
         private void LateUpdate()
         {
             cooldown -= Time.deltaTime;
-            bool firing = gameInput.FireHeld && !PlayerHealth.IsDead;
+            bool firing = gameInput.FireHeld && !PlayerHealth.IsDead && !IsOverheated;
+            UpdateTemperature();
             Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? 0.8f : 0.3f));
             if (!firing || cooldown > 0f) return;
             cooldown = fireInterval;
             Fire();
         }
 
+        public void CoolDown()
+        {
+            Temperature = 0f;
+            IsOverheated = false;
+        }
+
+        private void UpdateTemperature()
+        {
+            if (IsOverheated)
+            {
+                Temperature -= Time.deltaTime / overheatTime;
+                if (Temperature <= 0f)
+                {
+                    CoolDown();
+                    TesteAssets.Instance.Play2D(TesteAssets.Instance.weaponReady, 0.6f, 0f);
+                }
+                return;
+            }
+
+            if (Time.time - LastFireTime > coolDelay) Temperature = Mathf.Max(0f, Temperature - coolPerSecond * Time.deltaTime);
+
+            // Bip cada vez mais rápido perto do limite.
+            alarmTimer -= Time.deltaTime;
+            if (Temperature < 0.7f || Time.time - LastFireTime > coolDelay || alarmTimer > 0f) return;
+            alarmTimer = Mathf.Lerp(0.28f, 0.1f, Mathf.InverseLerp(0.7f, 1f, Temperature));
+            TesteAssets.Instance.Play2D(TesteAssets.Instance.heatWarning, 0.5f, 0f);
+        }
+
+        private void AddHeat()
+        {
+            Temperature += heatPerShot;
+            if (Temperature < 1f) return;
+            Temperature = 1f;
+            IsOverheated = true;
+            TesteAssets.Instance.Play2D(TesteAssets.Instance.overheat, 0.8f, 0f);
+            CameraFeel.Instance.Shake(0.35f);
+            CameraFeel.Instance.Rumble(0.3f, 0.7f, 0.25f);
+            OnOverheated?.Invoke();
+        }
+
         private void Fire()
         {
-            side = 1 - side;
             bool firstPerson = ViewModeController.Instance.ShowsCockpit;
-            Transform muzzle = (firstPerson ? fpsMuzzles : tpsMuzzles)[side];
+            Transform muzzle = firstPerson ? fpsMuzzle : tpsMuzzle;
 
             // Antecipação: mira onde o inimigo vai estar quando a bala chegar.
             Vector3 point = aim.AimPoint;
             point += aim.TargetVelocity * (Vector3.Distance(muzzle.position, point) / bulletSpeed);
 
             float spread = aim.IsAiming ? aimSpread : hipSpread + spreadBloom * Heat;
+            if (aim.AutoTarget != null && !aim.IsLocked) spread *= preLockSpread;
             Vector2 offset = UnityEngine.Random.insideUnitCircle * spread;
             Quaternion rotation = Quaternion.LookRotation(point - muzzle.position) * Quaternion.Euler(offset.y, offset.x, 0f);
 
@@ -69,15 +127,19 @@ namespace TesteFPS
             Projectile bullet = assets.Get(assets.playerBullet, muzzle.position, rotation);
             bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, damage);
 
-            assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, firstPerson ? 0.06f : 0.5f, 0.25f, muzzle);
-            assets.Play2D(assets.shot, 0.35f, 0.1f);
+            assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.08f : 0.8f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
+            // Laser + grave curto. Quente, o som sobe de tom.
+            float pitch = 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature);
+            assets.Play2D(assets.shot, 0.3f * assets.DuckLevel, 0.06f, pitch);
+            assets.Play2D(assets.shotLow, 0.15f * assets.DuckLevel, 0.08f, 1.4f * pitch);
 
             float steady = aim.IsAiming ? 0.6f : 1f;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);
-            CameraFeel.Instance.Shake(0.09f);
-            CameraFeel.Instance.FovPunch(0.015f);
+            CameraFeel.Instance.Shake(0.06f, -(rotation * Vector3.forward));
+            CameraFeel.Instance.Rumble(0.08f, 0.25f, 0.05f);
             LastFireTime = Time.time;
-            OnFired?.Invoke(side);
+            OnFired?.Invoke();
+            AddHeat();
         }
     }
 }

@@ -11,6 +11,10 @@
         public event EventHandler OnJumped;
         public event EventHandler<float> OnLanded; // velocidade de queda no pouso (m/s)
 
+        // O teste FPS usa para cobrar energia. Vazio = dash livre.
+        public Func<bool> DashGate { get; set; }
+        public float DashReady => Mathf.Clamp01((Time.time - lastDashTime) / dashCooldown);
+
         public Vector3 Velocity => velocity;
         public float MaxSpeed => maxSpeed;
         public bool IsGrounded => isGrounded;
@@ -324,6 +328,7 @@
             dashRequested = false;
             
             if (Time.time - lastDashTime < dashCooldown) return;
+            if (DashGate != null && !DashGate()) return;
             
             Vector3 dashDir = lastMoveDir;
             if (dashDir.sqrMagnitude < 0.01f)

@@ -60,8 +60,9 @@ namespace TesteFPS
             TesteAssets assets = TesteAssets.Instance;
             Vector3 point = transform.position;
             assets.Vfx(assets.explosionSmall, point, Quaternion.identity, 1.2f, 2f);
-            assets.Play3D(assets.explosion, point, 0.7f);
-            CameraFeel.Instance.ShakeAt(point, 0.7f, 70f);
+            assets.PlayExplosion(point, 0.6f);
+            assets.Scorch(point, worldMask);
+            CameraFeel.Instance.ShakeAt(point, 0.45f, 60f);
 
             for (int i = Enemy.Active.Count - 1; i >= 0; i--)
             {

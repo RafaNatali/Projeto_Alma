@@ -13,7 +13,14 @@ namespace TesteFPS
         [SerializeField] private ParticleSystem speedLines;
         [SerializeField] private AudioSource thrusterLoop;
 
+        [Tooltip("Rastros dos propulsores, só no dash.")]
+        [SerializeField] private TrailRenderer[] dashTrails;
+        [Tooltip("Poeira levantada ao planar perto do chão.")]
+        [SerializeField] private ParticleSystem hoverDust;
+        [SerializeField] private LayerMask groundMask = 1;
+
         private float boost;
+        private float trailTimer;
 
         private void OnEnable()
         {
@@ -35,9 +42,15 @@ namespace TesteFPS
             boost = 1f;
             CameraFeel.Instance.DashKick();
             CameraFeel.Instance.Shake(0.45f);
+            CameraFeel.Instance.Rumble(0.45f, 0.25f, 0.15f);
+            trailTimer = 0.25f;
             assets.Play2D(assets.dash, 0.8f);
             Vector3 dir = new Vector3(player.Velocity.x, 0f, player.Velocity.z);
-            if (dir.sqrMagnitude > 1f && !ViewModeController.Instance.IsFirstPerson)
+            if (dir.sqrMagnitude <= 1f) return;
+            // Em 1ª pessoa a onda abre à frente, na direção do dash, e o jogador passa por ela.
+            if (ViewModeController.Instance.IsFirstPerson)
+                assets.Vfx(assets.dashBurst, Camera.main.transform.position + dir.normalized * 9f, Quaternion.LookRotation(-dir), 1.6f, 1f);
+            else
                 assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 1.7f, Quaternion.LookRotation(-dir), 1f, 1f);
         }
 
@@ -46,7 +59,7 @@ namespace TesteFPS
             if (fallSpeed < 5f) return;
             float force = Mathf.InverseLerp(5f, 25f, fallSpeed);
             TesteAssets assets = TesteAssets.Instance;
-            CameraFeel.Instance.Shake(Mathf.Lerp(0.2f, 0.8f, force));
+            CameraFeel.Instance.Land(force);
             assets.Play2D(assets.landing, Mathf.Lerp(0.35f, 0.9f, force));
             assets.Vfx(assets.landingSmoke, player.transform.position + Vector3.up * 0.1f, Quaternion.identity, Mathf.Lerp(0.6f, 1.2f, force), 1.5f);
         }
@@ -68,6 +81,16 @@ namespace TesteFPS
                 ParticleSystem.MainModule main = system.main;
                 main.startSpeed = Mathf.Lerp(1.5f, 7f, power);
             }
+
+            trailTimer -= Time.deltaTime;
+            bool showTrail = trailTimer > 0f && !ViewModeController.Instance.IsFirstPerson;
+            foreach (TrailRenderer trail in dashTrails) trail.emitting = showTrail;
+
+            RaycastHit ground = default;
+            bool dusty = player.IsHovering && Physics.Raycast(player.transform.position + Vector3.up * 0.5f, Vector3.down, out ground, 4.5f, groundMask, QueryTriggerInteraction.Ignore);
+            ParticleSystem.EmissionModule dust = hoverDust.emission;
+            dust.rateOverTime = dusty ? 15f : 0f;
+            if (dusty) hoverDust.transform.position = ground.point + Vector3.up * 0.1f;
 
             ParticleSystem.EmissionModule lines = speedLines.emission;
             lines.rateOverTime = CameraFeel.Instance.DashAmount * 420f;

@@ -16,6 +16,7 @@ namespace TesteFPS
         [SerializeField] private float regenDelay = 5f;
         [SerializeField] private float regenPerSecond = 12f;
         [SerializeField] private EnemySpawner spawner;
+        [SerializeField] private PlayerWeapons weapons;
 
         public float Normalized => Mathf.Clamp01(health / maxHealth);
 
@@ -43,8 +44,11 @@ namespace TesteFPS
             if (IsDead) return;
             health -= amount;
             lastHitTime = Time.time;
-            TesteAssets.Instance.Play2D(TesteAssets.Instance.playerHurt, 0.8f);
+            TesteAssets.Instance.PlayImportant(TesteAssets.Instance.playerHurt, 0.8f);
+            TesteAssets.Instance.Duck();
             CameraFeel.Instance.Shake(0.6f);
+            CameraFeel.Instance.PunchFrom(point);
+            CameraFeel.Instance.Rumble(0.6f, 0.5f, 0.18f);
             OnDamaged?.Invoke(point);
             if (IsDead) StartCoroutine(Restart());
         }
@@ -60,6 +64,8 @@ namespace TesteFPS
             Player.Instance.enabled = true;
             spawner.ClearAll();
             health = maxHealth;
+            PlayerEnergy.Instance.Refill();
+            weapons.CoolDown();
         }
     }
 }

@@ -30,17 +30,17 @@ AvatarMask:
   - m_Path: Hover/Hips/Chest/Neck/Neck
     m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L/UpperArm_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L/UpperArm_L/LowerArm_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L/UpperArm_L/LowerArm_L/Lower_Arm_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L/UpperArm_L/Upper_Arm_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_L/Shoulder_L
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: Hover/Hips/Chest/Shoulder_R
     m_Weight: 1
   - m_Path: Hover/Hips/Chest/Shoulder_R/UpperArm_R

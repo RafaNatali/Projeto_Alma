@@ -13,8 +13,7 @@ namespace TesteFPS
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int Hovering = Animator.StringToHash("Hovering");
         private static readonly int Dash = Animator.StringToHash("Dash");
-        private static readonly int FireL = Animator.StringToHash("FireL");
-        private static readonly int FireR = Animator.StringToHash("FireR");
+        private static readonly int Fire = Animator.StringToHash("FireR");
         private static readonly int Missile = Animator.StringToHash("Missile");
 
         [SerializeField] private Animator animator;
@@ -22,11 +21,18 @@ namespace TesteFPS
         [SerializeField] private AimSystem aim;
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
-        [Tooltip("Braços que apontam para a mira: esquerdo, direito.")]
-        [SerializeField] private Transform[] upperArms;
+        [Tooltip("Braço da arma: aponta para a mira.")]
+        [SerializeField] private Transform weaponArm;
         [Tooltip("Depois do último tiro, os braços ficam levantados por este tempo (s).")]
         [SerializeField] private float armsHoldTime = 0.9f;
 
+        [Tooltip("Corpo inteiro: inclina no dash e cede a cada míssil.")]
+        [SerializeField] private Transform bodyRoot;
+        [Tooltip("Inclinação máxima no dash (graus).")]
+        [SerializeField] private float dashLean = 12f;
+
+        private Vector2 lean;         // x = frente, y = lado (graus)
+        private Vector2 leanVelocity;
         private int armsLayer;
         private float armsWeight;
 
@@ -37,6 +43,7 @@ namespace TesteFPS
             player.OnDashExecuted += Player_Dash;
             weapons.OnFired += Weapons_Fired;
             missiles.OnLaunched += Missiles_Launched;
+            missiles.OnMissileFired += Missile_Fired;
         }
 
         private void OnDisable()
@@ -44,10 +51,18 @@ namespace TesteFPS
             player.OnDashExecuted -= Player_Dash;
             weapons.OnFired -= Weapons_Fired;
             missiles.OnLaunched -= Missiles_Launched;
+            missiles.OnMissileFired -= Missile_Fired;
         }
 
-        private void Player_Dash(object sender, EventArgs e) => animator.SetTrigger(Dash);
-        private void Weapons_Fired(int side) => animator.SetTrigger(side == 0 ? FireL : FireR);
+        private void Player_Dash(object sender, EventArgs e)
+        {
+            animator.SetTrigger(Dash);
+            Vector3 dir = player.transform.InverseTransformDirection(player.Velocity);
+            leanVelocity += new Vector2(dir.z, -dir.x).normalized * (dashLean * 30f);
+        }
+
+        private void Missile_Fired() => leanVelocity.x -= 2f * 30f;
+        private void Weapons_Fired() => animator.SetTrigger(Fire);
         private void Missiles_Launched() => animator.SetTrigger(Missile);
 
         private void Update()
@@ -67,14 +82,17 @@ namespace TesteFPS
         // Depois do Animator: a pose aponta para a frente, e aqui os braços giram até o ponto de mira. O coice da animação continua.
         private void LateUpdate()
         {
+            // Mola: inclina rápido, volta passando um pouco do ponto. O corpo reage, o comando não atrasa.
+            float dt = Time.deltaTime;
+            leanVelocity += (-190f * lean - 17f * leanVelocity) * dt;
+            lean += leanVelocity * dt;
+            bodyRoot.localRotation *= Quaternion.Euler(lean.x, 0f, lean.y);
+
             if (armsWeight <= 0f) return;
-            foreach (Transform arm in upperArms)
-            {
-                Vector3 toAim = aim.AimPoint - arm.position;
-                if (toAim.sqrMagnitude < 4f) continue;
-                Quaternion turn = Quaternion.LookRotation(toAim) * Quaternion.Inverse(Quaternion.LookRotation(player.transform.forward));
-                arm.rotation = Quaternion.Slerp(Quaternion.identity, turn, armsWeight) * arm.rotation;
-            }
+            Vector3 toAim = aim.AimPoint - weaponArm.position;
+            if (toAim.sqrMagnitude < 4f) return;
+            Quaternion turn = Quaternion.LookRotation(toAim) * Quaternion.Inverse(Quaternion.LookRotation(player.transform.forward));
+            weaponArm.rotation = Quaternion.Slerp(Quaternion.identity, turn, armsWeight) * weaponArm.rotation;
         }
     }
 }

@@ -8,8 +8,8 @@ namespace TesteFPS
     public class CockpitView : MonoBehaviour
     {
         private static readonly int Aim = Animator.StringToHash("Aim");
-        private static readonly int FireL = Animator.StringToHash("FireL");
-        private static readonly int FireR = Animator.StringToHash("FireR");
+        private static readonly int Fire = Animator.StringToHash("FireR");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int Missile = Animator.StringToHash("Missile");
         private static readonly int Dash = Animator.StringToHash("Dash");
 
@@ -22,6 +22,12 @@ namespace TesteFPS
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
 
+        [Header("Telas")]
+        [SerializeField] private Renderer[] screens;
+        [SerializeField] private Color screenTint = new Color(0.45f, 0.9f, 1f, 0.05f);
+        [Tooltip("Cor da interferência ao levar dano.")]
+        [SerializeField] private Color damageTint = new Color(1f, 0.38f, 0.2f, 0.4f);
+
         [Header("Balanço")]
         [Tooltip("Quanto os braços atrasam ao girar a câmera.")]
         [SerializeField] private float swayAmount = 0.9f;
@@ -33,12 +39,36 @@ namespace TesteFPS
         private Vector3 offset;
         private float appear;
         private bool visible;
+        private readonly float[] glitch = new float[6]; // uma por tela: frente, cima, esquerda x2, direita x2
+        private int fireLayer;
+        private Vector3 slide;       // cabine empurrada pelo dash e pelos mísseis
+        private Vector3 slideVelocity;
+        private float dashGlow;
+        private float hum;
+        private MaterialPropertyBlock block;
 
         private void OnEnable()
         {
             weapons.OnFired += Weapons_Fired;
             missiles.OnLaunched += Missiles_Launched;
             player.OnDashExecuted += Player_Dash;
+        }
+
+        private void Start()
+        {
+            fireLayer = animator.GetLayerIndex("Tiro_R");
+            PlayerHealth.Instance.OnDamaged += PlayerDamaged;
+            missiles.OnMissileFired += () => slideVelocity += Vector3.back * 0.45f;
+        }
+
+        // Só chiam as telas do lado do golpe: mostra de onde veio.
+        private void PlayerDamaged(Vector3 origin)
+        {
+            Vector3 dir = Camera.main.transform.InverseTransformPoint(origin).normalized;
+            bool behind = dir.z < -0.5f;
+            if (dir.x < -0.35f || behind) glitch[2] = glitch[3] = 1f;
+            if (dir.x > 0.35f || behind) glitch[4] = glitch[5] = 1f;
+            if (!behind && Mathf.Abs(dir.x) <= 0.35f) glitch[0] = glitch[1] = 0.6f;
         }
 
         private void OnDisable()
@@ -55,9 +85,35 @@ namespace TesteFPS
             appear = 0f;
         }
 
-        private void Weapons_Fired(int side) { if (visible) animator.SetTrigger(side == 0 ? FireL : FireR); }
+        private void Weapons_Fired() { if (visible) animator.SetTrigger(Fire); }
         private void Missiles_Launched() { if (visible) animator.SetTrigger(Missile); }
-        private void Player_Dash(object sender, EventArgs e) { if (visible) animator.SetTrigger(Dash); }
+        private void Player_Dash(object sender, EventArgs e)
+        {
+            if (!visible) return;
+            animator.SetTrigger(Dash);
+            Vector3 dir = Camera.main.transform.InverseTransformDirection(player.Velocity);
+            dir.y = 0f;
+            slideVelocity -= dir.normalized * 1.3f; // a cabine escorrega para o lado contrário
+            dashGlow = 1f;
+        }
+
+        // As telas ligam uma depois da outra ao entrar no cockpit e chiam quando o mecha leva dano.
+        private void UpdateScreens(float dt)
+        {
+            if (block == null) block = new MaterialPropertyBlock();
+            dashGlow = Mathf.MoveTowards(dashGlow, 0f, dt / 0.15f);
+            for (int i = 0; i < screens.Length; i++)
+            {
+                float on = Mathf.Clamp01(appear * 2.2f - i * 0.17f);
+                float noise = Mathf.PerlinNoise(Time.time * 8f, i * 7.3f);
+                glitch[i] = Mathf.MoveTowards(glitch[i], 0f, dt / 0.45f);
+                Color color = Color.Lerp(new Color(0.01f, 0.05f, 0.07f, 1f), screenTint, on * on);
+                color = Color.Lerp(color, damageTint, glitch[i] * Mathf.Lerp(0.4f, 1f, noise));
+                if (i >= 2) color.a += dashGlow * 0.12f * CameraFeel.Instance.EffectScale;
+                block.SetColor(BaseColor, color);
+                screens[i].SetPropertyBlock(block);
+            }
+        }
 
         private void LateUpdate()
         {
@@ -68,6 +124,7 @@ namespace TesteFPS
 
             float aim = CameraFeel.Instance.AimBlend;
             animator.SetFloat(Aim, aim);
+            animator.SetLayerWeight(fireLayer, 1f - aim * 0.5f); // mirando, metade do coice
 
             Vector2 wanted = Vector2.ClampMagnitude(-look.LookDelta * swayAmount, maxSway) * (1f - aim * 0.6f);
             sway = Vector2.Lerp(sway, wanted, 1f - Mathf.Exp(-10f * dt));
@@ -77,12 +134,24 @@ namespace TesteFPS
             offset = Vector3.Lerp(offset, push, 1f - Mathf.Exp(-7f * dt));
 
             // O FOV muda no dash e na mira. A cabine recua ou avança para continuar do mesmo tamanho na tela.
-            float fovScale = Mathf.Tan(Camera.main.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(65f * 0.5f * Mathf.Deg2Rad);
-            float keep = Mathf.Lerp(1f, fovScale, 0.8f);
+            float fovScale = Mathf.Tan(Camera.main.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(CameraFeel.Instance.FpsBaseFov * 0.5f * Mathf.Deg2Rad);
+            float keep = Mathf.Lerp(1f, fovScale, 0.95f);
             rig.localScale = new Vector3(keep, keep, 1f);
-            rig.localPosition = offset * 0.4f + Vector3.down * ((1f - enter) * 0.8f);
-            rig.localRotation = Quaternion.Euler(sway.y * 0.15f, sway.x * 0.15f, -local.x * 0.06f);
-            arms.localPosition = offset;
+            // Propulsores ligados fazem a cabine vibrar.
+            hum = Mathf.Lerp(hum, player.IsHovering ? 1f : 0f, 1f - Mathf.Exp(-8f * dt));
+            Vector3 vibration = new Vector3(Mathf.PerlinNoise(Time.time * 31f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 37f) - 0.5f, 0f) * (0.006f * hum);
+            slideVelocity += (-190f * slide - 20f * slideVelocity) * dt;
+            slide += slideVelocity * dt;
+
+            // O tremor de tiro, dano e explosão sacode a cabine, não a paisagem.
+            float shake = CameraFeel.Instance.ShakeAmount;
+            shake *= shake;
+            float t = Time.time * 18f;
+            Vector3 noise = new Vector3(Mathf.PerlinNoise(t, 3.1f) - 0.5f, Mathf.PerlinNoise(7.7f, t) - 0.5f, Mathf.PerlinNoise(t, t * 0.3f) - 0.5f) * 2f;
+            rig.localPosition = offset * 0.25f + vibration + slide + noise * (0.03f * shake) + Vector3.down * (CameraFeel.Instance.LandingDip * 0.2f);
+            rig.localRotation = Quaternion.Euler(sway.y * 0.15f, sway.x * 0.15f, -local.x * 0.06f) * Quaternion.Euler(noise * (1.6f * shake));
+            arms.localPosition = offset * 2.5f + slide * 1.5f + Vector3.down * ((1f - enter) * 1.6f);
+            UpdateScreens(dt);
             arms.localRotation = Quaternion.Euler(sway.y, sway.x, sway.x * 0.5f);
         }
     }

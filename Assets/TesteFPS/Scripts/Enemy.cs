@@ -20,6 +20,9 @@ namespace TesteFPS
         [SerializeField] private float shootInterval;
         [Tooltip("Aviso (brilho e som) antes de cada tiro (s).")]
         [SerializeField] private float shootWarning = 0.4f;
+        [Tooltip("Tempo soltando faíscas antes de explodir (s). 0 = explode na hora.")]
+        [SerializeField] private float dyingTime;
+        [SerializeField] private Collider body;
         [SerializeField] private Transform visual;
         [SerializeField] private Renderer[] renderers;
 
@@ -32,6 +35,8 @@ namespace TesteFPS
         private GameObject prefab;
         private float health;
         private float flash;
+        private float dying = -1f;
+        private bool killedByMissile;
         private float punch;
         private float shootTimer;
         private float charge; // 0 a 1: aviso do tiro
@@ -52,6 +57,8 @@ namespace TesteFPS
             prefab = sourcePrefab;
             health = maxHealth;
             IsAlive = true;
+            dying = -1f;
+            body.enabled = true;
             Velocity = Vector3.zero;
             flash = 1f;
             punch = 0f;
@@ -69,6 +76,12 @@ namespace TesteFPS
         {
             float dt = Time.deltaTime;
             if (dt <= 0f || Player.Instance == null) return;
+
+            if (dying >= 0f)
+            {
+                UpdateDying(dt);
+                return;
+            }
 
             Vector3 playerCenter = Player.Instance.transform.position + Vector3.up * 1.6f;
             Vector3 toPlayer = playerCenter - transform.position;
@@ -172,20 +185,50 @@ namespace TesteFPS
             punch = 1f;
             Velocity += (transform.position - point).normalized * 1.5f;
             TesteAssets assets = TesteAssets.Instance;
-            assets.Play3D(assets.hit, point, 0.35f);
+            assets.PlayHit(point);
 
-            if (health <= 0f) Die(fromMissile);
+            if (health <= 0f) BeginDeath(fromMissile);
             else OnAnyDamaged?.Invoke(this, false);
         }
 
-        private void Die(bool fromMissile)
+        private void BeginDeath(bool fromMissile)
         {
             IsAlive = false;
+            killedByMissile = fromMissile;
+            Active.Remove(this); // sai da mira e do radar já
+            body.enabled = false;
+            if (dyingTime <= 0f) Explode();
+            else dying = 0f;
+        }
+
+        // Morte em dois tempos do pesado: treme e solta faíscas, depois explode.
+        private void UpdateDying(float dt)
+        {
+            float before = dying;
+            dying += dt;
+            flash = 1f;
+            UpdateFlash(dt);
+            visual.localPosition = UnityEngine.Random.insideUnitSphere * 0.18f;
             TesteAssets assets = TesteAssets.Instance;
-            assets.Vfx(assets.explosionBig, transform.position, Quaternion.identity, 1f, 2f);
-            assets.Play3D(assets.explosion, transform.position, 0.8f);
-            CameraFeel.Instance.ShakeAt(transform.position, 0.45f, 45f);
-            if (fromMissile) CameraFeel.Instance.HitStop(0.05f);
+            if (Mathf.FloorToInt(before / 0.08f) != Mathf.FloorToInt(dying / 0.08f))
+                assets.Vfx(assets.impact, transform.position + UnityEngine.Random.insideUnitSphere * 1.4f, UnityEngine.Random.rotation, 1.2f, 0.8f);
+            if (dying < dyingTime) return;
+            visual.localPosition = Vector3.zero;
+            Explode();
+        }
+
+        private void Explode()
+        {
+            bool heavy = dyingTime > 0f;
+            TesteAssets assets = TesteAssets.Instance;
+            CameraFeel feel = CameraFeel.Instance;
+            assets.Vfx(assets.explosionBig, transform.position, Quaternion.identity, heavy ? 1.6f : 1f, 2f);
+            assets.Debris(transform.position, Velocity, (heavy ? 7 : 4) * (killedByMissile ? 2 : 1), heavy ? 1.5f : 1f);
+            assets.PlayExplosion(transform.position, heavy ? 0.85f : killedByMissile ? 0.7f : 0.65f);
+            feel.ShakeAt(transform.position, heavy ? 0.7f : killedByMissile ? 0.55f : 0.3f, heavy ? 70f : 45f);
+            if (heavy) assets.Duck();
+            if (heavy) feel.HitStop(0.07f);
+            else if (killedByMissile) feel.HitStop(0.05f);
             OnAnyDamaged?.Invoke(this, true);
             assets.Release(prefab, gameObject);
         }

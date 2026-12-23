@@ -112,7 +112,9 @@ public class ThirdPersonCameraController : MonoBehaviour
         currentYaw = Mathf.SmoothDamp(currentYaw, yawInput, ref yawVelocity, lookSmoothness);
      
         
-        recoilTarget = Vector2.Lerp(recoilTarget, Vector2.zero, 1f - Mathf.Exp(-9f * Time.deltaTime));
+        // O desvio lateral volta mais rápido que o vertical: a mira sobe, mas não passeia.
+        recoilTarget.x = Mathf.Lerp(recoilTarget.x, 0f, 1f - Mathf.Exp(-9f * Time.deltaTime));
+        recoilTarget.y = Mathf.Lerp(recoilTarget.y, 0f, 1f - Mathf.Exp(-14f * Time.deltaTime));
         recoilOffset = Vector2.Lerp(recoilOffset, recoilTarget, 1f - Mathf.Exp(-35f * Time.deltaTime));
 
         Quaternion lookRotation = Quaternion.Euler(currentPitch + recoilOffset.x, currentYaw + recoilOffset.y, 0);

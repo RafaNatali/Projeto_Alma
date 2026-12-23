@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TesteFPS
@@ -13,6 +14,7 @@ namespace TesteFPS
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
         [SerializeField] private EnemySpawner spawner;
+        [SerializeField] private CockpitPanel cockpitPanel;
         [SerializeField] private Font font;
 
         [Header("Sprites (Kenney Crosshair Pack)")]
@@ -36,8 +38,18 @@ namespace TesteFPS
         private const float ScreenHeight = 1080f; // resolução de referência do Canvas
         private RectTransform root;
         private RectTransform cockpitLines;
-        private UIArc circle, missileCircle, healthArc, fuelArc, missileArc, candidateRing;
-        private Image centerDot, centerCross, centerAim, target, hit, damageFlash;
+        private UIArc circle, missileCircle, healthArc, energyArc, fuelArc, heatArc, candidateRing;
+        private RectTransform statusGroup; // só em 3ª pessoa: no cockpit os mesmos dados ficam no painel
+        private Text dashText, missileText, heatText;
+        private Image lead;
+        private float energyDenied;
+        private Image centerDot, centerCross, centerAim, target, damageFlash;
+        private readonly List<Image> hits = new List<Image>();
+        private readonly Vector3[] hitPoints = new Vector3[6];
+        private readonly float[] hitTimers = new float[6];
+        private readonly bool[] hitKills = new bool[6];
+        private int nextHit;
+        private float vignette, lastVignetteTime = -9f;
         private Text killsText, statusText, lockText, distanceText;
         private readonly UIArc[] damageArcs = new UIArc[4];
         private readonly Vector3[] damageOrigins = new Vector3[4];
@@ -47,7 +59,7 @@ namespace TesteFPS
         private readonly List<Image> blips = new List<Image>();
         private readonly Dictionary<Enemy, float> markTime = new Dictionary<Enemy, float>();
         private RectTransform radar;
-        private float hitTimer, killTimer, damageTimer, killPop, hintTimer = 14f;
+        private float killPop, hintTimer = 14f;
         private float shownHealth = 1f;
 
         private void Awake()
@@ -69,22 +81,29 @@ namespace TesteFPS
             centerCross = NewImage("Cruz", root, cross, main, Vector2.one * 80f);
             centerAim = NewImage("Mira", root, aimReticle, main, Vector2.one * 96f);
             target = NewImage("Alvo", root, targetMarker, locked, Vector2.one * 90f);
-            hit = NewImage("Acerto", root, hitMarker, Color.white, Vector2.one * 70f);
 
             distanceText = NewText("", Vector2.zero, 22, TextAnchor.MiddleCenter, locked);
             candidateRing = NewArc("Marcando", root, missileColor, 46f, 5f, 90f, -360f);
             for (int i = 0; i < damageArcs.Length; i++) damageArcs[i] = NewArc("Origem do dano", root, locked, 265f, 12f, 72f, 36f);
 
-            // Vida à direita, combustível à esquerda, míssil embaixo: curvas em volta da mira.
-            NewArc("Vida fundo", root, dim, 330f, 7f, -28f, 56f);
-            healthArc = NewArc("Vida", root, main, 330f, 7f, -28f, 56f);
-            NewArc("Combustivel fundo", root, dim, 330f, 7f, 208f, -56f);
-            fuelArc = NewArc("Combustivel", root, main, 330f, 7f, 208f, -56f);
-            NewArc("Missil fundo", root, dim, 330f, 4f, 248f, 44f);
-            missileArc = NewArc("Missil", root, missileColor, 330f, 4f, 248f, 44f);
+            // Vida à direita, energia e propulsor à esquerda, calor da arma embaixo: curvas em volta da mira.
+            statusGroup = NewRect("Estado do mecha", root);
+            NewArc("Vida fundo", statusGroup, dim, 330f, 7f, -28f, 56f);
+            healthArc = NewArc("Vida", statusGroup, main, 330f, 7f, -28f, 56f);
+            Tick(NewArc("Energia fundo", statusGroup, dim, 330f, 7f, 208f, -56f), 4, 18f); // cada divisão = um dash
+            energyArc = NewArc("Energia", statusGroup, main, 330f, 7f, 208f, -56f);
+            NewArc("Combustivel fundo", statusGroup, dim, 345f, 3f, 208f, -56f);
+            fuelArc = NewArc("Combustivel", statusGroup, main, 345f, 3f, 208f, -56f);
+            // O calor fica perto da mira nos dois modos: é para lá que o jogador olha enquanto atira.
+            Tick(NewArc("Calor fundo", root, dim, 236f, 6f, 235f, 70f), 10, 9f);
+            heatArc = NewArc("Calor", root, main, 236f, 6f, 235f, 70f);
+            heatText = NewText("", new Vector2(0f, -272f), 24, TextAnchor.MiddleCenter, locked);
+            lead = NewImage("Antecipação", root, dot, Color.white, Vector2.one * 110f);
 
-            NewText("BLINDAGEM", new Vector2(395f, -190f), 24, TextAnchor.MiddleLeft, new Color(main.r, main.g, main.b, 0.75f));
-            NewText("PROPULSOR", new Vector2(-395f, -190f), 24, TextAnchor.MiddleRight, new Color(main.r, main.g, main.b, 0.75f));
+            NewText(statusGroup, font, "BLINDAGEM", new Vector2(395f, -190f), 24, TextAnchor.MiddleLeft, new Color(main.r, main.g, main.b, 0.75f));
+            NewText(statusGroup, font, "ENERGIA", new Vector2(-395f, -190f), 24, TextAnchor.MiddleRight, new Color(main.r, main.g, main.b, 0.75f));
+            dashText = NewText(statusGroup, font, "", new Vector2(-395f, -222f), 22, TextAnchor.MiddleRight, main);
+            missileText = NewText(statusGroup, font, "", new Vector2(395f, -222f), 22, TextAnchor.MiddleLeft, main);
             lockText = NewText("", new Vector2(0f, 365f), 30, TextAnchor.MiddleCenter, missileColor);
             statusText = NewText("", new Vector2(0f, 250f), 40, TextAnchor.MiddleCenter, locked);
 
@@ -92,21 +111,32 @@ namespace TesteFPS
             Anchor(killsText.rectTransform, Vector2.one, new Vector2(-250f, -50f));
 
             BuildRadar();
-            Text help = NewText("WASD mover   ESPAÇO pular/planar   SHIFT dash\nESQ atirar   DIR mirar   Q segurar: mísseis   V câmera", Vector2.zero, 20, TextAnchor.LowerCenter, main);
+            Text help = NewText("WASD mover   ESPAÇO pular/planar   SHIFT dash\nESQ atirar   DIR mirar   Q segurar: mísseis   V câmera   F2 efeitos ", Vector2.zero, 20, TextAnchor.LowerCenter, main);
             help.name = "Ajuda";
             Anchor(help.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 60f));
             helpText = help;
         }
 
         private Text helpText;
+        private float effectNotice;
 
         private void OnEnable() => Enemy.OnAnyDamaged += EnemyDamaged;
         private void OnDisable() => Enemy.OnAnyDamaged -= EnemyDamaged;
-        private void Start() => PlayerHealth.Instance.OnDamaged += PlayerDamaged;
+        private void Start()
+        {
+            PlayerHealth.Instance.OnDamaged += PlayerDamaged;
+            PlayerEnergy.Instance.OnDenied += () => energyDenied = 1f;
+        }
 
         private void PlayerDamaged(Vector3 origin)
         {
-            damageTimer = 1f;
+            // No máximo um pico a cada 0.4 s: golpes seguidos mantêm o brilho em vez de piscar.
+            if (Time.unscaledTime - lastVignetteTime > 0.4f)
+            {
+                lastVignetteTime = Time.unscaledTime;
+                vignette = 1f;
+            }
+            else vignette = Mathf.Max(vignette, 0.6f);
             damageOrigins[nextDamageArc] = origin;
             damageTimers[nextDamageArc] = 1f;
             nextDamageArc = (nextDamageArc + 1) % damageArcs.Length;
@@ -126,9 +156,11 @@ namespace TesteFPS
 
         private void EnemyDamaged(Enemy enemy, bool died)
         {
-            hitTimer = 1f;
+            ShowHit(enemy.Center, died);
+            TesteAssets assets = TesteAssets.Instance;
+            if (died) assets.PlayImportant(assets.killConfirm, 0.5f, 0.04f);
+            else assets.Play2D(assets.hitConfirm, 0.22f, 0.04f);
             if (!died) return;
-            killTimer = 1f;
             killPop = 1f;
         }
 
@@ -141,39 +173,102 @@ namespace TesteFPS
             UpdateRadar();
             UpdateDamageArcs(dt);
 
-            hitTimer = Mathf.MoveTowards(hitTimer, 0f, dt / 0.18f);
-            killTimer = Mathf.MoveTowards(killTimer, 0f, dt / 0.4f);
-            hit.color = killTimer > 0f ? new Color(locked.r, locked.g, locked.b, killTimer) : new Color(1f, 1f, 1f, hitTimer);
-            hit.rectTransform.localScale = Vector3.one * (0.8f + 0.5f * Mathf.Max(hitTimer * 0.6f, killTimer));
-            hit.rectTransform.anchoredPosition = aim.AutoTarget != null ? ToCanvas(aim.AutoTarget.Center) : Vector2.zero;
+            UpdateHits(dt);
 
-            damageTimer = Mathf.MoveTowards(damageTimer, 0f, dt / 0.35f);
-            float low = Mathf.Clamp01(1f - PlayerHealth.Instance.Normalized / 0.3f) * (0.08f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f));
-            damageFlash.color = new Color(1f, 0.1f, 0.05f, damageTimer * 0.45f + low * 3f);
+            // Laranja em vez de vermelho puro, e pulso lento: não vira pisca-pisca.
+            vignette = Mathf.MoveTowards(vignette, 0f, dt / 0.6f);
+            float low = Mathf.Clamp01(1f - PlayerHealth.Instance.Normalized / 0.3f) * (0.16f + 0.04f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f));
+            float flashScale = Mathf.Lerp(0.4f, 1f, CameraFeel.Instance.EffectScale);
+            damageFlash.color = new Color(1f, 0.38f, 0.2f, Mathf.Max(vignette * 0.35f, low) * flashScale);
 
             shownHealth = Mathf.Lerp(shownHealth, PlayerHealth.Instance.Normalized, 1f - Mathf.Exp(-12f * dt));
             healthArc.Set(330f, shownHealth);
             healthArc.color = shownHealth < 0.3f ? locked : main;
-            fuelArc.Set(330f, Player.Instance.FuelNormalized);
-            missileArc.Set(330f, missiles.Ready);
+            UpdateStatus(dt);
 
             killPop = Mathf.MoveTowards(killPop, 0f, dt / 0.2f);
             killsText.text = "ABATES  " + spawner.Kills.ToString("000");
             killsText.rectTransform.localScale = Vector3.one * (1f + killPop * 0.18f);
-            statusText.text = PlayerHealth.IsDead ? "MECHA DESTRUÍDO" : "";
+            if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) effectNotice = 1.2f;
+            effectNotice -= dt;
+            statusText.text = PlayerHealth.IsDead ? "MECHA DESTRUÍDO" : effectNotice > 0f ? "EFEITOS " + Mathf.RoundToInt(CameraFeel.Instance.EffectScale * 100f) + "%" : "";
 
-            cockpitLines.gameObject.SetActive(ViewModeController.Instance.ShowsCockpit);
+            bool cockpit = ViewModeController.Instance.ShowsCockpit;
+            cockpitLines.gameObject.SetActive(cockpit);
+            statusGroup.gameObject.SetActive(!cockpit);
+            Transform radarParent = cockpit ? cockpitPanel.RadarSlot : root;
+            if (radar.parent != radarParent) MoveRadar(radarParent, cockpit);
             cockpitLines.localRotation = Quaternion.Euler(0f, 0f, -Player.Instance.transform.InverseTransformDirection(Player.Instance.Velocity).x * 0.12f);
 
             hintTimer -= dt;
             helpText.color = new Color(main.r, main.g, main.b, Mathf.Clamp01(hintTimer) * 0.8f);
         }
 
+        private void ShowHit(Vector3 point, bool died)
+        {
+            hitPoints[nextHit] = point;
+            hitTimers[nextHit] = 1f;
+            hitKills[nextHit] = died;
+            nextHit = (nextHit + 1) % hitTimers.Length;
+        }
+
+        // O X aparece em cima de quem foi atingido, inclusive por míssil.
+        private void UpdateHits(float dt)
+        {
+            for (int i = 0; i < hitTimers.Length; i++)
+            {
+                bool kill = hitKills[i];
+                hitTimers[i] = Mathf.MoveTowards(hitTimers[i], 0f, dt / (kill ? 0.35f : 0.12f));
+                Image mark = Pooled(hits, i, "Acerto", hitMarker, Color.white, 70f);
+                mark.enabled = hitTimers[i] > 0f;
+                mark.color = kill ? new Color(locked.r, locked.g, locked.b, hitTimers[i]) : new Color(1f, 1f, 1f, hitTimers[i]);
+                mark.rectTransform.localScale = Vector3.one * ((kill ? 1.5f : 1f) * (0.8f + 0.3f * hitTimers[i]));
+                mark.rectTransform.anchoredPosition = ToCanvas(hitPoints[i]);
+            }
+        }
+
+        private void UpdateStatus(float dt)
+        {
+            PlayerEnergy energy = PlayerEnergy.Instance;
+            bool blink = Mathf.Repeat(Time.unscaledTime * 6f, 1f) < 0.5f;
+            energyDenied = Mathf.MoveTowards(energyDenied, 0f, dt / 0.5f);
+            energyArc.Set(330f, energy.Normalized);
+            energyArc.color = energyDenied > 0f && blink ? locked : energy.CanDash ? main : missileColor;
+            fuelArc.Set(345f, Player.Instance.FuelNormalized);
+
+            bool dashReady = Player.Instance.DashReady >= 1f && energy.CanDash;
+            dashText.text = dashReady ? "DASH PRONTO" : energy.CanDash ? "DASH ..." : "SEM ENERGIA";
+            dashText.color = dashReady ? main : missileColor;
+            int count = Mathf.Min(missiles.MaxLocks, energy.AffordableMissiles);
+            missileText.text = "MÍSSEIS " + count;
+            missileText.color = count > 0 && missiles.Ready >= 1f ? main : missileColor;
+
+            float heat = weapons.Temperature;
+            heatArc.Set(236f, heat);
+            heatArc.color = weapons.IsOverheated ? (blink ? locked : missileColor) : CockpitPanel.HeatColor(heat, main, missileColor, locked);
+            heatText.text = weapons.IsOverheated ? "SUPERAQUECIDA" : heat > 0.7f ? "CALOR " + Mathf.RoundToInt(heat * 100f) + "%" : "";
+            heatText.color = heatArc.color;
+        }
+
+        private void MoveRadar(Transform parent, bool cockpit)
+        {
+            radar.SetParent(parent, false);
+            radar.localRotation = Quaternion.identity;
+            radar.localScale = Vector3.one * (cockpit ? 0.9f : 1f);
+            if (cockpit) Anchor(radar, Vector2.one * 0.5f, Vector2.zero);
+            else Anchor(radar, new Vector2(0f, 1f), new Vector2(160f, -160f));
+        }
+
         private void UpdateReticle(float aimBlend)
         {
             Enemy current = aim.AutoTarget != null ? aim.AutoTarget : aim.AssistTarget;
             float distance = current != null ? Vector3.Distance(Player.Instance.transform.position, current.Center) : 0f;
-            Color color = current == null ? main : distance <= effectiveRange ? locked : farLocked;
+            Color color = current == null ? main : aim.AutoTarget != null && !aim.IsLocked ? missileColor : distance <= effectiveRange ? locked : farLocked;
+
+            // Ponto da antecipação: para onde a bala vai, não onde o inimigo está.
+            lead.enabled = current != null && current.Velocity.sqrMagnitude > 4f;
+            if (lead.enabled) lead.rectTransform.anchoredPosition = ToCanvas(aim.LeadPoint);
+            lead.color = color;
 
             // O círculo mostra exatamente a área de lock que a mira usa.
             circle.Set(aim.RadiusFraction * ScreenHeight, 1f);
@@ -193,7 +288,10 @@ namespace TesteFPS
             if (marked == null) return;
             target.color = color;
             target.rectTransform.anchoredPosition = ToCanvas(aim.AimPoint); // o ponto que a arma persegue, com o atraso
-            target.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Time.time * 90f);
+            // Pré-trava: marcador grande, amarelo e girando. Travado: fecha e para.
+            float closing = 1f - aim.LockProgress;
+            target.rectTransform.localScale = Vector3.one * (1f + closing * 0.9f);
+            target.rectTransform.localRotation = Quaternion.Euler(0f, 0f, closing * 180f);
         }
 
         private void UpdateMissiles(float dt)
@@ -260,8 +358,8 @@ namespace TesteFPS
             cockpitLines = NewRect("Linhas do cockpit", root);
             Color thin = new Color(0.8f, 0.95f, 1f, 0.28f);
             Color accent = new Color(main.r, main.g, main.b, 0.5f);
-            Tick(NewArc("Arco D", cockpitLines, thin, 620f, 2f, -38f, 76f), 38, 12f);
-            Tick(NewArc("Arco E", cockpitLines, thin, 620f, 2f, 142f, 76f), 38, 12f);
+            Tick(NewArc("Arco D", cockpitLines, thin, 620f, 2f, -24f, 62f), 31, 12f);
+            Tick(NewArc("Arco E", cockpitLines, thin, 620f, 2f, 142f, 62f), 31, 12f);
             NewArc("Arco D2", cockpitLines, thin, 645f, 6f, -14f, 28f);
             NewArc("Arco E2", cockpitLines, thin, 645f, 6f, 166f, 28f);
             NewArc("Detalhe D", cockpitLines, accent, 600f, 4f, 22f, 10f);
@@ -310,14 +408,14 @@ namespace TesteFPS
             return Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f);
         }
 
-        private static RectTransform NewRect(string label, Transform parent)
+        internal static RectTransform NewRect(string label, Transform parent)
         {
             RectTransform rect = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
             return rect;
         }
 
-        private static Image NewImage(string label, Transform parent, Sprite sprite, Color color, Vector2 size)
+        internal static Image NewImage(string label, Transform parent, Sprite sprite, Color color, Vector2 size)
         {
             Image image = NewRect(label, parent).gameObject.AddComponent<Image>();
             image.sprite = sprite;
@@ -327,7 +425,7 @@ namespace TesteFPS
             return image;
         }
 
-        private static UIArc NewArc(string label, Transform parent, Color color, float radius, float thickness, float start, float sweep)
+        internal static UIArc NewArc(string label, Transform parent, Color color, float radius, float thickness, float start, float sweep)
         {
             UIArc arc = NewRect(label, parent).gameObject.AddComponent<UIArc>();
             arc.color = color;
@@ -339,9 +437,11 @@ namespace TesteFPS
             return arc;
         }
 
-        private Text NewText(string content, Vector2 position, int size, TextAnchor anchor, Color color)
+        private Text NewText(string content, Vector2 position, int size, TextAnchor anchor, Color color) => NewText(root, font, content, position, size, anchor, color);
+
+        internal static Text NewText(Transform parent, Font font, string content, Vector2 position, int size, TextAnchor anchor, Color color)
         {
-            Text text = NewRect("Texto " + content, root).gameObject.AddComponent<Text>();
+            Text text = NewRect("Texto " + content, parent).gameObject.AddComponent<Text>();
             text.font = font;
             text.fontSize = size;
             text.text = content;

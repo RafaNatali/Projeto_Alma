@@ -15,7 +15,7 @@ namespace TesteFPS
         [Tooltip("Área da mira automática em 3ª pessoa.")]
         [SerializeField] private float hipRadius = 0.2f;
         [Tooltip("Em 1ª pessoa o FOV é maior: o mesmo círculo pegaria um ângulo quase duas vezes mais largo.")]
-        [SerializeField] private float hipRadiusFps = 0.15f;
+        [SerializeField] private float hipRadiusFps = 0.125f;
         [SerializeField] private float aimRadius = 0.045f;
 
         [Header("Alvo")]
@@ -26,6 +26,9 @@ namespace TesteFPS
         [Header("Mira automática")]
         [Tooltip("Rapidez com que a mira alcança o alvo. Menor = mais atraso e mais tiros perdidos.")]
         [SerializeField] private float trackingRate = 10f;
+
+        [Tooltip("Tempo com o alvo no círculo até a trava fechar (s). Antes disso os tiros espalham mais.")]
+        [SerializeField] private float lockTime = 0.3f;
 
         [Header("Mira manual")]
         [Tooltip("Sensibilidade mirando.")]
@@ -43,10 +46,14 @@ namespace TesteFPS
         public Enemy AssistTarget { get; private set; } // só mirando
         public Vector3 AimPoint { get; private set; }
         public Vector3 TargetVelocity { get; private set; } // para antecipar o tiro; zero quando não há alvo
+        public float LockProgress => Mathf.Clamp01(lockTimer / lockTime);
+        public bool IsLocked => AutoTarget != null && lockTimer >= lockTime;
+        public Vector3 LeadPoint { get; private set; } // onde o alvo vai estar quando a bala chegar
         public float FirstPersonBlend { get; private set; } // 0 = 3ª pessoa, 1 = 1ª pessoa
 
         private Camera cam;
         private PlayerWeapons weapons;
+        private float lockTimer;
 
         private void Start()
         {
@@ -76,6 +83,11 @@ namespace TesteFPS
                 look.LookScale = 1f;
                 UpdateAutoAim();
             }
+
+            Enemy current = AutoTarget != null ? AutoTarget : AssistTarget;
+            if (current == null) return;
+            Vector3 basePoint = AutoTarget != null ? AimPoint : current.Center;
+            LeadPoint = basePoint + current.Velocity * (Vector3.Distance(Player.Instance.transform.position, basePoint) / weapons.BulletSpeed);
         }
 
         private void UpdateAutoAim()
@@ -83,7 +95,17 @@ namespace TesteFPS
             Enemy previous = AutoTarget;
             // Quem já está travado ganha uma folga, para o alvo não ficar piscando entre dois inimigos.
             AutoTarget = FindClosest(RadiusFraction, previous);
-            if (AutoTarget != null && previous == null) TesteAssets.Instance.Play2D(TesteAssets.Instance.targetAcquired, 0.25f);
+            TesteAssets assets = TesteAssets.Instance;
+            if (AutoTarget != previous)
+            {
+                lockTimer = 0f;
+                if (AutoTarget != null) assets.Play2D(assets.lockTick, 0.25f, 0f);
+            }
+            else if (AutoTarget != null && lockTimer < lockTime)
+            {
+                lockTimer += Time.deltaTime;
+                if (lockTimer >= lockTime) assets.Play2D(assets.targetAcquired, 0.35f, 0f);
+            }
             if (AutoTarget == null)
             {
                 AimPoint = CrosshairPoint();
