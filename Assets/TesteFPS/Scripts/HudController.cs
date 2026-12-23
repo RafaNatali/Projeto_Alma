@@ -248,11 +248,11 @@ namespace TesteFPS
                 damageArcs[i].color = HudStyle.Fade(style.Danger, Mathf.Clamp01(damageTimers[i] * 1.5f));
             }
 
-            // Pulso lento e só nas bordas: avisa sem virar pisca-pisca nem tingir a cena.
+            // Pulso lento: avisa sem virar pisca-pisca. Fica atrás dos textos, então não atrapalha a leitura.
             vignette = Mathf.MoveTowards(vignette, 0f, dt / 0.6f);
-            float low = Mathf.Clamp01(1f - PlayerHealth.Instance.Normalized / criticalArmor) * (0.2f + 0.05f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f));
+            float low = Mathf.Clamp01(1f - PlayerHealth.Instance.Normalized / criticalArmor) * (0.16f + 0.04f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f));
             float scale = Mathf.Lerp(0.4f, 1f, CameraFeel.Instance.EffectScale);
-            damageFlash.color = HudStyle.Fade(style.Danger, Mathf.Max(vignette * 0.3f, low) * scale);
+            damageFlash.color = HudStyle.Fade(style.Danger, Mathf.Max(vignette * 0.35f, low) * scale);
         }
 
         // Energia e calor só aparecem em volta da mira quando saem do repouso, e somem pouco depois.
@@ -310,7 +310,7 @@ namespace TesteFPS
             for (int x = 0; x < size; x++)
             {
                 Vector2 p = new Vector2(x, y) / (size - 1f) * 2f - Vector2.one;
-                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (p.magnitude - 0.95f) / 0.45f)));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (p.magnitude - 0.6f) / 0.8f)));
             }
             texture.Apply();
             return Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f);

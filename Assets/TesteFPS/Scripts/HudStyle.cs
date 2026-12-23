@@ -16,8 +16,10 @@ namespace TesteFPS
         [SerializeField] private Color neutral = new Color(0.94f, 0.97f, 0.98f, 1f);
         [Tooltip("Pede atenção: calor alto, pouca energia, trava fechando, acerto na cabeça.")]
         [SerializeField] private Color attention = new Color(1f, 0.76f, 0.28f, 1f);
-        [Tooltip("Inimigo ou perigo: alvo ao alcance, dano recebido, blindagem crítica.")]
-        [SerializeField] private Color danger = new Color(1f, 0.33f, 0.27f, 1f);
+        [Tooltip("Perigo: alvo ao alcance, dano recebido, blindagem crítica, arma quente. Puxa para o laranja.")]
+        [SerializeField] private Color danger = new Color(1f, 0.38f, 0.2f, 1f);
+        [Tooltip("Barra de vida dos inimigos.")]
+        [SerializeField] private Color enemyHealth = new Color(0.86f, 0.17f, 0.13f, 1f);
         [Tooltip("Fundo atrás dos textos. É ele que garante a leitura em cima do chão claro.")]
         [SerializeField] private Color plate = new Color(0.03f, 0.05f, 0.07f, 0.88f);
 
@@ -34,6 +36,7 @@ namespace TesteFPS
         public Color Neutral => neutral;
         public Color Attention => attention;
         public Color Danger => danger;
+        public Color EnemyHealth => enemyHealth;
         public Color Plate => plate;
         public Color AlarmPlate => alarmPlate;
         public int SmallText => smallText;

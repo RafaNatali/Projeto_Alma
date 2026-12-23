@@ -134,7 +134,7 @@ namespace TesteFPS
             bar.back = HudUI.NewImage("Fundo", bar.root, null, HudStyle.Fade(style.Plate, 0.8f), Vector2.zero).rectTransform;
             bar.slot = HudUI.NewRect("Barra", bar.root);
             bar.trail = HudUI.NewFill(bar.slot, style.Neutral).rectTransform; // pedaço que acabou de ser perdido
-            bar.fill = HudUI.NewFill(bar.slot, style.Danger).rectTransform;
+            bar.fill = HudUI.NewFill(bar.slot, style.EnemyHealth).rectTransform;
             return bar;
         }
     }

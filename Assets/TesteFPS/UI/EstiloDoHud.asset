@@ -16,7 +16,8 @@ MonoBehaviour:
   bold: {fileID: 12800000, guid: 6882356f193e9b447aafb1c2a86c3525, type: 3}
   neutral: {r: 0.94, g: 0.97, b: 0.98, a: 1}
   attention: {r: 1, g: 0.76, b: 0.28, a: 1}
-  danger: {r: 1, g: 0.33, b: 0.27, a: 1}
+  danger: {r: 1, g: 0.38, b: 0.2, a: 1}
+  enemyHealth: {r: 0.86, g: 0.17, b: 0.13, a: 1}
   plate: {r: 0.03, g: 0.05, b: 0.07, a: 0.88}
   alarmPlate: {r: 0.6, g: 0.05, b: 0.04, a: 0.95}
   smallText: 18

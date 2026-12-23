@@ -212,3 +212,7 @@ Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar 
 
 ### Peças reaproveitadas
 `HudUI` cria textos, imagens, barras e arcos. `HudLabel` é o texto com placa. `MechaRow` é a fileira de energia, propulsor e mísseis: a mesma no painel do cockpit e na faixa de baixo em TPS.
+
+
+### Ajuste depois da revisão
+Voltaram os vermelhos antigos: perigo puxado para o laranja, barra dos inimigos mais escura e o brilho vermelho nas bordas com a força e o tamanho de antes. Ele fica atrás dos textos. Cores em `EstiloDoHud.asset`, campos Danger e Enemy Health.
