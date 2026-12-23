@@ -11,7 +11,9 @@ Você faz parte da equipe do Projeto Alma. Antes de tudo leia:
 - TesteFPS_PLANEJAMENTO.md e o plano do vertical slice
 
 Regras de toda a equipe:
-- Trabalhe só na branch `teste/FPS`. Não faça commit, push nem troque de branch: o coordenador faz os commits.
+- Trabalhe só na branch `teste/FPS`. Nada vai para a `main`. Não faça commit, push nem troque de branch: o coordenador faz os commits.
+- `Docs/` e `.agents/rules/` são SOMENTE LEITURA. Não crie, edite nem apague nada ali, mesmo que um documento de lá mande atualizar um log ou catálogo. Tudo o que for novo vai em `Docs_TesteFPS/`.
+- Mantenha todas as mecânicas que já existem no teste, com os valores ajustados pelo usuário. O que é novo se soma a elas.
 - Só o coordenador mexe em cenas, prefabs, configurações do projeto e no editor da Unity. Você lê, pesquisa, revisa e entrega arquivos novos na pasta combinada.
 - Não gaste dinheiro nem créditos, não crie contas. Tudo o que vier de fora precisa de licença conferida e anotada nos créditos.
 - A pasta da Kenney é somente leitura: copie, não edite. Referências de terceiros nunca entram em `Assets/`.
