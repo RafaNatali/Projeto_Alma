@@ -29,13 +29,14 @@ namespace TesteFPS
         [SerializeField] private float bulletSpeed = 150f;
 
         [Header("Dispersão (graus)")]
-        [SerializeField] private float hipSpread = 1.2f;
+        [Tooltip("Sem mirar. Maior = mais tiros errados de longe.")]
+        [SerializeField] private float hipSpread = 0.6f;
         [SerializeField] private float aimSpread = 0.15f;
         [Tooltip("Quanto a dispersão cresce segurando o gatilho.")]
-        [SerializeField] private float spreadBloom = 1f;
+        [SerializeField] private float spreadBloom = 0.4f;
 
         [Tooltip("Multiplica a dispersão enquanto a trava ainda não fechou.")]
-        [SerializeField] private float preLockSpread = 1.8f;
+        [SerializeField] private float preLockSpread = 1.4f;
 
         [Header("Superaquecimento")]
         [Tooltip("Calor por tiro. Em 1 a arma trava.")]

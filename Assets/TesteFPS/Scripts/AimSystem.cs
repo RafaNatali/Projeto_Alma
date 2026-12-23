@@ -25,7 +25,7 @@ namespace TesteFPS
 
         [Header("Mira automática")]
         [Tooltip("Rapidez com que a mira alcança o alvo. Menor = mais atraso e mais tiros perdidos.")]
-        [SerializeField] private float trackingRate = 10f;
+        [SerializeField] private float trackingRate = 25f;
 
         [Tooltip("Tempo com o alvo no círculo até a trava fechar (s). Antes disso os tiros espalham mais.")]
         [SerializeField] private float lockTime = 0.3f;

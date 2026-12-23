@@ -43,7 +43,7 @@ Compilar sem erros, entrar em Play, testar movimento, os dois modos, mira autom�
 A análise se baseou em guias e análises escritas, não nos vídeos inteiros. Os valores são ponto de partida.
 - **Antecipação igual nas duas miras.** Na manual, vale mirar no inimigo ou um pouco à frente dele (até 1.5°).
 - **Círculo por modo:** 0.20 em TPS e 0.15 em FPS; mísseis 0.38 e 0.285. O FOV maior do FPS deixava a mira fácil demais.
-- **Mira automática com atraso** (taxa 10/s) e dispersão de 1.2° a 2.2°: de perto acerta quase tudo, de longe erra parte.
+- **Mira automática com atraso** (taxa 10/s) e dispersão de 1.2° a 2.2°: de perto acerta quase tudo, de longe erra parte.  Valores atuais na seção 13.
 - **Retícula por distância:** verde-água sem alvo, branca acima de 45 m, vermelha até 45 m, com os metros embaixo.
 - **Mísseis:** um anel enche em 0.15 s antes de cada marca.
 - **Inimigos justos:** aviso de 0.4 s antes do tiro, ninguém atira de fora da tela em FPS, arco mostra de onde veio o dano.
@@ -216,3 +216,24 @@ Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar 
 
 ### Ajuste depois da revisão
 Voltaram os vermelhos antigos: perigo puxado para o laranja, barra dos inimigos mais escura e o brilho vermelho nas bordas com a força e o tamanho de antes. Ele fica atrás dos textos. Cores em `EstiloDoHud.asset`, campos Danger e Enemy Health.
+
+## 13. Rodada 7: mais precisão sem mirar
+| Campo (no prefab `PlayerRoot_TesteFPS`) | Antes | Agora |
+| --- | --- | --- |
+| `PlayerWeapons` Hip Spread (graus) | 1,2 | 0,6 |
+| `PlayerWeapons` Spread Bloom (graus) | 1,0 | 0,4 |
+| `PlayerWeapons` Pre Lock Spread | 1,8 | 1,4 |
+| `AimSystem` Tracking Rate | 10 | 25 |
+
+Chance de acerto no Boneco Leve, o menor (cerca de 1.500 tiros sorteados por linha, rajada de 2,4 s; em movimento = 9 m/s de lado):
+
+| Distância | FPS antes | FPS agora | TPS antes | TPS agora | Mirando (FPS / TPS) |
+| --- | --- | --- | --- | --- | --- |
+| 30 m, parado | 68% | 100% | 67% | 100% | 100% / 96% |
+| 30 m, em movimento | 45% | 91% | 41% | 92% | 92% / 92% |
+| 45 m, parado | 36% | 93% | 37% | 94% | 100% / 100% |
+| 45 m, em movimento | 34% | 78% | 31% | 77% | 100% / 96% |
+| 67 m, parado | 17% | 67% | 15% | 69% | 100% / 100% |
+| 67 m, em movimento | 17% | 65% | 15% | 63% | 100% / 100% |
+
+A conta supõe que o alvo segue em linha reta. Quando ele troca de direção com a bala no ar, o acerto real cai: nos tiros reais em movimento a 67 m foram 11 de 25 (FPS) e 13 de 26 (TPS) sem mirar, e 16 e 17 de 25 mirando.

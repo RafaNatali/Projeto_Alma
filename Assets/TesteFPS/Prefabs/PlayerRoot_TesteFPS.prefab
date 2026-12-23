@@ -4943,7 +4943,7 @@ MonoBehaviour:
   enemyMask:
     serializedVersion: 2
     m_Bits: 256
-  trackingRate: 10
+  trackingRate: 25
   lockTime: 0.3
   aimSensitivity: 0.55
   stickySensitivity: 0.3
@@ -4970,10 +4970,10 @@ MonoBehaviour:
   fireInterval: 0.09
   damage: 10
   bulletSpeed: 150
-  hipSpread: 1.2
+  hipSpread: 0.6
   aimSpread: 0.15
-  spreadBloom: 1
-  preLockSpread: 1.8
+  spreadBloom: 0.4
+  preLockSpread: 1.4
   heatPerShot: 0.029
   coolPerSecond: 0.5
   coolDelay: 0.3
