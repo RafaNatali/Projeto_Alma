@@ -4754,7 +4754,7 @@ MonoBehaviour:
   swapDelay: 0.2
   startInFirstPerson: 0
   tpsDistance: 15
-  tpsAimDistance: 9.5
+  tpsAimDistance: 12
   tpsAimShoulder: 2.4
 --- !u!1 &2525938877794605375
 GameObject:
@@ -4933,8 +4933,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.AimSystem
   gameInput: {fileID: 11400000, guid: 8b355126f5d75aa4f9327688adf199bd, type: 2}
   look: {fileID: 1043660840445658481}
-  hipRadius: 0.2
-  hipRadiusFps: 0.125
+  hipRadius: 0.155
+  hipRadiusFps: 0.11
   aimRadius: 0.045
   lockRange: 110
   worldMask:
@@ -4945,6 +4945,8 @@ MonoBehaviour:
     m_Bits: 256
   trackingRate: 25
   lockTime: 0.3
+  lockVolume: 0.07
+  lockSoundInterval: 0.6
   aimSensitivity: 0.55
   stickySensitivity: 0.3
   magnetSpeed: 9
@@ -4967,14 +4969,15 @@ MonoBehaviour:
   tpsMuzzle: {fileID: 2111128288746649074}
   fpsMuzzle: {fileID: 0}
   cockpitCamera: {fileID: 0}
-  fireInterval: 0.09
+  fireInterval: 0.18
   damage: 10
   bulletSpeed: 150
   hipSpread: 0.6
   aimSpread: 0.15
   spreadBloom: 0.4
+  bloomTime: 1.6
   preLockSpread: 1.4
-  heatPerShot: 0.029
+  heatPerShot: 0.0222
   coolPerSecond: 0.5
   coolDelay: 0.3
   overheatTime: 2
@@ -14867,12 +14870,12 @@ MonoBehaviour:
   tpsCamera: {fileID: 3629405916455916600}
   fpsCamera: {fileID: 3806482178425911411}
   impulse: {fileID: 8178343584307777765}
-  tpsFov: 38
-  tpsAimFov: 27
-  fpsFov: 78
-  fpsAimFov: 50
-  dashFovKick: 0.32
-  shakeIntensity: 1
+  tpsFov: 48
+  tpsAimFov: 40
+  fpsFov: 85
+  fpsAimFov: 56
+  dashFovKick: 0.26
+  shakeIntensity: 0.2
   fpsShakeScale: 0.1
   maxShake: 1.2
   fpsPunch: 0.4
@@ -25125,6 +25128,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8422743398658246727, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &2491837699941523640 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5263051638935453061, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2499296403303857203 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3949203404635610866, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
@@ -25133,6 +25141,16 @@ Transform:
 --- !u!4 &2514482106876474217 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3928290492067172780, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4239109395038559956 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5857638523988034537, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4447178808071288663 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3014780432450065814, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &4604068358665216973 stripped
@@ -25145,9 +25163,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -5926263923316999717, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &5224892577023237707 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6693377473629682826, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5556147922053012880 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2775822261473935533, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6259653940349669632 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4809819470403826627, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6438434492945544460 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -5564409870735890383, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &6977016499237748047 stripped
@@ -25187,9 +25220,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &8146450087953276401 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1914264631847649484, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8666988937323959785 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1430315368812333268, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
+  m_PrefabInstance: {fileID: 7754869508601814333}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8961577160856491783 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1712280769396918842, guid: 8e2424fd7360b3c4ea6838ad5c916778, type: 3}
   m_PrefabInstance: {fileID: 7754869508601814333}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &9025718659435162339 stripped
@@ -25385,13 +25428,37 @@ PrefabInstance:
       propertyPath: Priority.m_Value
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 7161990518543249641, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: mouseLookSensitivity
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7161990518543249641, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: controllerLookSensitivity
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7280638410941032730, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: airJumps
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: maxSpeed
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: jumpHeight
+      value: 5.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: rotateSpeed
       value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: airJumpHeight
+      value: 5.3
       objectReference: {fileID: 0}
     - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: groundStickSpeed
@@ -25600,6 +25667,17 @@ MonoBehaviour:
   maxAimAngle: 75
   kickBack: 13
   kickUp: 6
+  wingFins:
+  - {fileID: 8961577160856491783}
+  - {fileID: 6259653940349669632}
+  - {fileID: 4447178808071288663}
+  - {fileID: 8146450087953276401}
+  - {fileID: 2491837699941523640}
+  - {fileID: 6438434492945544460}
+  - {fileID: 4239109395038559956}
+  - {fileID: 5224892577023237707}
+  wingOpen: 0.9
+  wingScale: 1.45
 --- !u!114 &2683683077879523741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25618,6 +25696,13 @@ MonoBehaviour:
   - {fileID: 3233225574953899062}
   - {fileID: 2923327349781464474}
   - {fileID: 1373831894796189731}
+  backThrusters:
+  - {fileID: 2923327349781464474}
+  - {fileID: 1373831894796189731}
+  backAngle: {x: 6, y: 11}
+  backScale: 2.2
+  backSpeed: 5
+  backRate: 320
   speedLines: {fileID: 1951523373539892721}
   linesAhead: 12
   thrusterLoop: {fileID: 8203984830873198640}

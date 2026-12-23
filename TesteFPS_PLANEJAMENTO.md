@@ -241,3 +241,27 @@ Chance de acerto no Boneco Leve, o menor (cerca de 1.500 tiros sorteados por lin
 | 67 m, em movimento | 17% | 65% | 15% | 63% | 100% / 100% |
 
 A conta supõe que o alvo segue em linha reta. Quando ele troca de direção com a bala no ar, o acerto real cai: nos tiros reais em movimento a 67 m foram 11 de 25 (FPS) e 13 de 26 (TPS) sem mirar, e 16 e 17 de 25 mirando.
+
+## 14. Rodada 8: movimento, câmera e arma
+
+Tudo fica no prefab `PlayerRoot_TesteFPS`. O prefab original não mudou.
+
+| O que | Antes | Agora | Componente e campo |
+|---|---|---|---|
+| Tremor | 1 | 0,2 | `CameraFeel`, Shake Intensity |
+| Altura do pulo | 2,5 m | 5,3 m | `Player`, Jump Height |
+| Pulo duplo | não havia | 1 extra de 5,3 m | `Player`, Air Jumps e Air Jump Height |
+| Velocidade | 20 m/s | 10 m/s | `Player`, Max Speed |
+| FOV do TPS (normal / mirando) | 38 / 27 | 48 / 40 | `CameraFeel` |
+| FOV do FPS (normal / mirando) | 78 / 50 | 85 / 56 | `CameraFeel` |
+| FOV extra do dash | 32% | 26% | `CameraFeel`, Dash Fov Kick |
+| Distância da câmera mirando em TPS | 9,5 m | 12 m | `ViewModeController`, Tps Aim Distance |
+| Círculo da mira automática (TPS / FPS) | 0,2 / 0,125 | 0,155 / 0,11 | `AimSystem` (mesmo ângulo no mundo de antes) |
+| Sensibilidade (mouse e controle) | 1 | 0,5 | `ThirdPersonCameraController` |
+| Tempo entre tiros | 0,09 s | 0,18 s | `PlayerWeapons`, Fire Interval |
+| Calor por tiro | 0,029 | 0,0222 | `PlayerWeapons`, Heat Per Shot |
+| Tempo até a dispersão máxima | 0,8 s | 1,6 s | `PlayerWeapons`, Bloom Time |
+
+- Planar usa Parado e Locomocao. A camada `Asas` do controlador, com a máscara `Mascara_Asas`, abre só as asas. O leque e o tamanho ficam em `PlayerAnimator` (Wing Open, Wing Scale) e a chama em `MovementFeel` (Back Scale, Back Speed, Back Rate).
+- Cada toque no ar gasta um pulo extra. Segurar o botão só plana, quando o mecha começa a cair.
+- `LimitesDaArena` na cena são paredes invisíveis acima dos muros, porque o pulo duplo alcança mais alto.

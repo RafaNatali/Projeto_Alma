@@ -151,13 +151,12 @@ namespace TesteFPS
 
             // Propulsores ligados fazem a cabine vibrar.
             hum = Mathf.Lerp(hum, player.IsHovering ? 1f : 0f, 1f - Mathf.Exp(-8f * dt));
-            Vector3 vibration = new Vector3(Mathf.PerlinNoise(Time.time * 31f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 37f) - 0.5f, 0f) * (0.006f * hum);
+            Vector3 vibration = new Vector3(Mathf.PerlinNoise(Time.time * 31f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Time.time * 37f) - 0.5f, 0f) * (0.006f * hum * CameraFeel.Instance.ShakeIntensity);
             slideVelocity += (-190f * slide - 20f * slideVelocity) * dt;
             slide += slideVelocity * dt;
 
             // O tremor de tiro, dano e explosão sacode a cabine, não a paisagem.
             float shake = CameraFeel.Instance.ShakeAmount;
-            shake *= shake;
             float t = Time.time * 18f;
             Vector3 noise = new Vector3(Mathf.PerlinNoise(t, 3.1f) - 0.5f, Mathf.PerlinNoise(7.7f, t) - 0.5f, Mathf.PerlinNoise(t, t * 0.3f) - 0.5f) * 2f;
             Vector3 move = offset * 0.25f + vibration + slide + noise * (0.03f * shake) + Vector3.down * (CameraFeel.Instance.LandingDip * 0.2f);

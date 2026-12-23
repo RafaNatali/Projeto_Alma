@@ -9,6 +9,19 @@ namespace TesteFPS
         [SerializeField] private Player player;
         [Tooltip("Chamas nos pés, nas costas etc.")]
         [SerializeField] private ParticleSystem[] thrusters;
+        [Header("Propulsores das costas ao planar")]
+        [Tooltip("Os que abrem ao planar. Também fazem parte da lista de cima.")]
+        [SerializeField] private ParticleSystem[] backThrusters;
+        [Tooltip("Abertura do jato: normal e planando (graus).")]
+        [SerializeField] private Vector2 backAngle = new Vector2(6f, 11f);
+        [Tooltip("Tamanho da chama planando, em relação ao normal.")]
+        [SerializeField] private float backScale = 2.2f;
+        [Tooltip("Velocidade da chama planando (m/s).")]
+        [SerializeField] private float backSpeed = 5f;
+        [Tooltip("Partículas por segundo planando.")]
+        [SerializeField] private float backRate = 320f;
+
+        [Header("Dash e poeira")]
         [Tooltip("Riscos de velocidade em volta da câmera. Correm no sentido contrário ao dash.")]
         [SerializeField] private ParticleSystem speedLines;
         [Tooltip("Distância à frente da câmera onde os riscos aparecem (m).")]
@@ -22,10 +35,19 @@ namespace TesteFPS
         [SerializeField] private LayerMask groundMask = 1;
 
         private float boost;
+        private float hoverBlend; // 0 = normal, 1 = planando
+        private Vector3[] backBaseScale;
         private float trailTimer;
+
+        private void Awake()
+        {
+            backBaseScale = new Vector3[backThrusters.Length];
+            for (int i = 0; i < backThrusters.Length; i++) backBaseScale[i] = backThrusters[i].transform.localScale;
+        }
 
         private void OnEnable()
         {
+            player.OnAirJumped += Player_AirJumped;
             player.OnDashExecuted += Player_Dash;
             player.OnLanded += Player_Landed;
             player.OnJumped += Player_Jumped;
@@ -33,6 +55,7 @@ namespace TesteFPS
 
         private void OnDisable()
         {
+            player.OnAirJumped -= Player_AirJumped;
             player.OnDashExecuted -= Player_Dash;
             player.OnLanded -= Player_Landed;
             player.OnJumped -= Player_Jumped;
@@ -73,6 +96,34 @@ namespace TesteFPS
             TesteAssets.Instance.Play2D(TesteAssets.Instance.dash, 0.35f);
         }
 
+        // Pulo duplo: jato forte para baixo.
+        private void Player_AirJumped(object sender, EventArgs e)
+        {
+            boost = 1f;
+            CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.1f);
+            if (ViewModeController.Instance.IsFirstPerson) return;
+            TesteAssets assets = TesteAssets.Instance;
+            assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 0.3f, Quaternion.LookRotation(Vector3.down), 0.8f, 1f);
+        }
+
+        // Planando, os jatos das costas abrem em leque e crescem. Os dos pés não mudam.
+        private void UpdateBackThrusters()
+        {
+            hoverBlend = Mathf.MoveTowards(hoverBlend, player.IsHovering ? 1f : 0f, Time.deltaTime / 0.15f);
+            for (int i = 0; i < backThrusters.Length; i++)
+            {
+                ParticleSystem system = backThrusters[i];
+                system.transform.localScale = backBaseScale[i] * Mathf.Lerp(1f, backScale, hoverBlend);
+                ParticleSystem.ShapeModule shape = system.shape;
+                shape.angle = Mathf.Lerp(backAngle.x, backAngle.y, hoverBlend);
+                if (hoverBlend <= 0f) continue;
+                ParticleSystem.EmissionModule emission = system.emission;
+                emission.rateOverTime = Mathf.Lerp(emission.rateOverTime.constant, backRate, hoverBlend);
+                ParticleSystem.MainModule main = system.main;
+                main.startSpeed = Mathf.Lerp(main.startSpeed.constant, backSpeed, hoverBlend);
+            }
+        }
+
         private void Update()
         {
             boost = Mathf.MoveTowards(boost, 0f, Time.deltaTime / 0.45f);
@@ -84,6 +135,8 @@ namespace TesteFPS
                 ParticleSystem.MainModule main = system.main;
                 main.startSpeed = Mathf.Lerp(1.5f, 7f, power);
             }
+
+            UpdateBackThrusters();
 
             trailTimer -= Time.deltaTime;
             bool showTrail = trailTimer > 0f && !ViewModeController.Instance.IsFirstPerson;

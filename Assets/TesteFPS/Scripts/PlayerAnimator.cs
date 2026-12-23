@@ -17,6 +17,7 @@ namespace TesteFPS
         private static readonly int Grounded = Animator.StringToHash("Grounded");
         private static readonly int Hovering = Animator.StringToHash("Hovering");
         private static readonly int Dash = Animator.StringToHash("Dash");
+        private static readonly int AirJump = Animator.StringToHash("AirJump");
         private static readonly int Land = Animator.StringToHash("Land");
         private static readonly int Missile = Animator.StringToHash("Missile");
         private static readonly int Hurt = Animator.StringToHash("Hurt");
@@ -62,6 +63,13 @@ namespace TesteFPS
         [Tooltip("Quanto a ponta da arma sobe por tiro (graus).")]
         [SerializeField] private float kickUp = 6f;
 
+        [Header("Asas dos propulsores ao planar")]
+        [SerializeField] private Transform[] wingFins;
+        [Tooltip("Quanto as asas saem de trás do corpo e abrem em leque. 0 = só a pose do clipe, 1 = todas para os lados.")]
+        [SerializeField] [Range(0f, 1f)] private float wingOpen = 0.9f;
+        [Tooltip("Tamanho das asas abertas, em relação ao normal.")]
+        [SerializeField] private float wingScale = 1.45f;
+
         private Vector2 lean, leanVelocity; // x = frente, y = lado (graus)
         private Vector2 drag, dragVelocity; // atraso da arma: x = vertical, y = horizontal (graus)
         private float kick, kickVelocity;   // 0 a 1
@@ -71,10 +79,13 @@ namespace TesteFPS
         private float armWeight = 1f; // 0 = o braço segue o clipe (morte)
         private Quaternion upperArmRest, forearmRest, handRest; // rotação do osso quando ele aponta para baixo
         private int landLayer;
+        private int wingLayer;
+        private float wingWeight;
 
         private void Awake()
         {
             landLayer = animator.GetLayerIndex("Pouso");
+            wingLayer = animator.GetLayerIndex("Asas");
             lastYaw = player.transform.eulerAngles.y;
             upperArmRest = PointingDown(weaponUpperArm);
             forearmRest = PointingDown(weaponForearm);
@@ -93,6 +104,7 @@ namespace TesteFPS
         {
             player.OnDashExecuted += Player_Dash;
             player.OnLanded += Player_Landed;
+            player.OnAirJumped += Player_AirJumped;
             weapons.OnFired += Weapons_Fired;
             missiles.OnLaunched += Missiles_Launched;
             missiles.OnMissileFired += Missile_Fired;
@@ -103,6 +115,7 @@ namespace TesteFPS
         {
             player.OnDashExecuted -= Player_Dash;
             player.OnLanded -= Player_Landed;
+            player.OnAirJumped -= Player_AirJumped;
             weapons.OnFired -= Weapons_Fired;
             missiles.OnLaunched -= Missiles_Launched;
             missiles.OnMissileFired -= Missile_Fired;
@@ -125,6 +138,7 @@ namespace TesteFPS
             animator.SetTrigger(Land);
         }
 
+        private void Player_AirJumped(object sender, EventArgs e) => animator.SetTrigger(AirJump);
         private void Weapons_Fired() => kickVelocity = 34f;
         private void Missile_Fired() => leanVelocity.x -= 45f;
         private void Missiles_Launched() => animator.SetTrigger(Missile);
@@ -141,6 +155,10 @@ namespace TesteFPS
             animator.SetBool(Grounded, player.IsGrounded);
             animator.SetBool(Hovering, player.IsHovering);
             animator.SetBool(Dead, PlayerHealth.IsDead);
+
+            // Planando, o corpo usa as animações normais. Só as asas abrem, com a pose do clipe de planar.
+            wingWeight = Mathf.MoveTowards(wingWeight, player.IsHovering ? 1f : 0f, Time.deltaTime / 0.2f);
+            animator.SetLayerWeight(wingLayer, Mathf.SmoothStep(0f, 1f, wingWeight));
         }
 
         // Depois do Animator: soma por cima da pose do clipe.
@@ -154,6 +172,7 @@ namespace TesteFPS
             armWeight = Mathf.MoveTowards(armWeight, PlayerHealth.IsDead ? 0f : 1f, dt / 0.2f);
             chest.localRotation *= Quaternion.Euler(-2.5f * kick, 4f * kick, 0f);
             if (!PlayerHealth.IsDead) PoseHead();
+            PoseWings();
             PoseWeaponArm(dt);
         }
 
@@ -179,6 +198,20 @@ namespace TesteFPS
 
             kickVelocity += (-520f * kick - 30f * kickVelocity) * dt;
             kick += kickVelocity * dt;
+        }
+
+        // As asas ficam dobradas para trás. Planando, cada uma gira para o lado do corpo e cresce um pouco.
+        private void PoseWings()
+        {
+            float weight = Mathf.SmoothStep(0f, 1f, wingWeight);
+            foreach (Transform fin in wingFins)
+            {
+                Vector3 direction = player.transform.InverseTransformDirection(fin.up);
+                direction.z *= 1f - wingOpen;
+                Quaternion open = Quaternion.FromToRotation(fin.up, player.transform.TransformDirection(direction));
+                fin.rotation = Quaternion.Slerp(Quaternion.identity, open, weight) * fin.rotation;
+                fin.localScale = Vector3.one * Mathf.Lerp(1f, wingScale, weight);
+            }
         }
 
         private void PoseHead()

@@ -24,7 +24,7 @@ namespace TesteFPS
         [SerializeField] private float dashFovKick = 0.32f;
 
         [Header("Shake")]
-        [Tooltip("Intensidade geral. 0 desliga tudo.")]
+        [Tooltip("Intensidade geral, nos dois modos e na cabine. 0 desliga tudo.")]
         [SerializeField] [Range(0f, 2f)] private float shakeIntensity = 1f;
         [Tooltip("Em 1ª pessoa quem treme é a cabine (CockpitView). A paisagem quase não mexe, para não enjoar.")]
         [SerializeField] [Range(0f, 1f)] private float fpsShakeScale = 0.1f;
@@ -46,7 +46,9 @@ namespace TesteFPS
 
         // Conforto: F2 alterna 100%, 50% e 0% de tremor, FOV e clarões.
         public float EffectScale { get; private set; } = 1f;
-        public float ShakeAmount => Mathf.Clamp01(shakeLoad / maxShake) * shakeIntensity * EffectScale;
+        public float ShakeIntensity => shakeIntensity * EffectScale;
+        // Ao quadrado: tremores fracos somem logo e os fortes aparecem.
+        public float ShakeAmount => Mathf.Pow(Mathf.Clamp01(shakeLoad / maxShake), 2f) * ShakeIntensity;
         public float LandingDip { get; private set; } // quanto a câmera afunda agora (m)
 
         public float AimBlend { get; private set; } // 0 = sem mirar, 1 = mirando
@@ -177,7 +179,7 @@ namespace TesteFPS
         {
             if (!IsFirstPerson) return;
             Vector3 local = Camera.main.transform.InverseTransformPoint(origin).normalized;
-            float amount = fpsPunch * EffectScale * (1f - AimBlend * 0.5f);
+            float amount = fpsPunch * ShakeIntensity * (1f - AimBlend * 0.5f);
             look.AddRecoil(-local.y * amount, -local.x * amount);
         }
 

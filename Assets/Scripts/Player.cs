@@ -9,6 +9,7 @@
 
         public event EventHandler OnDashExecuted;
         public event EventHandler OnJumped;
+        public event EventHandler OnAirJumped; // pulo duplo (o OnJumped também é chamado)
         public event EventHandler<float> OnLanded; // velocidade de queda no pouso (m/s)
 
         // O teste FPS usa para cobrar energia. Vazio = dash livre.
@@ -59,6 +60,11 @@
         [SerializeField] private float jumpBufferTime = 0.15f;
         [Tooltip("Ainda dá para pular por este tempo depois de sair da beirada (s).")]
         [SerializeField] private float coyoteTime = 0.12f;
+        [Tooltip("Pulos extras no ar. 1 = pulo duplo, 0 = desligado. Recarrega no chão.")]
+        [SerializeField] private int airJumps = 0;
+        [Tooltip("Altura de cada pulo extra (m).")]
+        [SerializeField] private float airJumpHeight = 2.5f;
+        private int airJumpsLeft;
         private float lastJumpPressedTime = float.NegativeInfinity;
 
         [Header("Propulsores")]
@@ -230,6 +236,7 @@
                 if (velocity.y <= 0f)
                 {
                     isJumping = false;
+                    airJumpsLeft = airJumps;
                     velocity.y = -groundStickSpeed;
                 }
             }
@@ -264,15 +271,19 @@
         private void HandleJump()
         {
             bool jumpBuffered = Time.time - lastJumpPressedTime <= jumpBufferTime;
-            bool canJump = isGrounded || Time.time - lastGroundedTime <= coyoteTime;
-            if (!jumpBuffered || !canJump || isJumping) return;
+            bool canJump = !isJumping && (isGrounded || Time.time - lastGroundedTime <= coyoteTime);
+            // No ar, cada toque vale um pulo extra. Continuar segurando o botão não gasta: só liga os propulsores.
+            bool airJump = !canJump && !isGrounded && airJumpsLeft > 0;
+            if (!jumpBuffered || (!canJump && !airJump)) return;
 
-            velocity.y = Mathf.Sqrt(2f * gravity * jumpHeight);
+            if (airJump) airJumpsLeft--;
+            velocity.y = Mathf.Sqrt(2f * gravity * (airJump ? airJumpHeight : jumpHeight));
             isJumping = true;
             isGrounded = false;
             lastJumpPressedTime = float.NegativeInfinity;
             lastGroundedTime = float.NegativeInfinity;
             OnJumped?.Invoke(this, EventArgs.Empty);
+            if (airJump) OnAirJumped?.Invoke(this, EventArgs.Empty);
         }
 
         private void ApplyGravity()

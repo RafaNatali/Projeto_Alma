@@ -21,7 +21,7 @@ namespace TesteFPS
         [SerializeField] private Camera cockpitCamera;
 
         [Header("Arma")]
-        // Versão anterior, para comparar: 0.14 s, dano 14, calor 0.045, recoil 0.8 e 0.2.
+        // Versão anterior, para comparar: 0.09 s, calor 0.029, dispersão em 0.8 s.
         [Tooltip("Tempo entre tiros (s).")]
         [SerializeField] private float fireInterval = 0.09f;
         [SerializeField] private float damage = 10f;
@@ -34,6 +34,8 @@ namespace TesteFPS
         [SerializeField] private float aimSpread = 0.15f;
         [Tooltip("Quanto a dispersão cresce segurando o gatilho.")]
         [SerializeField] private float spreadBloom = 0.4f;
+        [Tooltip("Tempo atirando até a dispersão chegar ao máximo (s).")]
+        [SerializeField] private float bloomTime = 1.6f;
 
         [Tooltip("Multiplica a dispersão enquanto a trava ainda não fechou.")]
         [SerializeField] private float preLockSpread = 1.4f;
@@ -66,7 +68,7 @@ namespace TesteFPS
             cooldown -= Time.deltaTime;
             bool firing = gameInput.FireHeld && !PlayerHealth.IsDead && !IsOverheated;
             UpdateTemperature();
-            Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? 0.8f : 0.3f));
+            Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? bloomTime : 0.3f));
             if (!firing || cooldown > 0f) return;
             cooldown = fireInterval;
             Fire();
