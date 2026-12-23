@@ -4,7 +4,8 @@ using UnityEngine.UI;
 namespace TesteFPS
 {
     // Estado do mecha nas bordas da tela, com o mesmo lugar para cada coisa nos dois modos:
-    // blindagem em cima, radar em cima à direita, dash embaixo à esquerda, calor da arma embaixo à direita.
+    // (só o mapa muda de lado: em cima à direita no cockpit, em cima à esquerda em 3ª pessoa)
+    // blindagem em cima, dash embaixo à esquerda, calor da arma embaixo à direita.
     // Em 1ª pessoa fica projetado no vidro (balança com a cabine) e a fileira de baixo está no painel físico.
     [DefaultExecutionOrder(192)]
     public class CockpitHud : MonoBehaviour
@@ -23,6 +24,8 @@ namespace TesteFPS
         [Tooltip("1ª pessoa: por dentro das divisórias do cockpit.")]
         [SerializeField] private Vector2 cornerFps = new Vector2(655f, 338f);
         [SerializeField] private Vector2 cornerTps = new Vector2(850f, 440f);
+        [Tooltip("Lugar do mapa em 3ª pessoa. Em 1ª pessoa ele fica no canto de cima à direita.")]
+        [SerializeField] private Vector2 mapTps = new Vector2(-800f, 380f);
         [Tooltip("Abaixo desta fração a blindagem fica vermelha.")]
         [SerializeField, Range(0f, 1f)] private float criticalArmor = 0.3f;
 
@@ -97,7 +100,7 @@ namespace TesteFPS
             group.alpha = firstPerson ? cockpit.Appear : 1f;
             glass.anchoredPosition = firstPerson ? cockpit.GlassOffset : Vector2.zero;
             Vector2 corner = firstPerson ? cornerFps : cornerTps;
-            RadarSlot.anchoredPosition = corner;
+            RadarSlot.anchoredPosition = firstPerson ? corner : mapTps;
             dash.anchoredPosition = -corner;
             gun.anchoredPosition = new Vector2(corner.x, -corner.y);
             if (strip.gameObject.activeSelf == firstPerson) strip.gameObject.SetActive(!firstPerson);

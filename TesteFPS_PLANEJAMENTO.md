@@ -201,7 +201,7 @@ Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar 
 | 1 | mira, alvo, acerto, direção do dano | centro | `HudController`, `HitFeedback` |
 | 2 | energia e calor (arcos), aviso grave | em volta da mira, só fora do repouso | `HudController` |
 | 3 | blindagem, dash, calor da arma, energia, propulsor, mísseis | bordas, mesmo lugar em FPS e TPS | `CockpitHud`, `MechaRow`, `CockpitPanel` |
-| 3 | radar e abates | em cima à direita | `HudRadar` |
+| 3 | mapa e abates | FPS em cima à direita, TPS em cima à esquerda (maior) | `HudRadar` |
 | 4 | nome, distância e vida do alvo; barra pequena nos feridos | em cima do inimigo | `EnemyHealthBars` |
 
 ### Onde ajustar
@@ -218,6 +218,8 @@ Quanto mais urgente a informação, mais perto da mira. Branco = normal, âmbar 
 Voltaram os vermelhos antigos: perigo puxado para o laranja, barra dos inimigos mais escura e o brilho vermelho nas bordas com a força e o tamanho de antes. Ele fica atrás dos textos. Cores em `EstiloDoHud.asset`, campos Danger e Enemy Health.
 
 A silhueta da arma voltou ao desenho antigo (contorno claro, sem placa), menor e igual em FPS e TPS. Tamanho em `CockpitHud`, campo Weapon Width (165; a antiga tinha 250). O número fica sempre branco com borda escura, porque em laranja sumia no chão claro.
+
+O mapa voltou ao desenho antigo: em TPS grande, em cima à esquerda; em FPS com 70% do tamanho, em cima à direita. As linhas continuam brancas. Lugar em `CockpitHud`, campo Map Tps; tamanho no cockpit em `HudRadar`, campo Cockpit Scale.
 
 ## 13. Rodada 7: mais precisão sem mirar
 | Campo (no prefab `PlayerRoot_TesteFPS`) | Antes | Agora |
