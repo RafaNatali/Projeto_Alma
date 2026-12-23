@@ -286,7 +286,6 @@ namespace TesteFPS
             assets.Debris(BlastPoint, Velocity, (heavy ? 7 : 4) * (killedByMissile ? 2 : 1), heavy ? 1.5f : 1f);
             assets.PlayExplosion(transform.position, heavy ? 0.85f : killedByMissile ? 0.7f : 0.65f);
             feel.ShakeAt(transform.position, heavy ? 0.7f : killedByMissile ? 0.55f : 0.3f, heavy ? 70f : 45f);
-            if (heavy) assets.Duck();
             if (heavy) feel.HitStop(0.07f);
             else if (killedByMissile) feel.HitStop(0.05f);
             assets.Release(prefab, gameObject);

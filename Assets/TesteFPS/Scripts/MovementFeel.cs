@@ -94,7 +94,7 @@ namespace TesteFPS
 
             ParticleSystem.EmissionModule lines = speedLines.emission;
             lines.rateOverTime = CameraFeel.Instance.DashAmount * 420f;
-            thrusterLoop.volume = Mathf.Lerp(thrusterLoop.volume, power * 0.18f, 1f - Mathf.Exp(-12f * Time.deltaTime));
+            thrusterLoop.volume = Mathf.Lerp(thrusterLoop.volume, power * 0.25f, 1f - Mathf.Exp(-12f * Time.deltaTime));
         }
     }
 }

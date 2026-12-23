@@ -148,7 +148,7 @@ namespace TesteFPS
                 PlayerEnergy.Instance.SpendMissile();
                 HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(dir));
                 missile.Launch(targets[i], dir, damage);
-                assets.Play2D(assets.missileLaunch, 0.45f, 0.03f, 1f + 0.03f * i);
+                assets.Play2D(assets.missileLaunch, 0.7f, 0.03f, 1f + 0.03f * i);
                 CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.08f);
                 OnMissileFired?.Invoke();
                 CameraFeel.Instance.Shake(0.22f);

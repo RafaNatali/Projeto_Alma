@@ -51,7 +51,7 @@ namespace TesteFPS
         private float appear;
         private bool visible;
         private readonly float[] glitch = new float[6]; // uma por tela: frente, cima, esquerda x2, direita x2
-        private int fireLayer;
+        private int fireLayer = -1;
         private Vector3 slide;       // cabine empurrada pelo dash e pelos mísseis
         private Vector3 slideVelocity;
         private float dashGlow;
@@ -67,7 +67,6 @@ namespace TesteFPS
 
         private void Start()
         {
-            fireLayer = animator.GetLayerIndex("Tiro_R");
             PlayerHealth.Instance.OnDamaged += PlayerDamaged;
             missiles.OnMissileFired += () => slideVelocity += Vector3.back * 0.45f;
         }
@@ -139,6 +138,8 @@ namespace TesteFPS
 
             float aim = CameraFeel.Instance.AimBlend;
             animator.SetFloat(Aim, aim);
+            // O cockpit começa desligado, e o Animator só conhece as camadas depois de ligar.
+            if (fireLayer < 0) fireLayer = animator.GetLayerIndex("Tiro_R");
             animator.SetLayerWeight(fireLayer, 1f - aim * 0.5f); // mirando, metade do coice
 
             Vector2 wanted = Vector2.ClampMagnitude(-look.LookDelta * swayAmount, maxSway) * (1f - aim * 0.6f);

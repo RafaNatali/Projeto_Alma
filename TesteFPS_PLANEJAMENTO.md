@@ -149,3 +149,23 @@ Amostra pequena: serve para comparar perto e longe, não para comparar FPS com T
 - Sem som de fundo contínuo. O propulsor só toca ao planar ou acelerar, na metade do volume antigo.
 - Tiros trocados por sons reais de arma que já estavam em `Assets/StorePackages/Audio` (origem em `Assets/TesteFPS/Audio/ORIGEM.md`).
 - Música calma no treino e intensa no combate, com transição de 1,2 s. F3 liga e desliga. Créditos em `Assets/TesteFPS/Musica/CREDITOS.md`.
+
+### Mixagem
+Mixer em `Assets/TesteFPS/Audio/Mixer_Teste.mixer` (dois cliques abrem a janela Audio Mixer). Para ajustar durante o Play, ligue "Edit in Play Mode" no alto da janela. Essas mudanças ficam salvas.
+
+| Grupo | Volume | O que toca | Efeitos |
+| --- | --- | --- | --- |
+| Master | 0 dB | tudo | limitador (Duck Volume, -6,5 dB), para não estourar |
+| Musica | +1,2 dB | treino e combate | corta abaixo de 45 Hz, abaixa nas explosões |
+| Armas | -3,5 dB | tiro e míssil do jogador | corta abaixo de 30 Hz, reforço em 170 Hz, abaixa um pouco nas explosões |
+| Inimigos | -2 dB | carga, tiro inimigo, bala acertando | corta abaixo de 70 Hz |
+| Explosoes | +1,5 dB | explosões e dano no jogador | corta abaixo de 35 Hz, reforço em 300 Hz, envia para Musica e Armas |
+| Interface | -3 dB | bipes, avisos, vinhetas | corta abaixo de 120 Hz |
+| Movimento | -3 dB | dash, pulo, pouso, propulsor | corta abaixo de 60 Hz |
+
+- O volume geral de cada tipo de som é o do grupo. No código ficou só a diferença entre sons do mesmo grupo. O campo `sfxVolume` e o `Duck()` saíram, porque o mixer faz o trabalho deles.
+- Qual som vai em qual grupo: `TesteAssets.Awake`.
+- Explosão comum a 25 m: estava cerca de 11 dB abaixo dos tiros, agora cerca de 3 dB. A música cai uns 4 dB nela e uns 6 dB na pesada, e volta em pouco mais de 1 s.
+- Dash, pulo e míssil usavam um som de 5 s que não sumia. Agora têm até 1 s.
+- Vozes: de 24 para 28 (8 reservadas para explosão, dano e abate). Uma voz livre é usada antes de cortar outra.
+- F3 e a troca de música continuam iguais.

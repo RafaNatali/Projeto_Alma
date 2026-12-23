@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 
 namespace TesteFPS
@@ -51,7 +52,20 @@ namespace TesteFPS
         public AudioClip denied;
         public AudioClip startJingle;
         public AudioClip gameOverJingle;
-        [Range(0f, 1f)] public float sfxVolume = 0.7f;
+
+        [Header("Mixer (abra Audio/Mixer_Teste para ajustar volume e EQ)")]
+        [Tooltip("Músicas. Abaixa sozinha nas explosões.")]
+        public AudioMixerGroup musicGroup;
+        [Tooltip("Tiro e míssil do jogador.")]
+        public AudioMixerGroup weaponsGroup;
+        [Tooltip("Carga e tiro dos inimigos, e a bala acertando neles.")]
+        public AudioMixerGroup enemiesGroup;
+        [Tooltip("Explosões e dano no jogador. É este grupo que abaixa a música e os tiros.")]
+        public AudioMixerGroup explosionsGroup;
+        [Tooltip("Bipes, avisos e vinhetas.")]
+        public AudioMixerGroup interfaceGroup;
+        [Tooltip("Dash, pulo e pouso.")]
+        public AudioMixerGroup movementGroup;
 
         [Header("Música (CC0, créditos em Musica/CREDITOS.md)")]
         public AudioClip trainingMusic;
@@ -63,23 +77,33 @@ namespace TesteFPS
         public float musicFade = 1.2f;
 
         private readonly Dictionary<GameObject, Stack<GameObject>> pools = new Dictionary<GameObject, Stack<GameObject>>();
+        private readonly Dictionary<AudioClip, AudioMixerGroup> groups = new Dictionary<AudioClip, AudioMixerGroup>();
         private readonly List<AudioSource> voices = new List<AudioSource>();
-        private const int ImportantVoices = 6; // reservadas para explosão, dano e abate não serem cortados pelos tiros
+        private const int VoiceCount = 28; // com as 2 músicas e o propulsor dá 31; a Unity toca até 32 ao mesmo tempo
+        private const int ImportantVoices = 8; // reservadas para explosão, dano e abate não serem cortados pelos tiros
         private int nextVoice;
         private int nextImportant;
         private AudioSource trainingSource, combatSource;
         private float musicBlend; // 0 = treino, 1 = combate
         private bool musicMuted;
         public bool InCombat { private get; set; }
-        private float duck;
         private float lastHitTime;
         private float lastExplosionTime;
-        public float DuckLevel => 1f - 0.3f * Mathf.Clamp01(duck / 0.08f);
 
         private void Awake()
         {
             Instance = this;
-            for (int i = 0; i < 24; i++)
+            // O que não estiver aqui toca no grupo Interface.
+            SetGroup(weaponsGroup, shot);
+            SetGroup(weaponsGroup, missileLaunch);
+            SetGroup(enemiesGroup, enemyCharge);
+            SetGroup(enemiesGroup, enemyShot);
+            SetGroup(enemiesGroup, hit);
+            SetGroup(explosionsGroup, explosion);
+            SetGroup(explosionsGroup, playerHurt);
+            SetGroup(movementGroup, dash);
+            SetGroup(movementGroup, landing);
+            for (int i = 0; i < VoiceCount; i++)
             {
                 AudioSource source = new GameObject("Voz " + i).AddComponent<AudioSource>();
                 source.transform.SetParent(transform);
@@ -89,6 +113,11 @@ namespace TesteFPS
                 source.dopplerLevel = 0f;
                 voices.Add(source);
             }
+        }
+
+        private void SetGroup(AudioMixerGroup group, params AudioClip[] clips)
+        {
+            foreach (AudioClip clip in clips) groups[clip] = group;
         }
 
         private void Start()
@@ -101,14 +130,13 @@ namespace TesteFPS
 
         private void Update()
         {
-            duck -= Time.unscaledDeltaTime;
             if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) musicMuted = !musicMuted;
 
             // A música de combate começa do início a cada luta. As duas se cruzam, sem corte seco.
             if (InCombat && !combatSource.isPlaying) combatSource.Play();
             musicBlend = Mathf.MoveTowards(musicBlend, InCombat ? 1f : 0f, Time.unscaledDeltaTime / musicFade);
             if (!InCombat && musicBlend <= 0f && combatSource.isPlaying) combatSource.Stop();
-            float level = musicMuted ? 0f : DuckLevel;
+            float level = musicMuted ? 0f : 1f;
             trainingSource.volume = trainingVolume * level * Mathf.Sqrt(1f - musicBlend);
             combatSource.volume = combatVolume * level * Mathf.Sqrt(musicBlend);
         }
@@ -120,18 +148,16 @@ namespace TesteFPS
             source.loop = true;
             source.playOnAwake = false;
             source.volume = 0f;
+            source.outputAudioMixerGroup = musicGroup;
             source.priority = 0; // nunca é cortada quando há muitos sons
             return source;
         }
-
-        // Abaixa tiro e música por um instante, para o evento importante aparecer.
-        public void Duck() => duck = 0.2f;
 
         public void PlayHit(Vector3 position)
         {
             if (Time.unscaledTime - lastHitTime < 0.05f) return;
             lastHitTime = Time.unscaledTime;
-            Play3D(hit, position, 0.32f);
+            Play3D(hit, position, 0.6f);
         }
 
         public void PlayExplosion(Vector3 position, float volume)
@@ -181,14 +207,26 @@ namespace TesteFPS
         {
             if (clip == null) return;
             int common = voices.Count - ImportantVoices;
-            AudioSource source = important ? voices[common + nextImportant] : voices[nextVoice];
-            if (important) nextImportant = (nextImportant + 1) % ImportantVoices;
-            else nextVoice = (nextVoice + 1) % common;
+            // Procura uma voz livre. Se todas estiverem tocando, corta a mais antiga.
+            AudioSource source;
+            if (important)
+            {
+                for (int i = 0; i < ImportantVoices && voices[common + nextImportant].isPlaying; i++) nextImportant = (nextImportant + 1) % ImportantVoices;
+                source = voices[common + nextImportant];
+                nextImportant = (nextImportant + 1) % ImportantVoices;
+            }
+            else
+            {
+                for (int i = 0; i < common && voices[nextVoice].isPlaying; i++) nextVoice = (nextVoice + 1) % common;
+                source = voices[nextVoice];
+                nextVoice = (nextVoice + 1) % common;
+            }
             source.transform.position = position;
             source.spatialBlend = spatial;
             source.pitch = pitch + Random.Range(-pitchVariation, pitchVariation);
-            source.volume = volume * sfxVolume;
+            source.volume = volume;
             source.clip = clip;
+            source.outputAudioMixerGroup = groups.TryGetValue(clip, out AudioMixerGroup group) ? group : interfaceGroup;
             source.Play();
         }
 

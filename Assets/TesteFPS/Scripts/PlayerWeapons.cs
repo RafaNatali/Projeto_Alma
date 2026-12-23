@@ -140,7 +140,7 @@ namespace TesteFPS
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
             // Quente, o som sobe um pouco de tom.
-            assets.Play2D(assets.shot, 0.62f * assets.DuckLevel, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
+            assets.Play2D(assets.shot, 0.62f, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
 
             float steady = aim.IsAiming ? 0.6f : 1f;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);

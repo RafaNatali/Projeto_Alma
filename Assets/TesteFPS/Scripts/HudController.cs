@@ -156,7 +156,7 @@ namespace TesteFPS
             bool died = hit.died;
             TesteAssets assets = TesteAssets.Instance;
             if (died) assets.PlayImportant(assets.killConfirm, 0.5f, 0.04f);
-            else assets.Play2D(assets.hitConfirm, 0.22f, 0.04f, hit.critical ? 1.35f : 1f);
+            else assets.Play2D(assets.hitConfirm, 0.4f, 0.04f, hit.critical ? 1.35f : 1f);
             if (!died) return;
             killPop = 1f;
         }
