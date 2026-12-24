@@ -136,7 +136,7 @@ namespace TesteFPS
             Text label = kit.NewText(button.transform, place.title, Vector2.zero, 18, TextAnchor.MiddleCenter, true);
             float width = label.preferredWidth + (place.open ? 24f : 50f);
             ((RectTransform)button.transform).sizeDelta = new Vector2(width, 34f);
-            if (place.open) label.color = kit.Style.Attention;
+            if (place.open) label.color = kit.Style.Accent;
             else
             {
                 label.color = kit.Style.Label;
@@ -149,10 +149,10 @@ namespace TesteFPS
             body.raycastTarget = true;
             if (place.body == null)
             {
-                UIArc dot = HudUI.NewArc("Marcador", body.transform, place.open ? kit.Style.Attention : kit.Style.Label, 6f, 12f, 0f, 360f, 0.8f);
+                UIArc dot = HudUI.NewArc("Marcador", body.transform, place.open ? kit.Style.Accent : kit.Style.Label, 6f, 12f, 0f, 360f, 0.8f);
                 dot.rectTransform.anchoredPosition = Vector2.zero;
             }
-            UIArc mark = HudUI.NewArc("Escolhido", body.transform, kit.Style.Attention, place.size * 0.5f + 7f, 3f, 0f, 360f, 0.6f);
+            UIArc mark = HudUI.NewArc("Escolhido", body.transform, kit.Style.Accent, place.size * 0.5f + 7f, 3f, 0f, 360f, 0.6f);
             mark.gameObject.SetActive(false);
             marks.Add(mark.gameObject);
             nodes.Add(button);
@@ -219,9 +219,9 @@ namespace TesteFPS
                 Destroy(card.gameObject);
             }
             Place place = places[index];
-            card = HudUI.NewImage("Lugar", root, null, new Color(0.045f, 0.065f, 0.085f, 1f), new Vector2(CardWidth, 1000f), new Vector2(CardX, 0f)).rectTransform;
+            card = HudUI.NewPlate("Lugar", root, kit.Style, new Vector2(CardWidth, 1000f), new Vector2(CardX, 0f)).rectTransform;
             Image picture = HudUI.NewImage("Imagem", card, place.picture, place.open ? Color.white : new Color(0.72f, 0.75f, 0.78f), new Vector2(CardWidth, 315f), new Vector2(0f, 342f));
-            HudUI.NewImage("Faixa", picture.transform, null, place.open ? kit.Style.Attention : kit.Style.Label, new Vector2(CardWidth, 5f), new Vector2(0f, -157f));
+            HudUI.NewImage("Faixa", picture.transform, null, place.open ? kit.Style.Accent : kit.Style.Label, new Vector2(CardWidth, 5f), new Vector2(0f, -157f));
             kit.NewText(card, place.title, new Vector2(CardLeft, 146f), 38, TextAnchor.MiddleLeft, true);
             kit.NewText(card, place.region, new Vector2(CardLeft, 110f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
             Row("MISSÃO", place.mission, 66f);
@@ -272,11 +272,7 @@ namespace TesteFPS
             rules = kit.NewText(card, "", new Vector2(0f, -354f), 18, TextAnchor.MiddleCenter);
             rules.color = kit.Style.Label;
             accept = kit.NewButton(card, "ACEITAR CONTRATO", new Vector2(0f, -432f), new Vector2(width, 78f), Accept);
-            ColorBlock colors = accept.colors; // a ação principal é a única placa clara
-            colors.normalColor = new Color(0.82f, 0.85f, 0.87f);
-            colors.highlightedColor = colors.selectedColor = Color.white;
-            accept.colors = colors;
-            accept.GetComponentInChildren<Text>().color = new Color(0.03f, 0.05f, 0.07f);
+            kit.Primary(accept);
 
             // Esquerda e direita trocam as opções; a partir do botão, a esquerda volta para o mapa.
             Button node = nodes[shown];

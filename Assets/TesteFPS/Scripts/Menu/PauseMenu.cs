@@ -37,11 +37,14 @@ namespace TesteFPS
             panel.anchorMin = Vector2.zero;
             panel.anchorMax = Vector2.one;
             panel.sizeDelta = Vector2.zero;
-            kit.NewShade(panel, 0.62f);
-            kit.NewText(panel, "PAUSADO", new Vector2(ColumnX, 270f), 64, TextAnchor.MiddleCenter, true);
+            kit.NewShade(panel, 0.5f);
+            HudUI.NewPlate("Coluna", panel, kit.Style, new Vector2(760f, 780f), new Vector2(ColumnX, 20f));
+            HudUI.NewCode(panel, kit.Style, RunController.IsRunning ? "S01" : "T01", RunController.IsRunning ? "PÁTIO" : "TREINO", new Vector2(ColumnX - 380f, 382f), 56f);
+            kit.NewText(panel, "PAUSADO", new Vector2(ColumnX, 276f), 84, TextAnchor.MiddleCenter, true);
             first = Item("CONTINUAR", 150f, () => SetPaused(false));
             settingsButton = Item("CONFIGURAÇÕES", 64f, OpenSettings);
             leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -22f, BackToMenu);
+            if (RunController.IsRunning) kit.Warn(leaveButton);
             if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(ColumnX, -86f), 20, TextAnchor.MiddleCenter);
             MenuKit.LinkColumn(new[] { first, settingsButton, leaveButton });
             build = kit.NewText(panel, "", new Vector2(ColumnX, -160f), 22, TextAnchor.UpperCenter);
@@ -90,7 +93,7 @@ namespace TesteFPS
             RunController run = RunController.Instance;
             build.text = run == null ? "" : "NÍVEL " + run.Progress.Level + "     " + run.Kills + " ABATES";
             if (run != null) strip.Draw(run.Progress);
-            map.Draw(panel, new Vector2(470f, 90f));
+            map.Draw(panel, new Vector2(400f, 60f));
             if (RunController.IsRunning) leaveButton.GetComponentInChildren<Text>().text = "ABANDONAR CONTRATO";
         }
 

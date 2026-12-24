@@ -40,9 +40,9 @@ namespace TesteFPS
 
             canvas = kit.NewCanvas("Menu", 10);
             buttons = HudUI.NewRect("Botões", canvas, new Vector2(-560f, 0f));
-            Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 360f), 150, TextAnchor.MiddleLeft, true);
+            Text title = kit.NewText(buttons, "ALMA", new Vector2(-222f, 360f), 190, TextAnchor.MiddleLeft, true);
             HudUI.AddEdge(title, 2f);
-            HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 266f), 26, TextAnchor.MiddleLeft), 1f);
+            HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 240f), 24, TextAnchor.MiddleLeft), 1f);
             first = contractButton = Item("CONTRATO", 160f, () => OpenContracts(ReturnFromContracts), "Escolher o lugar, a duração e a ameaça da próxima missão.");
             baseButton = Item("BASE", 80f, OpenBase, "Trocar equipamento, abrir engramas, comprar melhorias e pagar a dívida.");
             Item("TREINO", 0f, () => Play(GameMode.Treino, false), "Arena livre para testar movimento e tiro. Não vale dinheiro.");
@@ -80,11 +80,11 @@ namespace TesteFPS
         private void ShowBadges()
         {
             SaveData save = SaveSystem.Current;
-            const string start = "   <size=19><color=#FFC857>COMECE AQUI</color></size>";
+            const string start = "   <size=19><color=#FF8A4C>COMECE AQUI</color></size>";
             tutorialButton.GetComponentInChildren<Text>().text = "TUTORIAL" + (save.runs == 0 && !save.tutorialDone ? start : "");
             contractButton.GetComponentInChildren<Text>().text = "CONTRATO" + (save.runs == 0 && save.tutorialDone ? start : "");
             int engrams = SaveSystem.Current.engrams.Count;
-            baseButton.GetComponentInChildren<Text>().text = engrams == 0 ? "BASE" : "BASE   <size=19><color=#FFC857>" + engrams + (engrams == 1 ? " ENGRAMA" : " ENGRAMAS") + "</color></size>";
+            baseButton.GetComponentInChildren<Text>().text = engrams == 0 ? "BASE" : "BASE   <size=19><color=#FF8A4C>" + engrams + (engrams == 1 ? " ENGRAMA" : " ENGRAMAS") + "</color></size>";
         }
 
         private void ShowInfo()

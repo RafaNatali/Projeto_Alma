@@ -52,7 +52,9 @@ namespace TesteFPS
                 piece.transform.localPosition = Vector3.zero;
                 piece.transform.localRotation = Quaternion.identity;
                 piece.transform.localScale = Vector3.one;
-                piece.GetComponent<Renderer>().sharedMaterial = rarityMaterials[(int)item.rarity];
+                Renderer look = piece.GetComponent<Renderer>();
+                look.sharedMaterial = rarityMaterials[(int)item.rarity];
+                look.renderingLayerMask |= FilmFeature.ActorLayer; // ganha o contorno
                 worn[slot].Add(piece);
             }
         }

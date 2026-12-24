@@ -109,7 +109,12 @@ MonoBehaviour:
   contactDamage: 5
   shootInterval: 2.6
   shootWarning: 0.4
+  burst: 1
+  shotDamage: 10
+  splitChance: 0
   dyingTime: 0
+  neferium: 1
+  boss: 0
   body: {fileID: 2518781428512021421}
   visual: {fileID: 2078670499099498889}
   renderers:
@@ -193,6 +198,10 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 0f6a13cfb8865b346af706bc97fd4c5c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 0f6a13cfb8865b346af706bc97fd4c5c, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 0f6a13cfb8865b346af706bc97fd4c5c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

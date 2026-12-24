@@ -31,13 +31,13 @@ namespace TesteFPS
         private void Build(Sprite icon)
         {
             root = (RectTransform)transform;
-            plate = HudUI.NewImage("Placa", root, null, style.Plate, Vector2.one * 62f);
+            plate = HudUI.NewPlate("Placa", root, style, Vector2.one * 66f);
             HudUI.NewImage("Ícone", root, icon, ArenaDirector.ExtractionColor, Vector2.one * 46f).preserveAspect = true;
             title = HudUI.NewText(root, style.Bold, "EXTRAÇÃO", new Vector2(0f, 48f), 22, TextAnchor.MiddleCenter, ArenaDirector.ExtractionColor);
             HudUI.AddEdge(title, 2f);
             group = gameObject.AddComponent<CanvasGroup>();
-            distance = HudUI.NewText(root, style.Bold, "", new Vector2(0f, -48f), 26, TextAnchor.MiddleCenter, style.Neutral);
-            time = HudUI.NewText(root, style.Bold, "", new Vector2(0f, -76f), 20, TextAnchor.MiddleCenter, style.Neutral);
+            distance = HudUI.NewText(root, style.Mono, "", new Vector2(0f, -48f), 26, TextAnchor.MiddleCenter, style.Neutral);
+            time = HudUI.NewText(root, style.Mono, "", new Vector2(0f, -76f), 20, TextAnchor.MiddleCenter, style.Neutral);
             HudUI.AddEdge(distance, 2f);
             HudUI.AddEdge(time, 2f);
             // Seta: um arco curto que gira em volta do ícone.

@@ -115,14 +115,14 @@ namespace TesteFPS
         private void BuildPanel()
         {
             RectTransform canvas = kit.NewCanvas("Tutorial", 5);
-            panel = HudUI.NewImage("Painel", canvas, null, kit.Style.Plate, new Vector2(820f, 168f), new Vector2(0f, -310f)).rectTransform;
-            title = kit.NewText(panel, "", new Vector2(-386f, 56f), 24, TextAnchor.MiddleLeft, true);
+            panel = HudUI.NewPlate("Painel", canvas, kit.Style, new Vector2(820f, 168f), new Vector2(0f, -310f)).rectTransform;
+            title = kit.NewText(panel, "", new Vector2(-386f, 56f), 28, TextAnchor.MiddleLeft, true);
             body = kit.NewText(panel, "", new Vector2(0f, 6f), 24, TextAnchor.MiddleLeft);
             body.rectTransform.pivot = Vector2.one * 0.5f;
             body.rectTransform.sizeDelta = new Vector2(772f, 70f);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             footer = kit.NewText(panel, "", new Vector2(386f, 56f), 18, TextAnchor.MiddleRight);
-            bar = HudUI.NewBar("Progresso", panel, kit.Style.Track, kit.Style.Neutral, new Vector2(772f, 8f), new Vector2(0f, -62f));
+            bar = HudUI.NewBar("Progresso", panel, kit.Style.Track, kit.Style.Accent, new Vector2(772f, 8f), new Vector2(0f, -62f));
         }
 
         private void Show(int step)

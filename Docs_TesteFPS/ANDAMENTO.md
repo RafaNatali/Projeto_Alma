@@ -130,6 +130,14 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - **Mapa do pause** (`PauseMap`): planta da arena com jogador, inimigos, chefe, extração, jazidas e contêineres. Se a arena mudar, a planta em `UI/Mapas` precisa ser refeita.
 - **Teste:** teclado, mouse e controle (alcance dos botões) com 0 erros.
 
+## Interface "Monitor", base dentro da nave e pós-processamento (24/12)
+
+- **Interface:** direção B dos concepts em todas as telas e no HUD. Placas escuras com canto cortado e transparência (`CutPlate`). O calor da arma é só número e cor, sem barrinha. Cores e fontes ficam em `UI/EstiloDoHud.asset`.
+- **Base:** cada aba é um lugar da nave em 3D. Hangar no mecha deitado, Oficina na bancada, Piloto na ala dos armários, Ponte na ponte de comando, Ordens na sala de contratos. No Hangar, a câmera vai até a peça que está sendo trocada. As câmeras estão na cena `Menu`, em `Nave/Cameras`.
+- **Modelo da nave:** scripts do Blender em `Docs_TesteFPS/Fontes3D/nave`. O principal é `hub.py`.
+- **Pós-processamento:** análise, plano e custo em `Plano_PosProcessamento.md`.
+- **Conferido no Editor:** todas as telas e abas abertas, partida, chefe e cockpit, com 0 erros.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
@@ -148,6 +156,8 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 24/12 | Míssil de recarga longa, caro e com explosão em área | Pedido do Rafael |
 | 24/12 | Os botões CONTRATO CURTO e AMEAÇA saíram do menu e do Hangar | Os dois agora ficam na seleção de contrato, num lugar só |
 | 24/12 | No mouse, só o clique troca o lugar mostrado no cartão | Passar por cima trocaria o cartão no caminho até o botão de aceitar |
+| 24/12 | Fundo das placas com 80% de opacidade | Com 70%, o texto se perdia em cima do cenário claro |
+| 24/12 | O contorno fino vale só para quem se move, e o efeito de filme não passa na interface | Direção de arte combinada com o Antigravity |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.

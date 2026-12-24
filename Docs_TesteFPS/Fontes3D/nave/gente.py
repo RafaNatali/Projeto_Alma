@@ -1,0 +1,2 @@
+person((-7.0,9.75,.03),math.radians(160),'pe','Hub_Laranja','Hub_Cabelo','Hub_Escuro'); person((-6.35,9.72,.03),math.radians(-20),'pe','Hub_Macacao','Hub_Ferrugem')
+person((-3.6,9.95,.03),math.radians(-35),'aponta','Hub_Macacao','Hub_Branco','Hub_Laranja'); person((-2.7,9.9,.03),math.radians(55),'pe','Hub_Macacao','Hub_Cabelo'); person((-1.85,10.45,.03),math.radians(180),'bancada','Hub_Macacao','Hub_Caixa','Hub_Claro')

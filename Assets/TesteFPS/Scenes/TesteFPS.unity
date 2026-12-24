@@ -11049,7 +11049,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 1
   m_Cameras: []
-  m_RendererIndex: -1
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 8193
@@ -12389,7 +12389,7 @@ MonoBehaviour:
   m_CameraType: 0
   m_Cameras:
   - {fileID: 296540826}
-  m_RendererIndex: -1
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -30332,6 +30332,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 666772458}
   m_Mesh: {fileID: -7910362795269338172, guid: 2aa596865c2e7f245a4b9d3070cbf104, type: 3}
+--- !u!1 &667131104
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 667131106}
+  - component: {fileID: 667131105}
+  m_Layer: 0
+  m_Name: Volume_Filme
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &667131105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 667131104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 10
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 93206a69c3a07ee44823cea0fd11e42b, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
+--- !u!4 &667131106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 667131104}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &668515587
 GameObject:
   m_ObjectHideFlags: 0
@@ -65808,10 +65860,15 @@ MonoBehaviour:
   weapons: {fileID: 1265449844861789539}
   missiles: {fileID: 1265449844861789538}
   weaponIcon: {fileID: 21300000, guid: d9d4549e6e5f65548a807dea3747139c, type: 3}
-  weaponWidth: 165
-  cornerFps: {x: 655, y: 338}
-  cornerTps: {x: 850, y: 440}
-  mapTps: {x: -800, y: 380}
+  silhouetteWidth: 180
+  missileIcon: {fileID: 21300000, guid: 67ca702a0e79d1941891781fbfcb2ec5, type: 3}
+  sectorPlace: {x: -762, y: 453}
+  mapPlaceTps: {x: -800, y: 276}
+  dashPlaceTps: {x: -852, y: -440}
+  weaponPlaceTps: {x: 742, y: -450}
+  mapPlaceFps: {x: 690, y: 312}
+  dashPlaceFps: {x: -640, y: -330}
+  weaponPlaceFps: {x: 540, y: -340}
   criticalArmor: 0.3
 --- !u!114 &1592887796
 MonoBehaviour:
@@ -90734,3 +90791,4 @@ SceneRoots:
   - {fileID: 295343044}
   - {fileID: 1447898719}
   - {fileID: 22693315}
+  - {fileID: 667131106}

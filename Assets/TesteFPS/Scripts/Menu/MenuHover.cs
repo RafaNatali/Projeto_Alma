@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -5,7 +6,7 @@ using UnityEngine.UI;
 namespace TesteFPS
 {
     // Destaque do item escolhido. O mouse, o teclado e o controle usam a mesma seleção: passar por cima já seleciona.
-    // O item escolhido ganha uma barra colorida na esquerda e cresce um pouco.
+    // O item escolhido inverte (placa clara, texto escuro), ganha uma barra laranja na esquerda e cresce um pouco.
     public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, ISelectHandler, IDeselectHandler, ISubmitHandler, IPointerClickHandler
     {
         private const float GrowPixels = 10f; // quanto a placa cresce na largura
@@ -13,6 +14,9 @@ namespace TesteFPS
         public Selectable Target { get; set; }
         public RectTransform Plate { get; set; } // o que cresce: a linha inteira, no caso das barras de valor
 
+        public bool KeepsColors { get; set; } // não inverte: só acende o contorno
+
+        private readonly List<Graphic> pieces = new List<Graphic>();
         private Image mark;
         private float glow; // 0 = parado, 1 = escolhido
         private float push; // 1 = acabou de ser confirmado
@@ -34,15 +38,55 @@ namespace TesteFPS
         public void OnSelect(BaseEventData eventData)
         {
             selected = true;
+            Flip(true);
             MenuKit.Instance.PlayMove();
         }
 
-        public void OnDeselect(BaseEventData eventData) => selected = false;
+        public void OnDeselect(BaseEventData eventData)
+        {
+            selected = false;
+            Flip(false);
+        }
+
+        // Escurece ou devolve a cor de tudo o que está em cima da placa.
+        private void Flip(bool on)
+        {
+            if (Plate == null) return;
+            HudStyle style = MenuKit.Instance.Style;
+            Plate.GetComponentsInChildren(true, pieces);
+            foreach (Graphic piece in pieces)
+            {
+                if (piece.transform == Plate || KeepsOwnColor(piece.transform)) continue;
+                if (KeepsColors)
+                {
+                    if (piece.name == "Contorno") piece.color = on ? style.Focus : style.Line;
+                    continue;
+                }
+                InkFlip flip = piece.GetComponent<InkFlip>();
+                if (flip == null)
+                {
+                    if (!on) continue;
+                    flip = piece.gameObject.AddComponent<InkFlip>();
+                }
+                flip.Ink = style.Ink;
+                flip.enabled = on;
+            }
+        }
+
+        // A cor da raridade, a imagem do lugar no mapa e a marca laranja nunca mudam.
+        private bool KeepsOwnColor(Transform piece)
+        {
+            for (; piece != Plate && piece != null; piece = piece.parent)
+                if (piece.name == "Raridade" || piece.name == "Desenho" || piece.name == "Marca da seleção") return true;
+            return false;
+        }
+
         public void OnSubmit(BaseEventData eventData) => push = 1f;
         public void OnPointerClick(PointerEventData eventData) => push = 1f;
 
         private void OnDisable()
         {
+            if (selected && MenuKit.Instance != null) Flip(false);
             selected = false;
             glow = push = 0f;
             if (Plate != null) Plate.localScale = Vector3.one;
@@ -61,7 +105,7 @@ namespace TesteFPS
 
             if (mark == null)
             {
-                mark = HudUI.NewImage("Marca da seleção", Plate, null, MenuKit.Instance.Style.Attention, Vector2.zero);
+                mark = HudUI.NewImage("Marca da seleção", Plate, null, MenuKit.Instance.Style.Accent, Vector2.zero);
                 mark.rectTransform.anchorMin = Vector2.zero;
                 mark.rectTransform.anchorMax = new Vector2(0f, 1f);
                 mark.rectTransform.pivot = new Vector2(1f, 0.5f);

@@ -177,7 +177,12 @@ MonoBehaviour:
   contactDamage: 5
   shootInterval: 2.8
   shootWarning: 0.4
+  burst: 1
+  shotDamage: 10
+  splitChance: 0
   dyingTime: 0
+  neferium: 1
+  boss: 0
   body: {fileID: 6123984236789443402}
   visual: {fileID: 3066587031912275377}
   renderers:
@@ -186,6 +191,7 @@ MonoBehaviour:
   animator: {fileID: 7416715295417773393}
   controller: {fileID: 6123984236789443402}
   muzzle: {fileID: 407979577675825924}
+  headBone: {fileID: 0}
   sightRange: 75
   groupShotGap: 0.45
   worldMask:
@@ -355,6 +361,10 @@ PrefabInstance:
     - target: {fileID: -2792386036043129231, guid: 1947fc880a11ddc4e8c0c976c3eb6ec0, type: 3}
       propertyPath: m_Layer
       value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -2049929814205202405, guid: 1947fc880a11ddc4e8c0c976c3eb6ec0, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: -2049929814205202405, guid: 1947fc880a11ddc4e8c0c976c3eb6ec0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -639,6 +649,10 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 106746e52e25d834b844f4b128178340, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 106746e52e25d834b844f4b128178340, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 106746e52e25d834b844f4b128178340, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

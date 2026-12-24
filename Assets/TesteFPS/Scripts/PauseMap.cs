@@ -38,10 +38,11 @@ namespace TesteFPS
             legendRow = 0;
 
             content = HudUI.NewRect("Mapa", parent, position);
+            HudUI.NewPlate("Placa", content, style, new Vector2(760f, 780f), new Vector2(0f, -40f));
             HudUI.NewImage("Borda", content, null, style.Label, Vector2.one * (Size + 4f));
             HudUI.NewImage("Planta", content, run ? arena : training, Color.white, Vector2.one * Size);
-            HudUI.NewText(content, style.Bold, run ? "PÁTIO S01" : "ARENA DE TREINO", new Vector2(-Size * 0.5f, Size * 0.5f + 24f), 24, TextAnchor.MiddleLeft, style.Neutral);
-            HudUI.NewText(content, style.Regular, "CADA QUADRO: 50 m", new Vector2(Size * 0.5f, Size * 0.5f + 24f), 18, TextAnchor.MiddleRight, style.Label);
+            HudUI.NewText(content, style.Bold, run ? "PÁTIO S01" : "ARENA DE TREINO", new Vector2(-Size * 0.5f, Size * 0.5f + 28f), 30, TextAnchor.MiddleLeft, style.Neutral);
+            HudUI.NewText(content, style.Mono, "cada quadro: 50 m", new Vector2(Size * 0.5f, Size * 0.5f + 26f), 18, TextAnchor.MiddleRight, style.Label);
             dots = HudUI.NewRect("Pontos", content).gameObject.AddComponent<RadarDots>();
             dots.raycastTarget = false;
 

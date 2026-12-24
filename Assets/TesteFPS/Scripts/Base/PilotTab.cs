@@ -18,6 +18,7 @@ namespace TesteFPS
 
         protected override void DrawContent()
         {
+            screen.Ship.LookAt(ShipInterior.View.Piloto);
             MenuKit kit = screen.Kit;
             for (int i = 0; i < PilotUpgrades.Count; i++) DrawCard(i);
 
@@ -39,7 +40,7 @@ namespace TesteFPS
             refund.GetComponentInChildren<Text>().fontSize = 20;
             if (spent == 0) kit.Block(refund, "NENHUMA MELHORIA COMPRADA AINDA");
             if (!confirmRefund) return;
-            refund.GetComponentInChildren<Text>().color = kit.Style.DangerText;
+            kit.Warn(refund);
             First = refund;
         }
 
@@ -61,15 +62,15 @@ namespace TesteFPS
                 SaveSystem.Save();
                 screen.Redraw();
             });
-            HudUI.NewImage("Ícone", card.transform, screen.PilotIcon(kind), level > 0 ? kit.Style.Attention : kit.Style.Neutral, Vector2.one * 52f, new Vector2(-142f, 38f)).preserveAspect = true;
+            HudUI.NewImage("Ícone", card.transform, screen.PilotIcon(kind), level > 0 ? kit.Style.Accent : kit.Style.Neutral, Vector2.one * 52f, new Vector2(-142f, 38f)).preserveAspect = true;
             kit.NewText(card.transform, info.title, new Vector2(-104f, 52f), 22, TextAnchor.MiddleLeft, true);
             // Um traço por nível.
             for (int i = 0; i < info.maxLevel; i++)
-                HudUI.NewImage("Nível", card.transform, null, i < level ? kit.Style.Attention : kit.Style.Track, new Vector2(36f, 6f), new Vector2(-86f + i * 42f, 26f));
+                HudUI.NewImage("Nível", card.transform, null, i < level ? kit.Style.Accent : kit.Style.Track, new Vector2(36f, 6f), new Vector2(-86f + i * 42f, 26f));
             kit.NewText(card.transform, level == 0 ? "Ainda não comprado" : "Agora: " + PilotUpgrades.Effect(kind, level), new Vector2(-166f, -4f), 18, TextAnchor.MiddleLeft).color = kit.Style.Label;
             if (!full) kit.NewText(card.transform, "Próximo: " + PilotUpgrades.Effect(kind, level + 1), new Vector2(-166f, -28f), 18, TextAnchor.MiddleLeft);
             Text price = kit.NewText(card.transform, full ? "NO MÁXIMO" : RunResultPanel.Money(cost), new Vector2(166f, -58f), 20, TextAnchor.MiddleRight, true);
-            price.color = full ? kit.Style.Attention : canPay ? kit.Style.Neutral : kit.Style.DangerText;
+            price.color = full ? kit.Style.Accent : canPay ? kit.Style.Neutral : kit.Style.DangerText;
             if (full) kit.Block(card, "ESTA MELHORIA JÁ ESTÁ NO MÁXIMO");
             else if (!canPay) kit.Block(card, "FALTAM " + RunResultPanel.Money(cost - SaveSystem.Current.wallet));
             if (index == last) First = card;

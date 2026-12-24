@@ -52,6 +52,7 @@ namespace TesteFPS
             {
                 r.sharedMaterial = rarityMaterials[(int)item.rarity];
                 r.gameObject.layer = gameObject.layer;
+                if (!cockpit) r.renderingLayerMask |= FilmFeature.ActorLayer; // ganha o contorno
                 r.shadowCastingMode = standard.GetComponentInChildren<Renderer>(true).shadowCastingMode;
             }
             if (muzzle != null)

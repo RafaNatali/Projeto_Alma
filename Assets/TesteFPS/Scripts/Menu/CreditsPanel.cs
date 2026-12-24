@@ -21,7 +21,8 @@ namespace TesteFPS
             area.anchorMin = Vector2.zero;
             area.anchorMax = Vector2.one;
             area.sizeDelta = Vector2.zero;
-            kit.NewShade(area, 0.88f);
+            kit.NewShade(area, 0.55f);
+            HudUI.NewPlate("Placa", area, kit.Style, new Vector2(1600f, 830f), new Vector2(0f, -10f));
             kit.NewText(area, "CRÉDITOS", new Vector2(0f, 450f), 54, TextAnchor.MiddleCenter, true);
             Text text = kit.NewText(area, content, new Vector2(0f, 390f), 22, TextAnchor.UpperLeft);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;

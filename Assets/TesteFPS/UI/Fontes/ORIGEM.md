@@ -1,7 +1,11 @@
-# Fonte da interface
+# Fontes da interface
 
-`Roboto-Medium` e `Roboto-Bold`, de Christian Robertson (Google), licença Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+| Arquivo | Uso | Autoria | Origem |
+|---|---|---|---|
+| `BarlowCondensed-SemiBold` | títulos, rótulos e botões | The Barlow Project Authors | https://github.com/google/fonts/tree/main/ofl/barlowcondensed |
+| `IBMPlexSans-Medium` | textos corridos | IBM Corp. | https://github.com/IBM/plex |
+| `IBMPlexMono-Medium` | números | IBM Corp. | https://github.com/google/fonts/tree/main/ofl/ibmplexmono |
 
-Copiadas do pacote `com.unity.searcher`, que já vem com a Unity (`Editor/Resources/FlatSkin/Font`).
+As três usam a SIL Open Font License 1.1 (`OFL_Barlow.txt` e `OFL_IBMPlex.txt`).
 
-Substituem a Kenney Future Narrow nos textos do HUD: nela o 5 se confunde com o S ("15" lia "1S").
+`Roboto-Medium` e `Roboto-Bold` (Google, Apache 2.0) são da versão anterior da interface.

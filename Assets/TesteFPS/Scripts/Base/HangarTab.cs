@@ -35,6 +35,8 @@ namespace TesteFPS
             MenuKit kit = screen.Kit;
             SaveData save = SaveSystem.Current;
             rows.Clear();
+            // Escolhendo o espaço: mecha inteiro no berço. Escolhendo a peça: a câmera chega perto dela.
+            screen.Ship.LookAt(focusSlots ? ShipInterior.View.Mecha : slot == WeaponSlot ? ShipInterior.View.Arma : ShipInterior.View.Sensores + slot);
 
             // Espaços do mecha.
             for (int i = 0; i < 5; i++)
@@ -54,7 +56,7 @@ namespace TesteFPS
                 });
                 if (i == slot)
                 {
-                    HudUI.NewImage("Aberto", button.transform, null, kit.Style.Attention, new Vector2(6f, 76f), new Vector2(153f, 0f));
+                    HudUI.NewImage("Aberto", button.transform, null, kit.Style.Accent, new Vector2(6f, 76f), new Vector2(153f, 0f));
                     if (focusSlots) First = button;
                 }
             }
@@ -65,11 +67,7 @@ namespace TesteFPS
             });
             if (focusContract) First = start;
             focusContract = false;
-            ColorBlock colors = start.colors; // a ação principal da base é a única placa clara
-            colors.normalColor = new Color(0.82f, 0.85f, 0.87f);
-            colors.highlightedColor = colors.selectedColor = Color.white;
-            start.colors = colors;
-            start.GetComponentInChildren<Text>().color = new Color(0.03f, 0.05f, 0.07f);
+            kit.Primary(start);
 
             DrawList(save);
             details = screen.Panel("Detalhes", new Vector2(30f, 30f), new Vector2(430f, 800f));
@@ -111,7 +109,7 @@ namespace TesteFPS
                         Changed(item);
                         if (swapped) screen.Kit.Toast("LIMITE DE LENDÁRIAS: A OUTRA VOLTOU AO COFRE");
                     });
-                if (item.favorite) HudUI.NewImage("Favorito", row.transform, screen.FavoriteIcon, kit.Style.Attention, Vector2.one * 24f, new Vector2(178f, 0f)).preserveAspect = true;
+                if (item.favorite) HudUI.NewImage("Favorito", row.transform, screen.FavoriteIcon, kit.Style.Accent, Vector2.one * 24f, new Vector2(178f, 0f)).preserveAspect = true;
                 if (item.weapon && !save.IsEquipped(item)) ShowDifference(row.transform, item, save);
                 rows.Add(row.gameObject, item);
                 if (!focusSlots && item.uid == focusedUid) First = row;
@@ -143,7 +141,7 @@ namespace TesteFPS
             sellRepeated = sell.gameObject;
             sell.GetComponentInChildren<Text>().fontSize = 20;
             if (repeated.Count == 0) kit.Block(sell, "VOCÊ NÃO TEM ITENS REPETIDOS");
-            if (sure) sell.GetComponentInChildren<Text>().color = kit.Style.DangerText;
+            if (sure) kit.Warn(sell);
             if (focusSell) First = sell;
             focusSell = false;
             if (pageCount < 2) return;
@@ -163,7 +161,7 @@ namespace TesteFPS
         {
             Loadout now = Loadout.From(save), next = Loadout.From(save, item);
             int change = Mathf.RoundToInt(Dps(next.WeaponData, next.WeaponPower) - Dps(now.WeaponData, now.WeaponPower));
-            screen.Kit.NewText(row, (change >= 0 ? "+" : "") + change + "%", new Vector2(156f, -14f), 19, TextAnchor.MiddleRight, true).color = change >= 0 ? screen.Kit.Style.Neutral : screen.Kit.Style.DangerText;
+            screen.Kit.NewNumber(row, (change >= 0 ? "+" : "") + change + "%", new Vector2(156f, -14f), 19, TextAnchor.MiddleRight).color = change >= 0 ? screen.Kit.Style.Neutral : screen.Kit.Style.DangerText;
         }
 
         private bool InSlot(ItemInstance item) =>
@@ -218,6 +216,7 @@ namespace TesteFPS
         {
             for (int i = details.childCount - 1; i >= 0; i--)
             {
+                if (details.GetChild(i).name == "Contorno") continue; // a linha da placa fica
                 details.GetChild(i).gameObject.SetActive(false);
                 Object.Destroy(details.GetChild(i).gameObject);
             }
@@ -310,7 +309,7 @@ namespace TesteFPS
                 focusDetail = 1;
                 Refresh(item);
             });
-            upgrade.GetComponentInChildren<Text>().fontSize = 17;
+            upgrade.GetComponentInChildren<Text>().fontSize = 20;
             if (full) kit.Block(upgrade, "ESTE ITEM JÁ ESTÁ NO MÁXIMO");
             else if (save.wallet < cost) kit.Block(upgrade, "FALTAM " + RunResultPanel.Money(cost - save.wallet));
             string price = Economy.SellPrice(item).ToString("N0", RunResultPanel.Culture);
@@ -323,7 +322,8 @@ namespace TesteFPS
                 Refresh(null);
                 screen.SelectTab(); // longe dos itens: um clique a mais não troca o equipamento
             });
-            sell.GetComponentInChildren<Text>().fontSize = 18;
+            sell.GetComponentInChildren<Text>().fontSize = 20;
+            if (confirming == "vender") kit.Warn(sell);
             if (!Economy.CanSell(item)) kit.Block(sell, item.favorite ? "SOLTE O FAVORITO ANTES DE VENDER" : "TROQUE O ITEM EM USO ANTES DE VENDER");
         }
 
@@ -370,7 +370,7 @@ namespace TesteFPS
             HudStyle style = screen.Kit.Style;
             screen.Kit.NewText(details, label, new Vector2(-195f, y), 20, TextAnchor.MiddleLeft).color = style.Label;
             int a = Mathf.RoundToInt(before), b = Mathf.RoundToInt(after);
-            Text value = screen.Kit.NewText(details, a == b ? a + unit : a + unit + "  >  " + b + unit + "  (" + (b > a ? "+" : "") + (b - a) + ")", new Vector2(195f, y), 20, TextAnchor.MiddleRight, true);
+            Text value = screen.Kit.NewNumber(details, a == b ? a + unit : a + unit + " > " + b + unit + " (" + (b > a ? "+" : "") + (b - a) + ")", new Vector2(195f, y), 18, TextAnchor.MiddleRight);
             if (a == b) value.color = style.Label;
             else if (better != 0 && (b > a) != (better > 0)) value.color = style.DangerText;
             y -= 31f;

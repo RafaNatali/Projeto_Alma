@@ -70,9 +70,9 @@ namespace TesteFPS
             // Travada nos primeiros instantes, a carta continua legível.
             ColorBlock colors = card.button.colors;
             colors.highlightedColor = colors.normalColor;
-            colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f); // escuro o bastante para o azul do raro aparecer
             colors.disabledColor = colors.normalColor;
             card.button.colors = colors;
+            kit.KeepColors(card.button, kit.SoftSelection); // escuro o bastante para a cor da raridade aparecer
             Transform parent = card.button.transform;
             HudStyle style = kit.Style;
             kit.NewText(parent, (index + 1).ToString(), new Vector2(-CardSize.x * 0.5f + 22f, CardSize.y * 0.5f - 30f), 26, TextAnchor.MiddleLeft, true).color = style.Label;
@@ -84,7 +84,7 @@ namespace TesteFPS
             card.description.horizontalOverflow = HorizontalWrapMode.Wrap;
             card.description.rectTransform.sizeDelta = new Vector2(CardSize.x - 50f, 90f);
             card.description.color = style.Label;
-            card.values = kit.NewText(parent, "", new Vector2(0f, -165f), 24, TextAnchor.MiddleCenter, true);
+            card.values = kit.NewNumber(parent, "", new Vector2(0f, -165f), 20, TextAnchor.MiddleCenter);
             card.values.lineSpacing = 1.25f;
 
             // Raridade: faixa de cor no topo e de uma a quatro marcas embaixo.
@@ -276,7 +276,7 @@ namespace TesteFPS
             card.icon.sprite = offer.evolution && data.evolvedIcon != null ? data.evolvedIcon : data.icon;
             card.title.text = offer.evolution ? data.evolvedTitle : data.title;
             card.level.text = offer.evolution ? "EVOLUÇÃO" : data.category == UpgradeCategory.Protocolo ? "PROTOCOLO" : now == 0 ? "NOVO" : "NÍVEL " + (now + 1);
-            card.level.color = now == 0 || offer.evolution ? kit.Style.Attention : kit.Style.Neutral;
+            card.level.color = now == 0 || offer.evolution ? kit.Style.Accent : kit.Style.Neutral;
             card.description.text = (offer.evolution ? data.evolvedDescription : data.description) + PartnerHint(data, offer);
             card.values.text = progress.Preview(offer);
         }
@@ -340,7 +340,7 @@ namespace TesteFPS
             foreach (Card card in cards)
             {
                 ColorBlock colors = card.button.colors;
-                colors.selectedColor = banning ? new Color(0.36f, 0.1f, 0.12f, 0.97f) : new Color(0.18f, 0.24f, 0.3f, 0.96f);
+                colors.selectedColor = banning ? new Color(0.36f, 0.08f, 0.08f, 0.94f) : kit.SoftSelection;
                 card.button.colors = colors;
             }
             if (banning) hints.Set("1  2  3|A|Banir esta carta", "B|B|Cancelar");

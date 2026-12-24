@@ -17,16 +17,17 @@ namespace TesteFPS
 
         protected override void DrawContent()
         {
+            screen.Ship.LookAt(ShipInterior.View.Ponte);
             MenuKit kit = screen.Kit;
             SaveData save = SaveSystem.Current;
             RectTransform panel = screen.Panel("Dívida", new Vector2(-560f, 230f), new Vector2(720f, 330f));
             kit.NewText(panel, "SALDO DEVEDOR", new Vector2(-335f, 130f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
-            kit.NewText(panel, RunResultPanel.Money(save.debt), new Vector2(-335f, 90f), 44, TextAnchor.MiddleLeft, true).color = save.debt > Economy.TotalDebt ? kit.Style.DangerText : kit.Style.Neutral;
+            kit.NewNumber(panel, RunResultPanel.Money(save.debt), new Vector2(-335f, 90f), 44, TextAnchor.MiddleLeft).color = save.debt > Economy.TotalDebt ? kit.Style.DangerText : kit.Style.Neutral;
             float paid = Economy.PaidFraction;
-            kit.NewText(panel, (paid * 100f).ToString("0.0", RunResultPanel.Culture) + "% PAGO", new Vector2(335f, 90f), 26, TextAnchor.MiddleRight, true).color = kit.Style.Attention;
-            Image fill = HudUI.NewBar("Dívida", panel, kit.Style.Track, kit.Style.Attention, new Vector2(670f, 14f), new Vector2(0f, 40f));
+            kit.NewText(panel, (paid * 100f).ToString("0.0", RunResultPanel.Culture) + "% PAGO", new Vector2(335f, 90f), 26, TextAnchor.MiddleRight, true).color = kit.Style.Accent;
+            Image fill = HudUI.NewBar("Dívida", panel, kit.Style.Track, kit.Style.Accent, new Vector2(670f, 14f), new Vector2(0f, 40f));
             fill.rectTransform.anchorMax = new Vector2(paid, 1f);
-            HudUI.Divide(fill.transform.parent, 670f, 22f, 4, kit.Style.Plate); // marcos de 25%, 50% e 75%
+            HudUI.Divide(fill.transform.parent, 670f, 22f, 4, kit.Style.Ink); // marcos de 25%, 50% e 75%
 
             kit.NewText(panel, "NFS-0 É NEFERIUM: PAGA ITENS, MELHORIAS E A DÍVIDA. ABATER:", new Vector2(-335f, -12f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
             PayButton(panel, "25%", -228f, save.wallet / 4);
@@ -64,7 +65,7 @@ namespace TesteFPS
             });
             if (confirmErase)
             {
-                erase.GetComponentInChildren<Text>().color = kit.Style.DangerText;
+                kit.Warn(erase);
                 First = erase; // no controle, o segundo A cai aqui, e não em pagar a dívida
             }
             if (save.history.Count == 0) kit.NewText(history, "Nenhum contrato ainda.", new Vector2(-335f, 104f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
@@ -81,8 +82,8 @@ namespace TesteFPS
             {
                 bool reached = i < 3 ? save.milestone > i : save.debtCleared;
                 float y = 172f - i * 98f;
-                kit.NewText(panel, titles[i], new Vector2(-195f, y), 23, TextAnchor.MiddleLeft, true).color = reached ? kit.Style.Attention : kit.Style.Neutral;
-                if (reached) kit.NewText(panel, "ATIVA", new Vector2(195f, y), 18, TextAnchor.MiddleRight, true).color = kit.Style.Attention;
+                kit.NewText(panel, titles[i], new Vector2(-195f, y), 23, TextAnchor.MiddleLeft, true).color = reached ? kit.Style.Accent : kit.Style.Neutral;
+                if (reached) kit.NewText(panel, "ATIVA", new Vector2(195f, y), 18, TextAnchor.MiddleRight, true).color = kit.Style.Accent;
                 screen.Wrapped(panel, effects[i], new Vector2(-195f, y - 16f), new Vector2(390f, 56f), 19).color = kit.Style.Label;
             }
             screen.Wrapped(panel, "Não se perdem se a dívida subir de novo.", new Vector2(-195f, -212f), new Vector2(390f, 30f), 18).color = kit.Style.Label;

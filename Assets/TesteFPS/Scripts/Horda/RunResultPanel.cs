@@ -24,7 +24,9 @@ namespace TesteFPS
             kit = MenuKit.Instance;
             GameClock.Stop(this);
             canvas = kit.NewCanvas("Resultado", 80);
-            kit.NewShade(canvas, 0.9f);
+            kit.NewShade(canvas, 0.6f);
+            HudUI.NewPlate("Extrato", canvas, kit.Style, new Vector2(830f, 560f), new Vector2(Left, 40f));
+            HudUI.NewPlate("Dano e prêmios", canvas, kit.Style, new Vector2(830f, 560f), new Vector2(Right, 40f));
 
             Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : run.Pay < 1f ? "EXTRAÇÃO ANTECIPADA" : "CONTRATO CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
             if (died) title.color = kit.Style.DangerText;
@@ -39,13 +41,13 @@ namespace TesteFPS
                 Row("SOMADO À DÍVIDA", Money(run.DeathPrice(Economy.DeathCost)), ref y, kit.Style.DangerText);
                 y -= 24f;
                 Row("Carga não extraída: perdida", Money(run.Progress.Neferium), ref y);
-                if (run.Bounty > 0) Row("ALVOS CONFIRMADOS", "+" + Money(run.Bounty), ref y, kit.Style.Attention);
+                if (run.Bounty > 0) Row("ALVOS CONFIRMADOS", "+" + Money(run.Bounty), ref y, kit.Style.Accent);
             }
             else
             {
                 Row("Contrato" + (Threat.Now.pay > 0 ? ", ameaça " + Threat.Now.name : "") + (run.Pay < 1f ? " (" + Mathf.RoundToInt(run.Pay * 100f) + "%)" : ""), Money(run.Payment), ref y);
                 Row("Neferium das almas", Money(run.Progress.Neferium), ref y);
-                Row("NA CARTEIRA", "+" + Money(run.Earned), ref y, kit.Style.Attention);
+                Row("NA CARTEIRA", "+" + Money(run.Earned), ref y, kit.Style.Accent);
             }
             if (died && SaveSystem.Current.runs == 1) Row("Cortesia da Oficina", "1 engrama de peça", ref y);
             int engrams = EngramBag.Instance.Items.Count;
@@ -79,7 +81,7 @@ namespace TesteFPS
             Color tint = color ?? kit.Style.Neutral;
             RectTransform row = HudUI.NewRect("Linha do relatório", canvas, new Vector2(Left, y));
             kit.NewText(row, label, new Vector2(-HalfWidth, 0f), 24, TextAnchor.MiddleLeft, color.HasValue).color = tint;
-            kit.NewText(row, value, new Vector2(HalfWidth, 0f), 25, TextAnchor.MiddleRight, true).color = tint;
+            kit.NewNumber(row, value, new Vector2(HalfWidth, 0f), 23, TextAnchor.MiddleRight).color = tint;
             HudUI.NewImage("Linha", row, null, kit.Style.Track, new Vector2(HalfWidth * 2f, 1f), new Vector2(0f, -21f));
             rowDelay += 0.13f;
             MenuFade.Play(row, rowDelay);
@@ -100,13 +102,13 @@ namespace TesteFPS
                 RectTransform row = HudUI.NewRect("Dano", canvas, new Vector2(Right, 236f - i * 46f));
                 RunProgress.Owned owned = FindSource(run.Progress, ranking[i].Key);
                 float share = ranking[i].Value / total;
-                Color tint = i == 0 ? kit.Style.Attention : kit.Style.Neutral;
+                Color tint = i == 0 ? kit.Style.Accent : kit.Style.Neutral;
                 bool weapon = ranking[i].Key == DamageSource.Rifle; // a arma principal usa o nome da que está equipada
                 string title = weapon ? Loadout.Equipped.WeaponData.title : owned != null ? owned.Title : "PROTOCOLOS E EFEITOS";
                 Sprite icon = weapon ? Loadout.Equipped.WeaponData.icon : owned != null ? owned.Icon : null;
                 if (icon != null) HudUI.NewImage("Ícone", row, icon, tint, Vector2.one * 30f, new Vector2(-HalfWidth + 15f, 4f)).preserveAspect = true;
                 kit.NewText(row, title, new Vector2(-HalfWidth + 42f, 5f), 22, TextAnchor.MiddleLeft).color = tint;
-                kit.NewText(row, Mathf.RoundToInt(share * 100f) + "%", new Vector2(HalfWidth, 5f), 24, TextAnchor.MiddleRight, true).color = tint;
+                kit.NewNumber(row, Mathf.RoundToInt(share * 100f) + "%", new Vector2(HalfWidth, 5f), 23, TextAnchor.MiddleRight).color = tint;
                 HudUI.NewBar("Parte", row, kit.Style.Track, tint, new Vector2(HalfWidth * 2f, 5f), new Vector2(0f, -17f)).rectTransform.anchorMax = new Vector2(share, 1f);
                 MenuFade.Play(row, 0.4f + i * 0.08f);
             }
@@ -133,7 +135,7 @@ namespace TesteFPS
                 lines.Add("E MAIS " + extra + ". VEJA NA ABA ORDENS");
             }
             for (int i = 0; i < lines.Count; i++)
-                kit.NewText(canvas, lines[i], new Vector2(Right - HalfWidth, -62f - i * 36f), 21, TextAnchor.MiddleLeft, true).color = kit.Style.Attention;
+                kit.NewText(canvas, lines[i], new Vector2(Right - HalfWidth, -62f - i * 36f), 21, TextAnchor.MiddleLeft, true).color = kit.Style.Accent;
         }
 
         // Um motivo para passar na base.
@@ -150,7 +152,7 @@ namespace TesteFPS
             }
             if (price == int.MaxValue) return;
             bool canPay = SaveSystem.Current.wallet >= price;
-            kit.NewText(canvas, "PRÓXIMA MELHORIA DO PILOTO:  " + PilotUpgrades.Of(best).title + ", " + Money(price) + (canPay ? "  (JÁ DÁ PARA COMPRAR)" : ""), new Vector2(0f, -262f), 21, TextAnchor.MiddleCenter).color = canPay ? kit.Style.Attention : kit.Style.Label;
+            kit.NewText(canvas, "PRÓXIMA MELHORIA DO PILOTO:  " + PilotUpgrades.Of(best).title + ", " + Money(price) + (canPay ? "  (JÁ DÁ PARA COMPRAR)" : ""), new Vector2(0f, -262f), 21, TextAnchor.MiddleCenter).color = canPay ? kit.Style.Accent : kit.Style.Label;
         }
 
         private IEnumerator Tick(float delay)

@@ -50,7 +50,7 @@ namespace TesteFPS
             }
             crew = new CrewLines(crewText.text);
             sinceRadio = radioGap;
-            label = new HudLabel("Dica", transform, style, new Vector2(0f, 250f), 24, false);
+            label = new HudLabel("Dica", transform, style, new Vector2(0f, 222f), 24, false);
         }
 
         private void LateUpdate()

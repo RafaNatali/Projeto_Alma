@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // Vida em cima da cabeça dos inimigos. O alvo da mira ganha ícone, nome, distância e barra maior.
+    // Vida em cima da cabeça dos inimigos. O alvo da mira ganha nome, distância e barra maior.
     // Dos outros, só quem acabou de apanhar mostra uma barra pequena, sem empilhar uma em cima da outra.
     [DefaultExecutionOrder(195)]
     public class EnemyHealthBars : MonoBehaviour
@@ -12,8 +12,7 @@ namespace TesteFPS
         private class Bar
         {
             public Enemy enemy;
-            public Image iconImage;
-            public RectTransform root, back, slot, plate, fill, trail, icon;
+            public RectTransform root, back, slot, plate, fill, trail;
             public CanvasGroup group;
             public Text nameText, distanceText;
             public float nameWidth;
@@ -32,8 +31,7 @@ namespace TesteFPS
         [SerializeField] private LayerMask worldMask = 1;
 
         private static readonly Vector2 HurtSize = new Vector2(48f, 5f);
-        private const float TargetBarHeight = 6f;
-        private const float IconSize = 24f;
+        private const float TargetBarHeight = 7f;
 
         private readonly Dictionary<Enemy, Bar> bars = new Dictionary<Enemy, Bar>(); // só de quem está mostrando
         private readonly Stack<Bar> spare = new Stack<Bar>();                          // guardadas para reaproveitar
@@ -88,7 +86,7 @@ namespace TesteFPS
 
         private bool Place(Enemy enemy, bool isTarget)
         {
-            Vector2 position = aim.ScreenOffset(enemy.HeadPoint) * HudUI.ScreenHeight + Vector2.up * (isTarget ? 42f : 16f);
+            Vector2 position = aim.ScreenOffset(enemy.HeadPoint) * HudUI.ScreenHeight + Vector2.up * (isTarget ? 50f : 16f);
             if (!isTarget && position.magnitude > reticleRadius) return false;
             Vector2 size = HurtSize;
             if (isTarget)
@@ -114,21 +112,20 @@ namespace TesteFPS
             return true;
         }
 
-        // Placa do alvo: ícone à esquerda, nome e distância em cima, barra embaixo.
+        // Placa do alvo: nome e distância em cima, barra embaixo.
         private void ShowDetails(Bar bar, Enemy enemy)
         {
             string distance = Mathf.RoundToInt(Vector3.Distance(Player.Instance.transform.position, enemy.Center)) + " m";
             if (bar.distanceText.text != distance) bar.distanceText.text = distance;
             if (bar.nameWidth <= 0f) bar.nameWidth = bar.nameText.preferredWidth;
 
-            float content = Mathf.Ceil(bar.nameWidth) + 58f; // espaço para "100 m"
-            Vector2 size = new Vector2(content + IconSize + 18f, 36f);
+            float content = Mathf.Max(206f, Mathf.Ceil(bar.nameWidth) + 84f); // espaço para "100 m"
+            Vector2 size = new Vector2(content + 28f, 52f);
             if (bar.plate.sizeDelta != size) bar.plate.sizeDelta = size;
-            float left = -size.x * 0.5f + IconSize + 12f;
-            bar.icon.anchoredPosition = new Vector2(-size.x * 0.5f + IconSize * 0.5f + 6f, 0f);
-            bar.nameText.rectTransform.anchoredPosition = new Vector2(left, 5f);
-            bar.distanceText.rectTransform.anchoredPosition = new Vector2(left + content, 5f);
-            SetBar(bar, new Vector2(left + content * 0.5f, -11f), new Vector2(content, TargetBarHeight));
+            float left = -content * 0.5f;
+            bar.nameText.rectTransform.anchoredPosition = new Vector2(left, 7f);
+            bar.distanceText.rectTransform.anchoredPosition = new Vector2(left + content, 7f);
+            SetBar(bar, new Vector2(0f, -15f), new Vector2(content, TargetBarHeight));
         }
 
         private static void SetBar(Bar bar, Vector2 position, Vector2 size)
@@ -145,9 +142,7 @@ namespace TesteFPS
             bars[enemy] = bar;
             bar.enemy = enemy;
             bar.shown = Time.time - enemy.LastDamageTime < 0.1f ? enemy.HealthBeforeHit : enemy.HealthNormalized;
-            bar.iconImage.sprite = enemy.Icon;
-            bar.iconImage.enabled = enemy.Icon != null;
-            bar.nameText.text = enemy.DisplayName;
+            bar.nameText.text = enemy.DisplayName.ToUpper(RunResultPanel.Culture);
             bar.nameWidth = 0f;
             bar.root.gameObject.SetActive(true);
             return bar;
@@ -159,11 +154,9 @@ namespace TesteFPS
             bar.group = bar.root.gameObject.AddComponent<CanvasGroup>();
             bar.group.alpha = 0f;
 
-            bar.plate = HudUI.NewImage("Placa", bar.root, null, style.Plate, Vector2.zero).rectTransform;
-            bar.iconImage = HudUI.NewImage("Ícone", bar.plate, null, style.Neutral, Vector2.one * IconSize);
-            bar.icon = bar.iconImage.rectTransform;
-            bar.nameText = HudUI.NewText(bar.plate, style.Regular, "", Vector2.zero, style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
-            bar.distanceText = HudUI.NewText(bar.plate, style.Regular, "", Vector2.zero, style.SmallText, TextAnchor.MiddleRight, style.Neutral);
+            bar.plate = HudUI.NewPlate("Placa", bar.root, style, Vector2.zero).rectTransform;
+            bar.nameText = HudUI.NewText(bar.plate, style.Bold, "", Vector2.zero, 24, TextAnchor.MiddleLeft, style.Neutral);
+            bar.distanceText = HudUI.NewText(bar.plate, style.Mono, "", Vector2.zero, 20, TextAnchor.MiddleRight, style.Neutral);
 
             bar.back = HudUI.NewImage("Fundo", bar.root, null, HudStyle.Fade(style.Plate, 0.8f), Vector2.zero).rectTransform;
             bar.slot = HudUI.NewRect("Barra", bar.root);

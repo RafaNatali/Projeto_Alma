@@ -121,6 +121,8 @@ namespace TesteFPS
 
             QualitySettings.vSyncCount = data.vsync ? 1 : 0;
             Application.targetFrameRate = data.fpsLimit > 0 ? data.fpsLimit : -1;
+            FilmFeature.LensStrength = data.film;
+            FilmFeature.Simple = data.quality == 0;
             ApplyQuality(data.quality);
         }
 
@@ -210,15 +212,48 @@ namespace TesteFPS
         // Escurece a tela inteira e impede cliques no que está atrás.
         public Image NewShade(Transform parent, float alpha)
         {
-            Image shade = HudUI.NewImage("Fundo", parent, null, new Color(0.02f, 0.03f, 0.05f, alpha), Vector2.zero);
+            Image shade = HudUI.NewImage("Fundo", parent, null, new Color(0.01f, 0.04f, 0.045f, alpha), Vector2.zero);
             shade.rectTransform.anchorMin = Vector2.zero;
             shade.rectTransform.anchorMax = Vector2.one;
             shade.raycastTarget = true;
             return shade;
         }
 
+        // A fonte dos títulos é estreita: um pouco maior ela ocupa o mesmo espaço e lê melhor.
         public Text NewText(Transform parent, string content, Vector2 position, int size, TextAnchor anchor, bool bold = false) =>
-            HudUI.NewText(parent, bold ? style.Bold : style.Regular, content, position, size, anchor, style.Neutral);
+            HudUI.NewText(parent, bold ? style.Bold : style.Regular, content, position, bold ? Mathf.RoundToInt(size * 1.15f) : size, anchor, style.Neutral);
+
+        public Text NewNumber(Transform parent, string content, Vector2 position, int size, TextAnchor anchor) =>
+            HudUI.NewText(parent, style.Mono, content, position, size, anchor, style.Neutral);
+
+        // Ação principal da tela: a única placa laranja.
+        public void Primary(Button button)
+        {
+            ColorBlock colors = button.colors;
+            colors.normalColor = colors.highlightedColor = style.Accent;
+            button.colors = colors;
+            button.GetComponentInChildren<Text>().color = style.Ink;
+        }
+
+        // Botão que apaga, vende ou abandona: texto vermelho, e placa vermelha quando escolhido.
+        public void Warn(Button button)
+        {
+            button.GetComponentInChildren<Text>().color = style.DangerText;
+            ColorBlock colors = button.colors;
+            colors.selectedColor = style.Danger;
+            button.colors = colors;
+        }
+
+        // Placa grande, com muita coisa colorida dentro: quando escolhida só acende o contorno, sem inverter.
+        public void KeepColors(Button button, Color selected)
+        {
+            ColorBlock colors = button.colors;
+            colors.selectedColor = selected;
+            button.colors = colors;
+            button.GetComponent<MenuHover>().KeepsColors = true;
+        }
+
+        public Color SoftSelection => HudStyle.Fade(Color.Lerp(style.Ink, style.Focus, 0.22f), 0.94f);
 
         public Button NewButton(Transform parent, string label, Vector2 position, Vector2 size, Action onClick, TextAnchor anchor = TextAnchor.MiddleCenter)
         {
@@ -247,12 +282,12 @@ namespace TesteFPS
         {
             Image row = NewPlate(parent, label, position, new Vector2(width, 54f));
             NewText(row.transform, label, new Vector2(-width * 0.5f + 24f, 0f), 24, TextAnchor.MiddleLeft);
-            Text number = NewText(row.transform, format(value), new Vector2(width * 0.5f - 24f, 0f), 24, TextAnchor.MiddleRight, true);
+            Text number = NewNumber(row.transform, format(value), new Vector2(width * 0.5f - 24f, 0f), 24, TextAnchor.MiddleRight);
 
             // Área clicável mais alta que a barra desenhada.
             Image area = HudUI.NewImage("Barra", row.transform, null, Color.clear, new Vector2(330f, 44f), new Vector2(width * 0.5f - 310f, 0f));
             area.raycastTarget = true;
-            Image fill = HudUI.NewBar("Trilho", area.transform, style.Track, style.Neutral, new Vector2(330f, 8f), Vector2.zero);
+            Image fill = HudUI.NewBar("Trilho", area.transform, style.Track, style.Focus, new Vector2(330f, 12f), Vector2.zero);
             Slider slider = area.gameObject.AddComponent<Slider>();
             Setup(slider, row, row.gameObject);
             slider.fillRect = fill.rectTransform;
@@ -284,7 +319,8 @@ namespace TesteFPS
 
         private Image NewPlate(Transform parent, string label, Vector2 position, Vector2 size)
         {
-            Image plate = HudUI.NewImage(label, parent, null, Color.white, size, position);
+            Image plate = HudUI.NewPlate(label, parent, style, size, position);
+            plate.color = Color.white; // quem dá a cor é o estado do botão
             plate.raycastTarget = true;
             return plate;
         }
@@ -295,8 +331,8 @@ namespace TesteFPS
             ColorBlock colors = selectable.colors;
             colors.normalColor = style.Plate;
             colors.highlightedColor = colors.normalColor; // passar o mouse já seleciona: só a seleção muda de cor
-            colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f);
-            colors.pressedColor = new Color(0.4f, 0.48f, 0.55f, 1f);
+            colors.selectedColor = style.Focus;
+            colors.pressedColor = Color.Lerp(style.Focus, Color.white, 0.5f);
             colors.disabledColor = HudStyle.Fade(style.Plate, 0.4f);
             colors.fadeDuration = 0.06f;
             selectable.colors = colors;

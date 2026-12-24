@@ -27,6 +27,47 @@ namespace TesteFPS
             return image;
         }
 
+        // Placa com os cantos cortados e contorno fino. É o fundo de quase tudo na interface.
+        public static CutPlate NewPlate(string label, Transform parent, HudStyle style, Vector2 size, Vector2 position = default)
+        {
+            CutPlate plate = NewCut(label, parent, style.Plate);
+            plate.rectTransform.sizeDelta = size;
+            plate.rectTransform.anchoredPosition = position;
+            AddLine(plate.transform, style.Line);
+            return plate;
+        }
+
+        // Contorno que acompanha o tamanho da placa.
+        public static CutPlate AddLine(Transform plate, Color color, float width = 1.5f)
+        {
+            CutPlate line = NewCut("Contorno", plate, color);
+            line.LineWidth = width;
+            line.rectTransform.anchorMin = Vector2.zero;
+            line.rectTransform.anchorMax = Vector2.one;
+            line.rectTransform.sizeDelta = Vector2.zero;
+            return line;
+        }
+
+        private static CutPlate NewCut(string label, Transform parent, Color color)
+        {
+            CutPlate cut = NewRect(label, parent).gameObject.AddComponent<CutPlate>();
+            cut.color = color;
+            cut.raycastTarget = false;
+            return cut;
+        }
+
+        // Cabeçalho "S01 PÁTIO": código escuro num bloco laranja e o nome ao lado. left = canto esquerdo, no meio da altura.
+        public static void NewCode(Transform parent, HudStyle style, string code, string title, Vector2 left, float height)
+        {
+            int size = Mathf.RoundToInt(height * 0.64f);
+            Image block = NewImage("Código", parent, null, style.Accent, Vector2.zero, left);
+            Text text = NewText(block.transform, style.Bold, code, Vector2.zero, size, TextAnchor.MiddleCenter, style.Ink);
+            float width = text.preferredWidth + height * 0.5f;
+            block.rectTransform.pivot = new Vector2(0f, 0.5f);
+            block.rectTransform.sizeDelta = new Vector2(width, height);
+            NewText(parent, style.Bold, title, left + Vector2.right * (width + height * 0.28f), size, TextAnchor.MiddleLeft, style.Neutral);
+        }
+
         // Barra que enche da esquerda para a direita. Devolve a imagem do valor; quem usa muda o anchorMax.x.
         public static Image NewBar(string label, Transform parent, Color track, Color color, Vector2 size, Vector2 position)
         {

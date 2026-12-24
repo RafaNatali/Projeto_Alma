@@ -33,6 +33,8 @@ namespace TesteFPS
         public bool IsOpen => root != null && root.gameObject.activeSelf;
 
         private static readonly string[] TabNames = { "HANGAR", "OFICINA", "PILOTO", "PONTE", "ORDENS" };
+        private static readonly string[] TabCodes = { "BAY-01", "WK-02", "PL-04", "BR-03", "OR-05" }; // salas da nave
+        private readonly Image[] tabMarks = new Image[5];
         private RectTransform root;
         private readonly Button[] tabs = new Button[5];
         private readonly BaseTab[] pages = { new HangarTab(), new WorkshopTab(), new PilotTab(), new BridgeTab(), new OrdersTab() };
@@ -43,14 +45,10 @@ namespace TesteFPS
         [Tooltip("Vida do mecha sem peças, igual à do prefab do jogador.")]
         [SerializeField] private float baseHealth = 200f;
         public float BaseHealth => baseHealth;
-        [Tooltip("Quanto o mecha vai para a direita para não ficar atrás dos painéis (m).")]
-        [SerializeField] private float mechaShift = 0.9f;
-
-        private float shift;
         private Action onClose;
         private Action<Action> openContracts;
         private int openedFrame; // o mesmo Esc que fecha a tela de contratos não pode fechar a base
-        [Tooltip("Interior da nave que aparece atrás da aba OFICINA.")]
+        [Tooltip("Interior da nave que aparece atrás da base.")]
         [SerializeField] private ShipInterior ship;
         public ShipInterior Ship => ship;
         public bool ShowsShip => ship.IsShown;
@@ -90,18 +88,21 @@ namespace TesteFPS
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                tabs[i] = Kit.NewButton(root, TabNames[i], new Vector2(-800f + i * 232f, 470f), new Vector2(222f, 60f), () => ShowPage(index));
+                tabs[i] = Kit.NewButton(root, TabNames[i], new Vector2(-800f + i * 232f, 470f), new Vector2(226f, 64f), () => ShowPage(index), TextAnchor.MiddleLeft);
+                tabs[i].GetComponentInChildren<Text>().rectTransform.anchoredPosition = new Vector2(-22f, 0f);
+                Kit.NewNumber(tabs[i].transform, TabCodes[i], new Vector2(-102f, 0f), 18, TextAnchor.MiddleLeft).color = Kit.Style.Label;
+                tabMarks[i] = HudUI.NewImage("Aba aberta", tabs[i].transform, null, Kit.Style.Accent, new Vector2(204f, 6f), new Vector2(9f, -29f));
             }
-            RectTransform money = HudUI.NewImage("Dinheiro", root, null, Kit.Style.Plate, new Vector2(560f, 60f), new Vector2(660f, 470f)).rectTransform;
+            RectTransform money = HudUI.NewPlate("Dinheiro", root, Kit.Style, new Vector2(560f, 64f), new Vector2(660f, 470f)).rectTransform;
             HudUI.NewImage("Ícone", money, neferiumIcon, Kit.Style.Neutral, Vector2.one * 34f, new Vector2(-250f, 0f)).preserveAspect = true;
-            wallet = Kit.NewText(money, "", new Vector2(-222f, 0f), 26, TextAnchor.MiddleLeft, true);
-            debt = Kit.NewText(money, "", new Vector2(264f, 0f), 22, TextAnchor.MiddleRight);
-            debt.color = Kit.Style.Label;
+            wallet = Kit.NewNumber(money, "", new Vector2(-222f, 0f), 25, TextAnchor.MiddleLeft);
+            debt = Kit.NewNumber(money, "", new Vector2(258f, 0f), 22, TextAnchor.MiddleRight);
+            debt.color = Kit.Style.Accent;
 
-            RectTransform talk = HudUI.NewImage("Fala", root, null, Kit.Style.Plate, new Vector2(1000f, 96f), new Vector2(-410f, -470f)).rectTransform;
-            speaker = Kit.NewText(talk, "", new Vector2(-476f, 26f), 20, TextAnchor.MiddleLeft, true);
-            speaker.color = Kit.Style.Attention;
-            line = Kit.NewText(talk, "", new Vector2(-476f, -12f), 22, TextAnchor.MiddleLeft);
+            RectTransform talk = HudUI.NewPlate("Fala", root, Kit.Style, new Vector2(1000f, 100f), new Vector2(-410f, -470f)).rectTransform;
+            speaker = Kit.NewText(talk, "", new Vector2(-476f, 32f), 20, TextAnchor.MiddleLeft, true);
+            speaker.color = Kit.Style.Accent;
+            line = Kit.NewText(talk, "", new Vector2(-476f, -14f), 20, TextAnchor.MiddleLeft);
             line.horizontalOverflow = HorizontalWrapMode.Wrap;
             line.rectTransform.sizeDelta = new Vector2(952f, 60f);
             Kit.NewButton(root, "VOLTAR", new Vector2(250f, -452f), new Vector2(280f, 72f), Close);
@@ -127,9 +128,9 @@ namespace TesteFPS
             }
             page = index;
             mecha.Show();
-            for (int i = 0; i < tabs.Length; i++) tabs[i].GetComponentInChildren<Text>().color = i == page ? Kit.Style.Attention : Kit.Style.Neutral;
-            ship.Show(pages[page] is WorkshopTab);
-            Kit.PlaceToast(ship.IsShown ? MenuToast.Normal : MenuToast.OverMecha);
+            for (int i = 0; i < tabs.Length; i++) tabMarks[i].enabled = i == page;
+            ship.Show(true);
+            Kit.PlaceToast(pages[page] is WorkshopTab ? MenuToast.Normal : MenuToast.OverMecha);
             pages[page].Enter();
             if (pages[page] is PilotTab && !saidPilot)
             {
@@ -153,8 +154,8 @@ namespace TesteFPS
             ShowMoney();
             wallet.color = SaveSystem.Failed ? Kit.Style.DangerText : Kit.Style.Neutral;
             int fresh = save.items.FindAll(item => item.isNew).Count;
-            tabs[0].GetComponentInChildren<Text>().text = TabNames[0] + Badge(fresh, fresh == 1 ? "NOVO" : "NOVOS");
-            tabs[1].GetComponentInChildren<Text>().text = TabNames[1] + Badge(save.engrams.Count, "");
+            tabs[0].GetComponentInChildren<Text>().text = TabNames[0] + Badge(fresh);
+            tabs[1].GetComponentInChildren<Text>().text = TabNames[1] + Badge(save.engrams.Count);
             pages[page].Draw(this);
             if (enterAnimated) MenuFade.Play(Content);
             enterAnimated = false;
@@ -163,7 +164,7 @@ namespace TesteFPS
             lastSelected = null;
         }
 
-        private static string Badge(int count, string word) => count == 0 ? "" : "  <size=18><color=#FFC857>" + count + (word == "" ? "" : " " + word) + "</color></size>";
+        private static string Badge(int count) => count == 0 ? "" : "  <size=22><color=#FF8A4C>" + count + "</color></size>";
 
         private void ShowMoney()
         {
@@ -183,12 +184,6 @@ namespace TesteFPS
 
         private void Update()
         {
-            float target = IsOpen ? mechaShift : 0f;
-            if (!ship.IsShown && !Mathf.Approximately(shift, target)) // na nave quem põe o mecha no lugar é o ShipInterior
-            {
-                shift = Mathf.MoveTowards(shift, target, Time.deltaTime * 4f);
-                mecha.transform.localPosition = Vector3.right * shift;
-            }
             if (!IsOpen || GameSession.IsLoading || openedFrame == Time.frameCount) return;
             CountMoney();
             int step = MenuKit.TabStep;
@@ -248,7 +243,7 @@ namespace TesteFPS
         // ---------- Peças de tela usadas pelas abas ----------
 
         public RectTransform Panel(string label, Vector2 position, Vector2 size) =>
-            HudUI.NewImage(label, Content, null, Kit.Style.Plate, size, position).rectTransform;
+            HudUI.NewPlate(label, Content, Kit.Style, size, position).rectTransform;
 
         // Linha de um item: faixa da raridade, ícone, nome e o que ele é.
         public Button ItemRow(Transform parent, ItemInstance item, string title, string detail, Sprite icon, Vector2 position, Vector2 size, Action onClick)

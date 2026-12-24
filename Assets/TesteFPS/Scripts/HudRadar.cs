@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // Mapa e contagem de abates. Em 3ª pessoa fica grande, em cima à esquerda. No cockpit fica menor, em cima à direita.
+    // Placa do lugar com os abates, e o mapa. Em 3ª pessoa o mapa fica grande, embaixo da placa. No cockpit fica menor, à direita.
     // Em cima = para onde a câmera olha.
     [DefaultExecutionOrder(200)]
     public class HudRadar : MonoBehaviour
@@ -19,8 +19,8 @@ namespace TesteFPS
 
         private const float Radius = 100f;
         private RadarDots dots;
-        private RectTransform map, kills;
-        private Text killsText;
+        private RectTransform map;
+        private Text killsText, killsLabel;
         private Image skullImage;
         private float killPop;
         private int shownKills = -1;
@@ -28,30 +28,32 @@ namespace TesteFPS
         private void Start()
         {
             map = HudUI.NewRect("Mapa", cockpitHud.RadarSlot);
-            HudUI.NewArc("Fundo", map, HudStyle.Fade(style.Plate, 0.55f), Radius * 0.5f, Radius, 0f, 360f);
+            HudUI.NewArc("Fundo", map, style.Plate, Radius * 0.5f, Radius, 0f, 360f);
             HudUI.NewArc("Borda", map, HudStyle.Fade(style.Neutral, 0.9f), Radius, 2.5f, 0f, 360f);
             HudUI.NewArc("Meio", map, HudStyle.Fade(style.Neutral, 0.25f), Radius * 0.5f, 1.5f, 0f, 360f);
-            HudUI.NewArc("Frente", map, style.Neutral, Radius + 8f, 5f, 60f, 60f);
             HudUI.NewArc("Eu", map, style.Neutral, 2f, 4f, 0f, 360f);
 
             dots = HudUI.NewRect("Pontos", map).gameObject.AddComponent<RadarDots>();
             dots.raycastTarget = false;
 
-            kills = HudUI.NewImage("Abates", cockpitHud.RadarSlot, null, style.Plate, new Vector2(84f, 30f)).rectTransform;
-            skullImage = HudUI.NewImage("Caveira", kills, skull, style.Label, Vector2.one * 20f, new Vector2(-22f, 0f));
-            killsText = HudUI.NewText(kills, style.Bold, "", new Vector2(-4f, 0f), style.NumberText, TextAnchor.MiddleLeft, style.Neutral);
+            RectTransform sector = cockpitHud.SectorSlot;
+            bool run = RunController.IsRunning;
+            HudUI.NewCode(sector, style, run ? "S01" : "T01", run ? "PÁTIO" : "TREINO", new Vector2(-154f, 19f), 56f);
+            HudUI.NewImage("Linha", sector, null, style.Line, new Vector2(308f, 1.5f), new Vector2(0f, -9f));
+            skullImage = HudUI.NewImage("Caveira", sector, skull, style.Neutral, Vector2.one * 24f, new Vector2(-118f, -28f));
+            killsText = HudUI.NewText(sector, style.Mono, "", new Vector2(-96f, -28f), 24, TextAnchor.MiddleLeft, style.Neutral);
+            killsLabel = HudUI.NewText(sector, style.Regular, "abates", new Vector2(-60f, -28f), 20, TextAnchor.MiddleLeft, style.Label);
         }
 
         private void LateUpdate()
         {
-            // Só o mapa muda de tamanho: a contagem de abates continua legível nos dois modos.
             float scale = ViewModeController.Instance.ShowsCockpit ? cockpitScale : 1f;
             map.localScale = Vector3.one * scale;
-            kills.anchoredPosition = new Vector2(0f, -Radius * scale - 26f);
 
             float yaw = Camera.main.transform.eulerAngles.y;
             Vector3 origin = Player.Instance.transform.position;
             dots.Clear();
+            dots.Add(new Vector2(0f, Radius - 14f), 9f, style.Neutral, 3); // para onde a câmera olha
             foreach (Enemy enemy in Enemy.Active)
             {
                 Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (enemy.Center - origin);
@@ -63,7 +65,7 @@ namespace TesteFPS
                     continue;
                 }
                 // Fora do alcance: só um ponto fraco na borda, para saber o lado sem encher o mapa.
-                dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 5f : 3.5f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f));
+                dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 6f : 4f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f), 4);
             }
             if (RunController.IsRunning) foreach (RunCrate crate in RunController.Instance.Crates) AddSpot(crate.transform.position, yaw, range, 8f, style.Attention);
             if (ArenaDirector.Instance != null) foreach (ArenaPlace place in ArenaDirector.Instance.Places) 
@@ -85,7 +87,8 @@ namespace TesteFPS
             {
                 if (shownKills >= 0 && spawner.Kills > shownKills) killPop = 1f;
                 shownKills = spawner.Kills;
-                killsText.text = shownKills.ToString();
+                killsText.text = shownKills.ToString("N0", RunResultPanel.Culture);
+                killsLabel.rectTransform.anchoredPosition = new Vector2(-88f + killsText.preferredWidth, -28f);
             }
             killPop = Mathf.MoveTowards(killPop, 0f, Time.unscaledDeltaTime / 0.25f);
             skullImage.rectTransform.localScale = Vector3.one * (1f + killPop * 0.25f);

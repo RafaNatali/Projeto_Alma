@@ -1,12 +1,23 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace TesteFPS
 {
-    // Interior da nave atrás da aba OFICINA, visto de cima: o mecha deitado no berço BAY-01 e a oficina WK-02.
+    // Interior da nave atrás da base. Cada aba é um lugar: berço BAY-01, oficina WK-02, ala do piloto PL-04, ponte BR-03 e ordens OR-05.
     // Aparecer troca a luz, a névoa e a câmera do menu. Sumir devolve tudo como estava.
     public class ShipInterior : MonoBehaviour
     {
-        public enum View { Geral, Bancada, Mecha }
+        public enum View { Mecha, Sensores, Nucleo, Asas, Pernas, Arma, Oficina, Bancada, Resultado, Piloto, Ponte, Ordens }
+
+        [System.Serializable]
+        public struct Place
+        {
+            [Tooltip("Onde a câmera para e para onde olha. Mova na cena para mudar o enquadramento.")]
+            public Transform camera;
+            [Tooltip("Distância do que fica nítido (m). O resto desfoca.")]
+            public float focus;
+        }
 
         [Header("Cena do menu")]
         [SerializeField] private Camera view;
@@ -20,12 +31,14 @@ namespace TesteFPS
         [SerializeField] private GameObject ship;
         [Tooltip("Pés do mecha no berço, topo do berço e um ponto à frente do peito.")]
         [SerializeField] private Transform cradle, cradleTop, cradleFront;
-        [SerializeField] private Transform bench;
-        [Tooltip("De onde a câmera olha e o ponto que ela olha na vista geral.")]
-        [SerializeField] private Transform eye, center;
+        [Tooltip("Uma câmera para cada vista, na ordem do enum View.")]
+        [SerializeField] private Place[] places;
+        [SerializeField] private float fieldOfView = 38f;
+        [Tooltip("Volume da nave: é nele que o foco da câmera anda.")]
+        [SerializeField] private Volume volume;
         [SerializeField] private Color ambient = new Color(0.1f, 0.14f, 0.16f);
         [Tooltip("Quanto a câmera leva para ir de uma vista à outra (s).")]
-        [SerializeField] private float moveTime = 0.35f;
+        [SerializeField] private float moveTime = 0.45f;
 
         [Header("Vida")]
         [Tooltip("Luzes da solda. Piscam.")]
@@ -39,12 +52,14 @@ namespace TesteFPS
 
         public bool IsShown { get; private set; }
 
-        private Vector3 cameraHome, mechaHome, target, speed;
+        private Place target;
+        private DepthOfField lens;
+        private Vector3 cameraHome, mechaHome, speed;
         private Quaternion cameraHomeTurn, mechaHomeTurn;
         private float homeFov;
         private CameraClearFlags homeClear;
         private bool homeFog;
-        private UnityEngine.Rendering.AmbientMode homeAmbient;
+        private AmbientMode homeAmbient;
         private float homeReflection;
 
         private void Awake() => ship.SetActive(false);
@@ -72,20 +87,22 @@ namespace TesteFPS
             homeReflection = RenderSettings.reflectionIntensity;
 
             RenderSettings.fog = false;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = ambient;
             RenderSettings.reflectionIntensity = 0.25f;
             view.clearFlags = CameraClearFlags.SolidColor;
             view.backgroundColor = new Color(0.01f, 0.015f, 0.02f);
-            view.transform.rotation = Quaternion.LookRotation(center.position - eye.position);
 
             // Deitado: os pés no fim do berço e o peito para cima.
             Vector3 up = (cradleTop.position - cradle.position).normalized;
             mecha.SetPositionAndRotation(cradle.position, Quaternion.LookRotation(cradleFront.position - cradle.position, up));
             mechaAnimator.speed = 0f; // desligado
             ShowEngram(null);
-            LookAt(View.Geral);
-            view.transform.position = target;
+            volume.profile.TryGet(out lens); // cópia só desta cena: o arquivo do Volume não muda
+            LookAt(View.Mecha);
+            view.fieldOfView = fieldOfView;
+            view.transform.SetPositionAndRotation(target.camera.position, target.camera.rotation);
+            if (lens != null) lens.focusDistance.value = target.focus;
         }
 
         private void Leave()
@@ -100,20 +117,8 @@ namespace TesteFPS
             mechaAnimator.speed = 1f;
         }
 
-        // Em todas as vistas a câmera olha para o mesmo lado: só anda e chega perto.
-        public void LookAt(View place)
-        {
-            if (place == View.Bancada) Frame(bench.position, 7.5f, 1.35f, 0f);
-            else if (place == View.Mecha) Frame(Vector3.Lerp(cradle.position, cradleTop.position, 0.55f), 10f, 1.8f, 0f);
-            else Frame(center.position, (center.position - eye.position).magnitude, 0f, 1.6f);
-        }
-
-        // left e down: quanto a cena vai para a direita e para cima, para não ficar atrás dos painéis (m).
-        private void Frame(Vector3 point, float distance, float left, float down)
-        {
-            Transform cam = view.transform;
-            target = point - cam.forward * distance - cam.right * left - cam.up * down;
-        }
+        // A câmera vai andando até o lugar.
+        public void LookAt(View place) => target = places[(int)place];
 
         // null = bancada vazia.
         public void ShowEngram(Rarity? rarity)
@@ -128,8 +133,11 @@ namespace TesteFPS
         private void Update()
         {
             if (!IsShown) return;
-            view.fieldOfView = 38f;
-            view.transform.position = Vector3.SmoothDamp(view.transform.position, target, ref speed, moveTime);
+            Transform cam = view.transform;
+            cam.position = Vector3.SmoothDamp(cam.position, target.camera.position, ref speed, moveTime);
+            float step = 1f - Mathf.Exp(-Time.deltaTime * 2.2f / moveTime);
+            cam.rotation = Quaternion.Slerp(cam.rotation, target.camera.rotation, step);
+            if (lens != null) lens.focusDistance.value = Mathf.Lerp(lens.focusDistance.value, target.focus, step);
             engram.Rotate(0f, 40f * Time.deltaTime, 0f, Space.World);
             // Solda: rajadas de luz com pausas.
             for (int i = 0; i < welding.Length; i++)

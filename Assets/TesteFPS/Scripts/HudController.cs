@@ -99,10 +99,10 @@ namespace TesteFPS
             target = NewIcon("Alvo", targetMarker, 58f);
             candidateRing = HudUI.NewArc("Marcando", root, style.Attention, 32f, 3f, 90f, -360f, 0.6f);
 
-            warning = new HudLabel("Aviso", root, style, Vector2.zero, style.NumberText, true);
-            notice = new HudLabel("Notícia", root, style, new Vector2(0f, 330f), 26, true);
-            lockLabel = new HudLabel("Mísseis marcados", root, style, Vector2.zero, style.NumberText, true);
-            help = new HudLabel("Ajuda", root, style, new Vector2(0f, -410f), style.SmallText, false);
+            warning = new HudLabel("Aviso", root, style, Vector2.zero, 30, true);
+            notice = new HudLabel("Notícia", root, style, new Vector2(0f, 276f), 28, true);
+            lockLabel = new HudLabel("Mísseis marcados", root, style, Vector2.zero, 28, true);
+            help = new HudLabel("Ajuda", root, style, new Vector2(0f, -396f), style.SmallText, false);
             help.rect.sizeDelta = new Vector2(0f, 60f);
         }
 
@@ -218,7 +218,7 @@ namespace TesteFPS
             missileCircle.enabled = missiles.IsLocking;
             missileCircle.Set(radius, 1f);
             lockLabel.Set(missiles.IsLocking ? "MÍSSEIS  " + missiles.Locks.Count + " / " + missiles.MaxLocks : "", style.Attention);
-            lockLabel.rect.anchoredPosition = new Vector2(0f, radius);
+            lockLabel.rect.anchoredPosition = new Vector2(0f, Mathf.Min(radius, 350f)); // nunca em cima da barra de vida
 
             bool marking = missiles.IsLocking && missiles.Candidate != null;
             candidateRing.enabled = marking;
@@ -348,7 +348,7 @@ namespace TesteFPS
             if (armorNotice > 0f && !PlayerHealth.IsDead) warning.Set("VIDA CRÍTICA", style.Neutral, 1f, true);
             else if (weapons.IsOverheated) warning.Set("SUPERAQUECIDA", style.Neutral, 1f, true);
             else warning.Set(energyDenied > 0f ? "SEM ENERGIA" : "", style.Attention);
-            warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 30f);
+            warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 38f);
 
             if (PlayerHealth.IsDead) notice.Set("MECHA DESTRUÍDO", style.Neutral, 1f, true);
             else notice.Set(combatNotice <= 0f ? "" : spawner.InCombat ? "COMBATE INICIADO" : "MODO TREINO", style.Neutral);

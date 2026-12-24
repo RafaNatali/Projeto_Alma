@@ -31,7 +31,7 @@ namespace TesteFPS
             for (int g = 0; g < Groups.Length; g++)
             {
                 int slots = Slots(progress, Groups[g]), used = 0;
-                HudUI.AddEdge(HudUI.NewText(content, MenuKit.Instance.Style.Bold, Names[g], new Vector2(x + (slots - 1) * Step * 0.5f, 40f), 18, TextAnchor.MiddleCenter, MenuKit.Instance.Style.Label), 1f);
+                HudUI.AddEdge(HudUI.NewText(content, MenuKit.Instance.Style.Bold, Names[g], new Vector2(x + (slots - 1) * Step * 0.5f, 42f), 20, TextAnchor.MiddleCenter, MenuKit.Instance.Style.Label), 1f);
                 foreach (RunProgress.Owned item in progress.Upgrades)
                     if (item.data.category == Groups[g]) Slot(item, x + used++ * Step);
                 for (; used < slots; used++) Slot(null, x + used * Step);
@@ -44,14 +44,15 @@ namespace TesteFPS
         private void Slot(RunProgress.Owned item, float x)
         {
             HudStyle style = MenuKit.Instance.Style;
-            Image plate = HudUI.NewImage("Vaga", content, null, item == null ? HudStyle.Fade(style.Neutral, 0.14f) : style.Plate, Vector2.one * Size, new Vector2(x, 0f));
+            CutPlate plate = HudUI.NewPlate("Vaga", content, style, Vector2.one * Size, new Vector2(x, 0f));
+            if (item == null) plate.color = HudStyle.Fade(style.Plate, 0.35f);
             if (item == null) return;
-            HudUI.NewImage("Ícone", plate.transform, item.Icon, item.evolved ? style.Attention : style.Neutral, Vector2.one * 36f, new Vector2(0f, 4f)).preserveAspect = true;
+            HudUI.NewImage("Ícone", plate.transform, item.Icon, item.evolved ? style.Accent : style.Neutral, Vector2.one * 36f, new Vector2(0f, 4f)).preserveAspect = true;
             if (item.data.maxLevel > 1)
                 for (int i = 0; i < item.data.maxLevel; i++)
-                    HudUI.NewImage("Nível", plate.transform, null, i < item.level ? style.Attention : style.Track, new Vector2(7f, 4f), new Vector2((i - (item.data.maxLevel - 1) * 0.5f) * 9f, -20f));
+                    HudUI.NewImage("Nível", plate.transform, null, i < item.level ? style.Focus : style.Track, new Vector2(7f, 4f), new Vector2((i - (item.data.maxLevel - 1) * 0.5f) * 9f, -20f));
             Outline border = plate.gameObject.AddComponent<Outline>();
-            border.effectColor = style.Attention;
+            border.effectColor = style.Accent;
             border.effectDistance = new Vector2(3f, -3f);
             border.enabled = false;
             borders[item.data.kind] = border;

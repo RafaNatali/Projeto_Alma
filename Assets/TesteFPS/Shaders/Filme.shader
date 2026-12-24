@@ -1,0 +1,228 @@
+// Visual de anime dos anos 90. Cada Pass é uma etapa do FilmFeature.cs, na mesma ordem dos números de lá.
+Shader "Hidden/TesteFPS/Filme"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+        Cull Off ZWrite Off ZTest Always
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
+
+        TEXTURE2D_X(_ActorMask);
+        float4 _LineData;   // grossura, força, distância, semente do tremor
+        half4 _LineColor;
+        float4 _HaloData;   // força, limiar
+        half4 _HaloTint;
+        float4 _LensData;   // separação de cores, desfoque, grão, quadro do grão
+
+        float Hash(float2 p)
+        {
+            float3 q = frac(float3(p.xyx) * 0.1031);
+            q += dot(q, q.yzx + 33.33);
+            return frac((q.x + q.y) * q.z);
+        }
+
+        // Ruído suave: usado para a linha afinar e falhar um pouco.
+        float SmoothNoise(float2 p)
+        {
+            float2 i = floor(p), f = frac(p);
+            f = f * f * (3 - 2 * f);
+            return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+        }
+
+        half3 Read(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb; }
+
+        half3 Blur(float2 uv, float2 direction)
+        {
+            const float weights[7] = { 0.137, 0.129, 0.109, 0.082, 0.056, 0.034, 0.0215 };
+            half3 sum = Read(uv) * weights[0];
+            for (int i = 1; i < 7; i++) sum += (Read(uv + direction * i * 1.6) + Read(uv - direction * i * 1.6)) * weights[i];
+            return sum;
+        }
+        ENDHLSL
+
+        Pass // 0: máscara. Desenha os atores de branco onde eles não estão escondidos.
+        {
+            Name "Mascara"
+            ZTest LEqual
+            Offset -1, -1
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex MaskVert
+            #pragma fragment MaskFrag
+            #pragma multi_compile_instancing
+            struct MaskInput { float4 position : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            float4 MaskVert(MaskInput input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformObjectToHClip(input.position.xyz);
+            }
+            half4 MaskFrag() : SV_Target { return 1; }
+            ENDHLSL
+        }
+
+        Pass // 1: contorno
+        {
+            Name "Contorno"
+            Blend SrcAlpha OneMinusSrcAlpha
+            ColorMask RGB
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+
+            half Mask(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_ActorMask, sampler_PointClamp, uv, 0).r; }
+            float Eye(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float2 uv = input.texcoord;
+                float noise = SmoothNoise(uv * _ScreenParams.xy / 9 + _LineData.w);
+                float2 step = _LineData.x * lerp(0.7, 1.15, noise) / _ScreenParams.xy;
+                const float2 sides[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
+
+                half here = Mask(uv);
+                half around = here;
+                float2 near[4];
+                for (int i = 0; i < 4; i++)
+                {
+                    near[i] = uv + sides[i] * step;
+                    around = max(around, Mask(near[i]));
+                }
+                if (around < 0.5) return 0; // longe de qualquer ator: nada a fazer
+
+                float depth = Eye(uv);
+                float3 normal = SampleSceneNormals(uv);
+                half outer = 0, inner = 0;
+                float closest = depth;
+                for (int k = 0; k < 4; k++)
+                {
+                    half actor = Mask(near[k]);
+                    float other = Eye(near[k]);
+                    // Silhueta: o vizinho é um ator e está na frente deste ponto.
+                    if (actor > 0.5 && depth - other > 0.12 + other * 0.012)
+                    {
+                        outer = 1;
+                        closest = min(closest, other);
+                    }
+                    // Quina: dois pontos do mesmo ator virados para lados bem diferentes.
+                    else if (actor > 0.5 && here > 0.5 && abs(depth - other) < 0.3)
+                        inner = max(inner, smoothstep(0.55, 0.2, dot(normal, SampleSceneNormals(near[k]))));
+                }
+                half ink = max(outer, inner * 0.55);
+                ink *= lerp(1, smoothstep(0.12, 0.3, noise), 0.6);                       // pequenas falhas no traço
+                ink *= 1 - smoothstep(_LineData.z * 0.35, _LineData.z, closest);          // some de longe
+                return half4(_LineColor.rgb, ink * _LineData.y);
+            }
+            ENDHLSL
+        }
+
+        Pass // 2: separa as partes claras
+        {
+            Name "Claros"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target
+            {
+                float2 texel = 2 / _ScreenParams.xy;
+                half3 sum = 0;
+                float total = 0;
+                for (int x = -1; x <= 1; x += 2)
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        half3 color = min(Read(input.texcoord + float2(x, y) * texel), 12);
+                        half light = Max3(color.r, color.g, color.b);
+                        half weight = 1 / (1 + light); // um ponto minúsculo muito claro não pisca
+                        sum += color * saturate((light - _HaloData.y) / max(light, 0.001)) * weight;
+                        total += weight;
+                    }
+                return half4(sum / total, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass // 3
+        {
+            Name "Borrar X"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target { return half4(Blur(input.texcoord, float2(8 / _ScreenParams.x, 0)), 1); }
+            ENDHLSL
+        }
+
+        Pass // 4
+        {
+            Name "Borrar Y"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target { return half4(Blur(input.texcoord, float2(0, 8 / _ScreenParams.y)), 1); }
+            ENDHLSL
+        }
+
+        Pass // 5: soma o halo tingido
+        {
+            Name "Halo"
+            Blend One One
+            ColorMask RGB
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target
+            {
+                half3 color = Read(input.texcoord);
+                // Na película é a camada vermelha que espalha: a força vem do brilho, a cor vem do tom quente.
+                half light = Max3(color.r, color.g, color.b);
+                return half4(lerp(color, light * _HaloTint.rgb, 0.8) * _HaloData.x, 0);
+            }
+            ENDHLSL
+        }
+
+        Pass // 6: lente e película
+        {
+            Name "Lente"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target
+            {
+                float2 uv = input.texcoord;
+                float2 center = uv - 0.5;
+                float edge = smoothstep(0.08, 0.5, dot(center, center) * 1.4); // 0 no meio da tela, 1 nos cantos
+                float2 shift = center * edge * _LensData.x * 0.012;
+
+                half3 color = half3(Read(uv + shift).r, Read(uv).g, Read(uv - shift).b);
+                float blur = edge * _LensData.y;
+                if (blur > 0.01)
+                {
+                    float2 r = blur * 3.2 * (_ScreenParams.y / 1080) / _ScreenParams.xy;
+                    half3 soft = 0;
+                    const float2 dots[6] = { float2(1, 0), float2(0.5, 0.87), float2(-0.5, 0.87), float2(-1, 0), float2(-0.5, -0.87), float2(0.5, -0.87) };
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float2 at = uv + dots[i] * r;
+                        soft += half3(Read(at + shift).r, Read(at).g, Read(at - shift).b);
+                    }
+                    color = lerp(color, (color + soft) / 7, saturate(blur * 2));
+                }
+
+                // Grão: mais forte nos tons médios, some no preto e no branco.
+                float2 pixel = floor(uv * _ScreenParams.xy / max(1, _ScreenParams.y / 1080));
+                float2 offset = float2(_LensData.w * 37, _LensData.w * 17);
+                float noise = Hash(pixel + offset) + Hash(pixel + offset + 91.7) - 1;
+                noise = noise * 0.6 + (SmoothNoise((pixel + offset) / 1.8) - 0.5) * 0.8;
+                half3 shown = sqrt(max(color, 0));
+                half light = saturate(dot(shown, half3(0.3, 0.59, 0.11)));
+                shown += noise * _LensData.z * 0.16 * (0.25 + 3 * light * (1 - light));
+                shown = max(shown, 0);
+                return half4(shown * shown, 1);
+            }
+            ENDHLSL
+        }
+    }
+}

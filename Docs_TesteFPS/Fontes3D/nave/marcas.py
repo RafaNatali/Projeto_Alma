@@ -1,0 +1,1 @@
+mark("P_Piloto",(-7.0,10.5,.5)); mark("P_Ordens",(-2.8,10.4,.55)); mark("P_Ponte",(PX0+2.4,PY0+3.2,PZ+.5)); mark("P_Oficina",((WX0+WX1)/2+.2,(WY0+WY1)/2+.2,WZ+.4)); mark("P_LuzPiloto",(-7.0,10.1,1.9)); mark("P_LuzOrdens",(-2.8,10.1,1.9))

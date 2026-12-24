@@ -23,10 +23,10 @@ namespace TesteFPS
         protected override void DrawContent()
         {
             SaveData save = SaveSystem.Current;
-            // A câmera da nave acompanha: nave inteira, bancada com o engrama e mecha com o resultado.
+            // A câmera da nave acompanha: oficina, bancada com o engrama e mecha com o resultado.
             bool choosing = results == null && chosen != null && save.engrams.Contains(chosen);
             screen.Ship.ShowEngram(choosing ? chosen.rarity : (Rarity?)null);
-            screen.Ship.LookAt(results != null ? ShipInterior.View.Mecha : choosing ? ShipInterior.View.Bancada : ShipInterior.View.Geral);
+            screen.Ship.LookAt(results != null ? ShipInterior.View.Resultado : choosing ? ShipInterior.View.Bancada : ShipInterior.View.Oficina);
             if (results != null) DrawResults();
             else if (choosing) DrawChoice(save);
             else DrawEngrams(save);
@@ -111,7 +111,7 @@ namespace TesteFPS
                 SaveSystem.Save();
                 screen.Redraw();
             });
-            button.GetComponentInChildren<Text>().fontSize = 18;
+            button.GetComponentInChildren<Text>().fontSize = 20;
             if (top) screen.Kit.Block(button, "ESTE ENGRAMA JÁ É LENDÁRIO");
             else if (chosen.rarity == Rarity.Raro && Economy.LegendaryBlocked) screen.Kit.Block(button, "DÍVIDA ACIMA DO LIMITE: ABATA NA PONTE");
             else if (save.wallet < cost) screen.Kit.Block(button, "FALTAM " + RunResultPanel.Money(cost - save.wallet));
@@ -139,11 +139,11 @@ namespace TesteFPS
                 screen.Redraw();
             });
             Text label = button.GetComponentInChildren<Text>();
-            label.fontSize = 18;
+            label.fontSize = 20;
             if (!save.freePartUsed) screen.Kit.Block(button, "ABRA A SUA PRIMEIRA PEÇA ANTES: ELA É GRÁTIS");
             else if (confirmSell)
             {
-                label.color = screen.Kit.Style.DangerText;
+                screen.Kit.Warn(button);
                 First = button; // no controle, o segundo A confirma a venda, e não abre o engrama
             }
         }
@@ -191,6 +191,7 @@ namespace TesteFPS
             {
                 ItemInstance item = results[i];
                 Button card = kit.NewCard(screen.Content, "Resultado", new Vector2(-745f + i * 370f, 50f), new Vector2(350f, 600f), () => Keep(item));
+                kit.KeepColors(card, kit.SoftSelection);
                 Color color = RarityStyle.ColorOf(item.rarity);
                 HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(350f, 10f), new Vector2(0f, 295f));
                 HudUI.NewImage("Ícone", card.transform, ItemCatalog.Instance.IconOf(item), kit.Style.Neutral, Vector2.one * 110f, new Vector2(0f, 210f)).preserveAspect = true;

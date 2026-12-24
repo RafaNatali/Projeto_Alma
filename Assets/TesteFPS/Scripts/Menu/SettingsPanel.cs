@@ -47,7 +47,7 @@ namespace TesteFPS
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
             root.sizeDelta = Vector2.zero;
-            kit.NewShade(root, 0.78f);
+            kit.NewShade(root, 0.62f);
             kit.NewText(root, "CONFIGURAÇÕES", new Vector2(-RowWidth * 0.5f, 455f), 44, TextAnchor.MiddleLeft, true);
             float width = RowWidth / Tabs.Length;
             for (int i = 0; i < Tabs.Length; i++)
@@ -56,7 +56,7 @@ namespace TesteFPS
                 Vector2 position = new Vector2(-RowWidth * 0.5f + width * (i + 0.5f), 380f);
                 Button button = kit.NewButton(root, Tabs[i], position, new Vector2(width - 8f, 58f), () => ShowTab(index));
                 tabButtons.Add(button);
-                tabMarks.Add(HudUI.NewImage("Aba aberta", button.transform, null, kit.Style.Neutral, new Vector2(width - 8f, 4f), new Vector2(0f, -27f)));
+                tabMarks.Add(HudUI.NewImage("Aba aberta", button.transform, null, kit.Style.Accent, new Vector2(width - 8f, 6f), new Vector2(0f, -26f)));
             }
             defaultsButton = kit.NewButton(root, "RESTAURAR PADRÕES", new Vector2(-RowWidth * 0.5f + 175f, -455f), new Vector2(350f, 62f), RestoreDefaults);
             backButton = kit.NewButton(root, "VOLTAR", new Vector2(RowWidth * 0.5f - 130f, -455f), new Vector2(260f, 62f), Close);
@@ -131,7 +131,7 @@ namespace TesteFPS
             for (int i = 0; i < tabMarks.Count; i++)
             {
                 tabMarks[i].enabled = i == index;
-                tabButtons[i].GetComponentInChildren<Text>().color = i == index ? kit.Style.Attention : kit.Style.Neutral;
+                tabButtons[i].GetComponentInChildren<Text>().color = i == index ? kit.Style.Accent : kit.Style.Neutral;
             }
             if (index == 0) BuildControls();
             else if (index == 1) BuildKeys();
@@ -196,6 +196,7 @@ namespace TesteFPS
             Choice("VSync", OnOff, data.vsync ? 1 : 0, i => data.vsync = i == 1);
             string[] limits = FpsLimits.Select(f => f == 0 ? "Sem limite" : f + " fps").ToArray();
             Choice("Limite de quadros (com VSync desligado)", limits, Mathf.Max(0, Array.IndexOf(FpsLimits, data.fpsLimit)), i => data.fpsLimit = FpsLimits[i]);
+            Percent("Efeito de filme (grão e bordas da tela)", 0f, 1f, data.film, v => data.film = v);
         }
 
         private void BuildAudio()

@@ -23,6 +23,7 @@ namespace TesteFPS
             public int quality = 2;      // 0 = baixa, 1 = média, 2 = alta
             public bool vsync = true;
             public int fpsLimit;         // 0 = sem limite
+            public float film = 1f;      // grão, cores separadas e desfoque nas bordas
             // Áudio
             public float master = 1f;
             public float music = 1f;

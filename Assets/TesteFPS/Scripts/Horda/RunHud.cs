@@ -66,43 +66,44 @@ namespace TesteFPS
             bar.anchorMax = Vector2.one;
             bar.pivot = new Vector2(0.5f, 1f);
             bar.anchoredPosition = Vector2.zero;
-            levelFill = HudUI.NewFill(bar, style.Neutral);
+            levelFill = HudUI.NewFill(bar, style.Accent);
 
-            RectTransform clockPlate = HudUI.NewImage("Relógio", root, null, style.Plate, new Vector2(230f, 40f), new Vector2(0f, 502f)).rectTransform;
-            clock = HudUI.NewText(clockPlate, style.Bold, "", new Vector2(-34f, 0f), 28, TextAnchor.MiddleCenter, style.Neutral);
-            level = HudUI.NewText(clockPlate, style.Bold, "", new Vector2(104f, 0f), style.SmallText, TextAnchor.MiddleRight, style.Label);
+            RectTransform clockPlate = HudUI.NewPlate("Relógio", root, style, new Vector2(300f, 66f), new Vector2(0f, 477f)).rectTransform;
+            clock = HudUI.NewText(clockPlate, style.Mono, "", new Vector2(-40f, 0f), 42, TextAnchor.MiddleCenter, style.Neutral);
+            level = HudUI.NewText(clockPlate, style.Bold, "", new Vector2(126f, 0f), 28, TextAnchor.MiddleRight, style.Neutral);
 
-            counter = HudUI.NewImage("Neferium", root, null, style.Plate, new Vector2(150f, 40f), new Vector2(200f, 502f)).rectTransform;
-            Image icon = HudUI.NewImage("Ícone", counter, neferiumIcon, style.Neutral, Vector2.one * 26f, new Vector2(-54f, 0f));
-            icon.preserveAspect = true;
-            neferium = HudUI.NewText(counter, style.Bold, "", new Vector2(62f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            counter = Corner(HudUI.NewPlate("Neferium", root, style, new Vector2(308f, 94f)), 198f);
+            HudUI.NewImage("Ícone", counter, neferiumIcon, style.Neutral, Vector2.one * 46f, new Vector2(-112f, 0f)).preserveAspect = true;
+            neferium = HudUI.NewText(counter, style.Mono, "", new Vector2(72f, 0f), 42, TextAnchor.MiddleRight, style.Neutral);
+            HudUI.NewText(counter, style.Bold, "NFS-0", new Vector2(134f, 0f), 22, TextAnchor.MiddleRight, style.Label);
 
             // Engramas na mochila: só aparece depois do primeiro.
-            bag = HudUI.NewImage("Engramas", root, null, style.Plate, new Vector2(84f, 40f), new Vector2(323f, 502f)).rectTransform;
-            HudUI.NewImage("Ícone", bag, engramIcon, style.Neutral, Vector2.one * 26f, new Vector2(-22f, 0f)).preserveAspect = true;
-            bagText = HudUI.NewText(bag, style.Bold, "", new Vector2(30f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            bag = Corner(HudUI.NewPlate("Engramas", root, style, new Vector2(96f, 94f)), 412f);
+            HudUI.NewImage("Ícone", bag, engramIcon, style.Neutral, Vector2.one * 36f, new Vector2(-20f, 0f)).preserveAspect = true;
+            bagText = HudUI.NewText(bag, style.Mono, "", new Vector2(36f, 0f), 30, TextAnchor.MiddleRight, style.Neutral);
             bag.gameObject.SetActive(false);
 
             // Corpos reserva: só aparece quando há algum.
-            spare = HudUI.NewImage("Corpos reserva", root, null, style.Plate, new Vector2(84f, 40f), new Vector2(-165f, 502f)).rectTransform;
-            HudUI.NewImage("Ícone", spare, spareIcon, ArenaDirector.ExtractionColor, Vector2.one * 26f, new Vector2(-22f, 0f)).preserveAspect = true;
-            spareText = HudUI.NewText(spare, style.Bold, "", new Vector2(30f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            spare = Corner(HudUI.NewPlate("Corpos reserva", root, style, new Vector2(96f, 94f)), 520f);
+            HudUI.NewImage("Ícone", spare, spareIcon, ArenaDirector.ExtractionColor, Vector2.one * 36f, new Vector2(-20f, 0f)).preserveAspect = true;
+            spareText = HudUI.NewText(spare, style.Mono, "", new Vector2(36f, 0f), 30, TextAnchor.MiddleRight, style.Neutral);
             spare.gameObject.SetActive(false);
             extraction = ExtractionMarker.Create(root, style, extractionIcon);
 
-            bossRoot = HudUI.NewImage("Chefe", root, null, style.Plate, new Vector2(640f, 46f), new Vector2(0f, 398f)).rectTransform;
-            bossName = HudUI.NewText(bossRoot, style.Bold, "", new Vector2(0f, 9f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
-            RectTransform slot = HudUI.NewImage("Vida", bossRoot, null, style.Track, new Vector2(616f, 10f), new Vector2(0f, -13f)).rectTransform;
+            bossRoot = HudUI.NewPlate("Chefe", root, style, new Vector2(700f, 66f), new Vector2(0f, 340f)).rectTransform;
+            bossName = HudUI.NewText(bossRoot, style.Bold, "", new Vector2(-326f, 13f), 30, TextAnchor.MiddleLeft, style.Neutral);
+            RectTransform slot = HudUI.NewImage("Vida", bossRoot, null, style.Track, new Vector2(652f, 14f), new Vector2(0f, -17f)).rectTransform;
             bossTrail = HudUI.NewFill(slot, style.Neutral);
             bossFill = HudUI.NewFill(slot, style.EnemyHealth);
+            HudUI.Divide(slot, 652f, 14f, 10, style.Ink);
 
-            for (int i = 0; i < chips.Length; i++) chips[i] = NewChip(root, new Vector2(150f, 120f - i * 52f));
-            placeRoot = HudUI.NewImage("Lugar", root, null, style.Plate, new Vector2(360f, 46f), new Vector2(0f, -340f)).rectTransform;
-            placeName = HudUI.NewText(placeRoot, style.Bold, "", new Vector2(0f, 8f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
-            RectTransform placeSlot = HudUI.NewImage("Progresso", placeRoot, null, style.Track, new Vector2(336f, 8f), new Vector2(0f, -14f)).rectTransform;
-            placeFill = HudUI.NewFill(placeSlot, style.Neutral);
+            for (int i = 0; i < chips.Length; i++) chips[i] = NewChip(root, new Vector2(150f, 120f - i * 56f));
+            placeRoot = HudUI.NewPlate("Lugar", root, style, new Vector2(380f, 56f), new Vector2(0f, -340f)).rectTransform;
+            placeName = HudUI.NewText(placeRoot, style.Bold, "", new Vector2(0f, 9f), 24, TextAnchor.MiddleCenter, style.Neutral);
+            RectTransform placeSlot = HudUI.NewImage("Progresso", placeRoot, null, style.Track, new Vector2(330f, 8f), new Vector2(0f, -15f)).rectTransform;
+            placeFill = HudUI.NewFill(placeSlot, style.Accent);
 
-            notice = new HudLabel("Aviso do contrato", root, style, new Vector2(0f, 330f), 28, true);
+            notice = new HudLabel("Aviso do contrato", root, style, new Vector2(0f, 276f), 30, true);
             run.OnNotice += Run_Notice;
             Run_Notice(run.Title, false);
         }
@@ -112,16 +113,25 @@ namespace TesteFPS
             if (run != null) run.OnNotice -= Run_Notice;
         }
 
+        // Preso no canto de cima à direita, em qualquer proporção de tela.
+        private static RectTransform Corner(CutPlate plate, float fromRight)
+        {
+            RectTransform rect = plate.rectTransform;
+            rect.anchorMin = rect.anchorMax = Vector2.one;
+            rect.anchoredPosition = new Vector2(-fromRight, -87f);
+            return rect;
+        }
+
         private Chip NewChip(RectTransform root, Vector2 position)
         {
-            Chip chip = new Chip { root = HudUI.NewImage("Powerup", root, null, style.Plate, new Vector2(250f, 44f), position).rectTransform };
+            Chip chip = new Chip { root = HudUI.NewPlate("Powerup", root, style, new Vector2(250f, 48f), position).rectTransform };
             chip.root.anchorMin = chip.root.anchorMax = new Vector2(0f, 0.5f); // preso na borda esquerda, em qualquer proporção de tela
             chip.root.anchoredPosition = position;
             chip.icon = HudUI.NewImage("Ícone", chip.root, null, style.Neutral, Vector2.one * 30f, new Vector2(-104f, 0f));
             chip.icon.preserveAspect = true;
             chip.title = HudUI.NewText(chip.root, style.Bold, "", new Vector2(-82f, 6f), style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
             RectTransform slot = HudUI.NewImage("Tempo", chip.root, null, style.Track, new Vector2(196f, 5f), new Vector2(16f, -14f)).rectTransform;
-            chip.fill = HudUI.NewFill(slot, style.Neutral);
+            chip.fill = HudUI.NewFill(slot, style.Focus);
             chip.root.gameObject.SetActive(false);
             return chip;
         }
@@ -136,7 +146,7 @@ namespace TesteFPS
                 chips[i].icon.sprite = item.info.icon;
                 chips[i].title.text = item.info.title;
                 chips[i].fill.rectTransform.anchorMax = new Vector2(item.left / item.info.duration, 1f);
-                chips[i].fill.color = item.left < 2f ? style.Attention : style.Neutral;
+                chips[i].fill.color = item.left < 2f ? style.Attention : style.Focus;
             }
 
             ArenaPlace place = ArenaDirector.Instance.Inside;
@@ -209,7 +219,7 @@ namespace TesteFPS
             }
             if (showBoss)
             {
-                bossName.text = boss.DisplayName;
+                bossName.text = boss.DisplayName.ToUpper(RunResultPanel.Culture);
                 bossShown = Mathf.MoveTowards(bossShown, boss.HealthNormalized, Time.deltaTime * 0.35f);
                 bossFill.rectTransform.anchorMax = new Vector2(boss.HealthNormalized, 1f);
                 bossTrail.rectTransform.anchorMax = new Vector2(Mathf.Max(bossShown, boss.HealthNormalized), 1f);
