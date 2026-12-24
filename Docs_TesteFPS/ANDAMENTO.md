@@ -59,3 +59,9 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 - **Partida automática acelerada:** usar até 2x. Em 3x, o passo de cada frame fica grande demais e o resultado muda.
 - **Lote no contrato errado:** o piloto automático joga o contrato curto se faltar `-longo` na linha de comando.
 - **Recompilar pela linha de comando:** a saída do `unity recompile` não mostra o erro de compilação. Conferir no Console.
+
+## Onde parou (23/12, limite de uso atingido)
+- **Pátio S01:** artista interrompido no meio. Há texturas em `Assets/TesteFPS/Texturas/Patio` e fontes em `Docs_TesteFPS/Fontes3D/patio`, fora do commit por estarem incompletas. Ainda não há nenhum modelo em `Modelos/Patio`.
+- **Partidas de 20 minutos:** 18 na fila, rodando sozinhas. Resultados em `C:/Users/rafan/AppData/Local/Temp/claude/s/974945628514/scratchpad/longo3` (sem peças) e `longo3p` (com peças raras). Falta entregar ao game designer.
+- **Som:** 6 gravações do jogo em `C:/Users/rafan/AppData/Local/Temp/claude/s/974945628514/scratchpad/f15`, sem estouro (pico máximo de -1,2 dB). Falta analisar o equilíbrio entre os sons.
+- **Depois:** montar o pátio na cena, polimento de arte, três partidas seguidas, partida só no controle, build final sem `_AutoTeste`.
