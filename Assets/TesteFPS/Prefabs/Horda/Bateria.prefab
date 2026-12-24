@@ -224,7 +224,7 @@ MonoBehaviour:
   phaseShield: 2
   rest: 3
   angryRest: 2.4
-  fleeTime: 2
+  fleeTime: 1
   charges: 1
   groundMask:
     serializedVersion: 2

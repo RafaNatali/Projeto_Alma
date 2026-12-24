@@ -297,7 +297,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 28ed08156a438924a8060b9c4cfaf582, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.28
+  m_Volume: 0.65
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -443,6 +443,7 @@ MonoBehaviour:
   equipSound: {fileID: 8300000, guid: 605f57deff53478498fb45769c355eb8, type: 3}
   deniedSound: {fileID: 8300000, guid: 7951068b1b9050b4b8d2e5e2bb380bfd, type: 3}
   soundVolume: 0.45
+  baseHealth: 200
   mechaShift: 0.9
 --- !u!1 &329173303
 GameObject:

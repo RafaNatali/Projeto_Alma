@@ -30,6 +30,7 @@ namespace TesteFPS
         [SerializeField] private Canvas hud;
         [Tooltip("O que só existe no treino, como o botão da arena. Some durante o contrato.")]
         [SerializeField] private GameObject[] trainingOnly;
+        [SerializeField] private ContractArena arena;
         [Tooltip("Tempo entre o fim e a tela de resultado (s).")]
         [SerializeField] private float endDelay = 2.8f;
 
@@ -65,6 +66,7 @@ namespace TesteFPS
             RunStats.Reset();
             Enemy.FrozenUntil = 0f;
             foreach (GameObject item in trainingOnly) item.SetActive(false);
+            arena.Show();
         }
 
         private void OnDestroy()

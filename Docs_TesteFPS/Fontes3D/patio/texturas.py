@@ -89,9 +89,10 @@ if "chao" in QUAIS:                                    # 32 m por repetição, p
     azul = lambda a, v: np.tile(cv2.resize(a, (n // v, n // v), interpolation=cv2.INTER_AREA), (v, v))
     gasto = norma(azul(ler("dl_brushed_concrete/Diffuse.jpg"), 2), 80)
     risco = norma(azul(g(ler("dl_concrete_floor_worn_001/Diffuse.jpg"), 2), 4), 40)
-    alt = azul(ler("dl_cracked_concrete/Displacement.jpg"), 4)
-    fenda = passo(.03, .11, g(alt, 9) - g(alt, .8))
-    onde = passo(.60, .70, .75 * ruido(n, 7, 21) + .25 * ruido(n, 17, 22) + .07)
+    alt = azul(ler("dl_cracked_concrete/Displacement.jpg"), 2)
+    fundo = g(alt, 16) - median_filter(g(alt, 1.2), 5, mode="wrap"); q = np.quantile(fundo, .95)
+    fenda = passo(q * .8, q * 1.3, fundo)
+    onde = passo(.64, .74, .75 * ruido(n, 7, 21) + .25 * ruido(n, 17, 22) + .07)
     fenda = fenda * onde
     j = np.minimum(dist_linha(n, pl, 0), dist_linha(n, pl, 1))
     junta = 1 - passo(1.0, 2.8, j)
@@ -99,14 +100,14 @@ if "chao" in QUAIS:                                    # 32 m por repetição, p
     placa = np.kron(rng.uniform(-.13, .13, (pl, pl)), np.ones((n // pl, n // pl)))
     t = .52 + .05 * np.clip(median_filter(gasto, 7, mode="wrap"), -2, 2) + .02 * np.clip(risco, -2, 2) + .08 * nuvem + placa
     t = .7 * tons(t, 6) + .3 * t
-    cor = rampa(t, ["#6C8082", "#74898B", "#7C9193", "#849A9B"])
+    cor = rampa(t, ["#5E7274", "#667B7D", "#6E8385", "#768B8D"])
     # água: manchas grandes, com a borda quebrada e presa às fendas e juntas
     a = .62 * ruido(n, 5, 44) + .26 * ruido(n, 13, 45) + .12 * ruido(n, 37, 46) + .05 * junta + .05 * fenda - .03 * passo(0, 30, j)
     lim = np.quantile(a, .87)
     agua, molhado = passo(lim - .004, lim + .010, a), passo(lim - .055, lim + .01, a)
-    cor *= (1 - .30 * junta)[..., None]; cor *= (1 - .34 * fenda)[..., None]
+    cor *= (1 - .30 * junta)[..., None]; cor *= (1 - .20 * fenda)[..., None]
     cor *= (1 - .13 * tons(molhado, 2, .3))[..., None]
-    cor = cor * (1 - agua[..., None]) + agua[..., None] * (.35 * cor + .65 * hexa("#465C61"))
+    cor = cor * (1 - agua[..., None]) + agua[..., None] * (.35 * cor + .65 * hexa("#3E5358"))
     gravar("Patio_Chao_Cor.png", cor)
     h = .10 * g(gasto, 1.2) - 1.5 * junta - 1.7 * g(fenda, .7)
     gravar("Patio_Chao_Normal.png", normal(h * (1 - .97 * agua), .8))
@@ -119,7 +120,7 @@ if "metal" in QUAIS:                                   # 4 m por repetição
     f = norma(median_filter(g(ler("dl_blue_metal_plate/Diffuse.jpg", n), 1.6), 7, mode="wrap"), 90)
     esc = norma(gaussian_filter(ler("dl_concrete_wall_006/Diffuse.jpg", n), (30, 4), mode="wrap"), 120)
     t = .5 + .08 * np.clip(f, -2.2, 2.2) + .09 * np.clip(esc, -2, 2)
-    gravar("Patio_Metal_Cor.png", rampa(.8 * tons(t, 5) + .2 * t, ["#2C3C41", "#36484D", "#405459", "#4B6065"]))
+    gravar("Patio_Metal_Cor.png", rampa(.8 * tons(t, 5) + .2 * t, ["#202D31", "#28373C", "#304147", "#3A4D53"]))
 
 if "s01" in QUAIS:                                     # placa de 12 x 6 m, com transparência
     W, H, e = 1024, 512, 4
@@ -150,7 +151,7 @@ if "ceu" in QUAIS:
     # Orientação do shader Skybox/Panoramic: centro da imagem = +X, um quarto = +Z.
     ss = 2; W, H = 4096 * ss, 2048 * ss
     fac = [ler(f"dl_{a}/{a}_1K-JPG_Emission.jpg", 512, True) for a in ("Facade012", "Facade013", "Facade010", "Facade015")]
-    fac = [np.clip(f / np.quantile(f.max(-1), .985), 0, 1) for f in fac]
+    fac = [np.clip(f / np.quantile(f.max(-1), .985), 0, 1) for f in fac]; fac[2] = fac[2] * .45                  # a fachada 010 é clara demais
     mips = [[cv2.resize(f, (k, k), interpolation=cv2.INTER_AREA) * m for f in fac] for k, m in ((512, 1), (256, 1.15), (128, 1.35), (64, 1.6), (32, 1.8))]
     dens = np.clip(.5 + .33 * norma(ruido(1024, 9, 71) + .5 * ruido(1024, 27, 72)), 0, 1)
     CEL, OBS = np.radians(12.), .985; saida = np.zeros((2048, 4096, 3), np.float32)
@@ -185,8 +186,8 @@ if "ceu" in QUAIS:
         luz = luz.mean(-1, keepdims=True) * .55 * hexa("#BFE9E6") + luz * .45 * hexa("#FFF0D8")   # quase tudo frio, um pouco de âmbar
         quadra = passo(.03, .07, np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv)))
         base = rampa(np.clip(.30 + .5 * den, 0, 1), ["#0E2F3A", "#1A4C59", "#2A6774"])
-        c = base + luz * (.25 + 1.0 * den)[..., None] * quadra[..., None] * 1.05
-        c += linhas(CEL, .0042, .80)[..., None] * hexa("#8FEAF0") + linhas(CEL / 4, .0016, .20)[..., None] * hexa("#6FCBD6")
+        c = base + luz * (.18 + .85 * den)[..., None] * quadra[..., None] * 1.05
+        c += linhas(CEL, .0038, .68)[..., None] * hexa("#8FEAF0") + linhas(CEL / 4, .0016, .20)[..., None] * hexa("#6FCBD6")
         nb = hexa("#6FA3AC") * (.80 + .2 * neb[..., None])
         c = c * neb[..., None] + nb * (1 - neb[..., None])
         hor = passo(np.radians(17), np.radians(-1), lat)[..., None] * .85     # neblina junto ao horizonte

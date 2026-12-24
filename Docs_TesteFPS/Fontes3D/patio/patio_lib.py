@@ -95,10 +95,11 @@ class Modulo:
 
     def tubo(self, pts, r, n=6, mat=E, pontas=False):
         """Cano ou cabo que segue uma linha de pontos."""
-        P = [Vector(p) for p in pts]; aros = []
+        P = [Vector(p) for p in pts]; aros = []; u = None
         for i, p in enumerate(P):
             d = (P[min(i+1, len(P)-1)] - P[max(i-1, 0)]).normalized()
-            u = d.cross(Vector((0, 1, 0))) if abs(d.y) < .95 else d.cross(Vector((1, 0, 0))); u.normalize(); w = d.cross(u)
+            if u is None: u = d.cross(Vector((0, 1, 0))) if abs(d.y) < .95 else d.cross(Vector((1, 0, 0)))
+            u = (u - d * u.dot(d)).normalized(); w = d.cross(u)            # mesma orientação de um aro para o outro, sem torcer
             b = len(self.v); self.v += [p + (u*math.cos(2*math.pi*k/n) + w*math.sin(2*math.pi*k/n))*r for k in range(n)]; aros.append(b)
         for i in range(len(P) - 1):
             for k in range(n):
@@ -167,7 +168,8 @@ def exportar(ob):
     import io_scene_fbx
     os.makedirs(SAIDA, exist_ok=True); arq = os.path.join(SAIDA, ob.name + ".fbx"); m = ob.data; copia = m.copy()
     copia.transform(Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))).to_4x4()); ob.data = copia
-    for o in bpy.context.view_layer.objects: o.select_set(o is ob)
+    bpy.context.view_layer.update()
+    for o in bpy.context.scene.objects: o.select_set(o == ob)
     orig = io_scene_fbx.axis_conversion; io_scene_fbx.axis_conversion = lambda **k: Matrix.Identity(3)
     try:
         bpy.ops.export_scene.fbx(filepath=arq, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",

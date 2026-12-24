@@ -11,6 +11,9 @@ namespace TesteFPS
         [SerializeField] private float[] combatVolumes = { 0.13f, 0.11f };
         [SerializeField] private float bossVolume = 0.11f;
         [SerializeField] private float finalBossVolume = 0.12f;
+        [Tooltip("Toca na tela final, no lugar do silêncio.")]
+        [SerializeField] private AudioClip result;
+        [SerializeField] private float resultVolume = 0.4f;
         [Tooltip("Tempo para uma faixa virar a outra (s).")]
         [SerializeField] private float fade = 1.5f;
 
@@ -19,6 +22,7 @@ namespace TesteFPS
         private int current;
         private int nextCombat;
         private bool hadBoss;
+        private bool ended;
         private float silence; // s
 
         private void Start()
@@ -35,13 +39,20 @@ namespace TesteFPS
             RunController run = RunController.Instance;
             AudioClip finalBoss = run.Definition.finalBossMusic;
             bool hasBoss = run.Boss != null && run.Boss.IsAlive;
-            if (hasBoss && !hadBoss) Play(run.IsFinalBoss && finalBoss != null ? finalBoss : boss, run.IsFinalBoss && finalBoss != null ? finalBossVolume : bossVolume);
+            if (ended) { }
+            else if (hasBoss && !hadBoss) Play(run.IsFinalBoss && finalBoss != null ? finalBoss : boss, run.IsFinalBoss && finalBoss != null ? finalBossVolume : bossVolume);
             else if (hasBoss && run.IsFinalBoss && finalBoss != null && sources[current].clip != finalBoss) Play(finalBoss, finalBossVolume);
             else if (!hasBoss && hadBoss) PlayCombat();
             hadBoss = hasBoss;
 
+            if (run.Current == RunController.State.Fim && !ended)
+            {
+                ended = true;
+                Play(result, resultVolume);
+            }
+
             silence -= Time.unscaledDeltaTime;
-            bool playing = silence <= 0f && run.Current == RunController.State.EmCombate && !PlayerHealth.IsDead;
+            bool playing = ended || (silence <= 0f && run.Current == RunController.State.EmCombate && !PlayerHealth.IsDead);
             for (int i = 0; i < sources.Length; i++)
             {
                 float target = i == current && playing ? targets[i] : 0f;

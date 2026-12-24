@@ -12,6 +12,9 @@ def contraforte(m, x, larg, alt, z=0.0, ch=.25):
     m.bloco((x - larg/2, x + larg/2), (0, alt), (R - .6, z), C, ch, (BAIXO, TRAS))
 def beiral(m, x, y, h, z, desce=.5):       # faixa saliente com a barriga inclinada
     m.perfil(x, [(y, R), (y + desce, z), (y + h - .15, z), (y + h, z - .15), (y + h, R - .4), (y, R - .4)], C, (TRAS,))
+def fundo(m):                              # costas e topo fechados: a parede faz sombra e não deixa passar luz
+    m.quad([(-10, 0, -5.3), (10, 0, -5.3), (10, 22.6, -5.3), (-10, 22.6, -5.3)], C, (0, 0, -1)); m.quad([(-10, 22.6, -5.3), (10, 22.6, -5.3), (10, 22.6, R), (-10, 22.6, R)], C, (0, 1, 0))
+    for x in (-10, 10): m.quad([(x, 0, -5.3), (x, 0, R), (x, 22.6, R), (x, 22.6, -5.3)], C, (-x, 0, 0)); m.quad([(x, 0, -5.3), (x, 0, R), (x, 22.6, R), (x, 22.6, -5.3)], C, (x, 0, 0))
 def coroa(m, alt=24.0):
     beiral(m, (-10, 10), alt - 1.5, 1.5, R + .55)
 def rodape(m, x0, x1): m.perfil((x0, x1), [(0, R + .5), (.9, R + .5), (1.3, R), (0, R)], C, (BAIXO, TRAS))
@@ -55,7 +58,7 @@ contraforte(m, -8.6, 2.2, 24); contraforte(m, 8.6, 2.2, 24)
 for s in (-1, 1): m.bloco((min(s*4.9, s*6.6), max(s*4.9, s*6.6)), (0, 10.2), (R - .4, -.35), C, .2, (BAIXO, TRAS))
 m.perfil((-7.2, 7.2), [(9.6, R), (10.4, -.05), (12.3, -.05), (12.9, -.6), (12.9, R - .2), (9.6, R - .2)], C, (TRAS,))
 m.usar("MegaKit_Door_Frame_Square", (0, 5, R - 1.5), (10, 10, 1.0), mat=M, sem=(TRAS,))
-m.usar("MegaKit_Door_Simple", (0, 4.2, R - 1.65), (5.4, 8.6, .3), mat=M, sem=(TRAS,), mapa={"MI_Trim_03_Dark": E})
+m.usar("MegaKit_Door_Simple", (0, 4.2, R - 1.65), (6.2, 8.6, .3), mat=M, sem=(TRAS,), mapa={"MI_Trim_03_Dark": E})
 m.bloco((-5.4, 5.4), (14.6, 21), (R - .1, R + .35), C, .18, (TRAS,)); coroa(m)
 m.usar("MegaKit_Prop_Vent_Wide", (0, 11.4, 0), (6, .9, .14), mat=M, antes=(90, 0, 0), sem=(TRAS,))
 
@@ -86,7 +89,7 @@ for x in (-2.7, 2.7): m.bloco((x - .1, x + .1), (.1, .75), (-.72, .72), M, .05)
 # ---- Pilar de 14 m com sapata; a viga apoia em cima
 m = novo("Pilar")
 m.bloco((-1.6, 1.6), (0, 1.4), (-1.6, 1.6), C, .3); m.bloco((-1.1, 1.1), (1.4, 12.4), (-1.1, 1.1), C, .2)
-m.usar("MegaKit_Column_Large_Straight", (0, 6.9, 1.15), (1.5, 11, .8), dec=.35, sem=(TRAS,)); m.usar("MegaKit_Column_Large_Straight", (0, 6.9, -1.15), (1.5, 11, .8), (0, 180, 0), dec=.35)
+m.usar("MegaKit_Column_Large_Straight", (0, 6.9, 1.15), (1.5, 11, .8), sem=(TRAS,)); m.usar("MegaKit_Column_Large_Straight", (0, 6.9, -1.15), (1.5, 11, .8), (0, 180, 0))
 m.perfil((-1.5, 1.5), [(12.2, -1.1), (12.2, 1.1), (13.2, 1.7), (14, 1.7), (14, -1.7), (13.2, -1.7)], C)
 
 # ---- Viga superior de 32 m: duas vigas I da Kenney, treliça do MegaKit e canos
@@ -98,13 +101,13 @@ m.bloco((-16, 16), (1.95, 2.1), (-1.5, 1.5), E, 0, ()); m.tubo([(-16, 1.2, 0), (
 # ---- Canos verticais com cotovelos para dentro da parede. Pivô no plano da parede, na base
 m = novo("Canos")
 def cano(x, y0, y1, d, z):
-    m.usar("Kenney_pipe", (x, (y0+y1)/2, z), (d, y1 - y0, d), antes=(90, 0, 0), sem=((0, 1, 0), BAIXO))
+    m.usar("Kenney_pipe", (x, (y0+y1)/2, z), (d, y1 - y0, d), sem=((0, 1, 0), BAIXO))
     k = d * .5
-    for y, s in ((y1, 1), (y0, -1)): m.tubo([(x, y, z), (x, y + s*k*.9, z - k*.35), (x, y + s*k*1.25, z - k*1.2), (x, y + s*k*1.25, z - k*1.2 - 1.2)], d*.5, 8, M)
+    for y, s in ((y1, 1), (y0, -1)): m.tubo([(x, y - s*.3, z), (x, y, z), (x, y + s*k*.75, z - k*.2), (x, y + s*k*1.3, z - k*.75), (x, y + s*k*1.5, z - k*1.5), (x, y + s*k*1.5, z - k*1.5 - 1.0)], d*.46, 8, M)
     n = max(2, int((y1 - y0) / 5))
-    for i in range(n): m.usar("Kenney_pipe-ring", (x, y0 + (i + .5)*(y1 - y0)/n, z), (d*1.35, d*.8, d*1.35), antes=(90, 0, 0), sem=((0, 1, 0), BAIXO))
+    for i in range(n): m.usar("Kenney_pipe-ring", (x, y0 + (i + .5)*(y1 - y0)/n, z), (d*1.35, d*.8, d*1.35), sem=((0, 1, 0), BAIXO))
 cano(-1.0, 2.2, 19.2, 1.0, .7); cano(.35, 6.0, 20.6, .7, .55)
-m.usar("Kenney_pipe-large-valve", (-1.0, 3.6, .7), (1.7, 1.5, 1.7), antes=(90, 0, 0) , dec=.6)
+m.usar("Kenney_pipe-large-valve", (-1.0, 3.6, .7), (1.7, 1.5, 1.7), antes=(0, 0, 90), dec=.6)
 m.usar("sHdMpk2YD4", (1.3, 11, .2), (.9, 18, .3), mat=E, antes=(0, 0, 90), dec=.8, sem=(TRAS,))
 for y in (5.2, 11.5, 17.6): m.bloco((-1.75, 1.8), (y, y + .3), (-.05, .28), M, .05, (TRAS,))
 
@@ -130,6 +133,8 @@ for i in range(10):
     for j in range(10): a, b = -100 + 20*i, -100 + 20*j; m.quad([(a, 0, b), (a+20, 0, b), (a+20, 0, b+20), (a, 0, b+20)], PISO, (0, 1, 0))
 m = novo("Numero_S01"); m.quad([(6, 0, 0), (-6, 0, 0), (-6, 6, 0), (6, 6, 0)], S01, (0, 0, 1), [(0, 0), (1, 0), (1, 1), (0, 1)])
 
+for k in mods:
+    if "Parede" in k.nome: fundo(k)
 obs = []
 for k in mods:
     o = k.malha(); exportar(o); obs.append(o)

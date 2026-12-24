@@ -2,11 +2,81 @@
 
 | Rodada | O que mediu | Veredito |
 | --- | --- | --- |
-| 3 | Contrato de 20 minutos, armas, peças e economia | **Não aprovado.** Aplicar a seção 7 e repetir o lote |
+| 4 | Contrato de 20 minutos, com e sem peças | **Não aprovado.** Aplicar a seção 3; valores provisórios |
+| 3 | Contrato de 20 minutos, armas, peças e economia | Não aprovado; mudanças já aplicadas |
 | 2 | Contrato curto | Aprovado, com `healOnLevel` 15 |
 | 1 | Contrato curto | Não aprovado; mudanças já aplicadas |
 
 *Mediana* é o valor do meio quando se põe tudo em ordem. Ela engana menos que a média quando há um resultado muito fora do normal.
+
+# Rodada 4: a BATERIA trava a partida de 20 minutos
+
+18 partidas do piloto no contrato longo, com os valores da rodada 3: 9 sem peças (semente 1) e 9 com peças raras e metralhadora (semente 2). Todas terminaram em morte.
+
+**Os valores desta rodada são provisórios.** A amostra é pequena, a semente muda junto com as peças, e o próximo lote terá só 2 partidas. Quem confirma é o Rafael jogando.
+
+## 1. Meta, medido e ajuste
+
+| Medida | Meta | Sem peças | Com peças | Ajuste |
+| --- | --- | --- | --- | --- |
+| Morte do Iniciante (mediana) | 3 a 6 min; com peças, 5 a 9 | 1:26 | 3:03 | nenhum agora |
+| Morte do Médio | 7 a 12 min; com peças, 11 a 20 | **9:35** (na meta) | 9:38 | BATERIA, cerco, mínimo |
+| Morte do Bom | 12 a 20 min; com peças, 60 a 80% de vitórias | 10:57 | 11:31 | os mesmos |
+| Queda da VANGUARDA | 20 a 50 s; com peças, 15 a 40 | 22 a 48 s | 16 a 35 s | nenhum |
+| Queda do COMANDANTE | 45 a 90 s; com peças, 30 a 70 | 48 a 147 s | 40 a 69 s | nenhum |
+| Queda da BATERIA | até 90 s | 0 de 5 | **1 de 5**, em 142 s | vida e fuga |
+
+- A rodada 3 funcionou: antes, o Médio morria aos 4:38 e o Bom aos 7:16.
+- Das 18 mortes, 8 foram antes da BATERIA (6 do Iniciante), 6 durante, 3 no BASTIÃO e 1 no ECO.
+- **Só há uma queda confirmada da BATERIA.** Em 3 partidas o registro trocou de nome porque o BASTIÃO chegou, com ela ainda entre 37% e 50% da vida.
+- O piloto não sabe extrair. Em 7 das 18 partidas o COMANDANTE caiu a tempo de usar a saída das 7:00. Uma pessoa poderia ter saído viva dali, então "zero vitórias" exagera a dificuldade.
+
+## 2. O que está errado
+
+1. **A BATERIA foge quase o tempo todo.** O plano diz que ela recarrega parada por 3 s. No jogo, ela para 1 s e foge 2 s. Ela perdeu de 5 a 30 de vida por segundo em 9 das 10 lutas; o COMANDANTE perdeu de 25 a 93.
+2. **Parte disso é culpa do piloto.** Ele atira no inimigo mais perto e quase nunca persegue. Uma pessoa deve derrubá-la mais rápido.
+3. **O cerco das 9:45 cai em cima dela.** São 40 drones reforçados. Nas 4 partidas sem peças que chegaram lá, a vida caiu de 124 a 160 para 19 a 52 em 20 s.
+4. **Ela chega com a arena cheia.** Em 8 das 10 partidas havia de 58 a 71 inimigos vivos aos 8:30.
+5. **Os chefes se acumulam.** O BASTIÃO perdeu de 58 a 69 de vida por segundo. Com 17.500, duraria mais de 4 min, e o ECO chega 3 min depois dele.
+
+## 3. Mudanças para aplicar
+
+| Arquivo | Campo | De | Para | Motivo |
+| --- | --- | --- | --- | --- |
+| `Prefabs/Horda/Bateria.prefab` | `fleeTime` | 2 | **1** | Fica parada 2 s em vez de 1 s, mais perto do plano |
+| `Horda/Contrato_S01_20min.asset` | `bosses[2].health` (BATERIA) | 6700 | **3000** | Menos que o COMANDANTE (3700), porque ela é um miniboss que foge |
+| o mesmo | `bosses[3].health` (BASTIÃO) | 17500 | **8000** | De 4 a 5 min para cerca de 2 min, no ritmo medido |
+| o mesmo | `bosses[4].health` (ECO) | 16300 | **9000** | De 3 min para cerca de 1:40. Uma partida só: o valor mais incerto |
+| o mesmo | `sieges[3].count` (9:45) | 40 | **20** | É o golpe que mais tira vida sem peças |
+| o mesmo | `minAliveByMinute`, minuto 10 | 90 | **65** | Aos 8:30 o mínimo cai de 72 para 56 |
+
+Se a curva for editada como texto, as inclinações também mudam: minuto 6, `outSlope` 12 → 5,75; minuto 10, `inSlope` 12 → 5,75 e `outSlope` 10 → 16,25; minuto 14, `inSlope` 10 → 16,25.
+
+**Fica como está:**
+- **Iniciante:** morreu mais cedo que no contrato curto, mas o primeiro minuto dos dois é quase igual. Com 3 partidas de cada, pode ser acaso.
+- **Contrato curto:** o Médio venceu 2 de 3 sem peças e 3 de 3 com peças; o Bom, 6 de 6. O Iniciante perdeu as 6.
+- **Dupla das 17:00 e SOMBRA:** ninguém chegou. No ritmo do ECO (88 por segundo), os 58.500 da SOMBRA dariam uns 11 min, contra 1 a 3 min desejados. Provavelmente terá de cair.
+
+**Escopeta comum: aprovada.** Pela conta, de perto e com tudo acertando, ela faz cerca de 1,27x o rifle; a 14 m, uns 0,9x. Fica abaixo do limite de 1,35x e vira uma troca: força de perto por alcance.
+
+## 4. Próximo lote: 2 partidas
+
+As duas repetem partidas que já existem, com a mesma visão, para comparar uma a uma.
+
+| Partida | Antes | O que ensina | Bom sinal |
+| --- | --- | --- | --- |
+| Médio, build 0, semente 1, TPS, sem peças | morreu aos 10:19, BATERIA com 91% | Se a BATERIA deixou de ser um muro | Ela cai antes das 11:00 |
+| Bom, build 1, semente 2, FPS, peças raras e metralhadora | morreu aos 15:19, no ECO | Se os chefes param de se acumular, e como é depois das 15:00 | BASTIÃO cai antes do ECO e passa das 17:00 |
+
+Duas partidas mostram se algo quebrou. Não provam taxa de vitória.
+
+## 5. O que só o Rafael pode julgar
+
+1. Perseguir a BATERIA é divertido ou irritante?
+2. O BASTIÃO ainda parece um chefe grande, com metade da vida?
+3. O cerco das 9:45 ainda assusta?
+
+---
 
 # Rodada 3: contrato de 20 minutos, armas e economia
 
@@ -161,6 +231,8 @@ if (save.runs == 1 && save.engrams.Count == 0) save.engrams.Add(new Engram { rar
 ```
 
 ## 8. Próximo lote
+
+**Substituído pela rodada 4:** agora são no máximo 2 partidas.
 
 1. 20 minutos sem peças: 3 perfis, 3 builds, 3 sementes.
 2. 20 minutos com 4 peças raras e arma rara: pelo menos 9 partidas do Médio e do Bom.
