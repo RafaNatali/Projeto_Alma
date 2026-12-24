@@ -45,6 +45,7 @@ namespace TesteFPS
 
         private void Update()
         {
+            if (GameSession.IsLoading) return; // pausar durante a troca de cena deixaria a próxima congelada
             if (leaving || settings.IsOpen || settingsClosedFrame == Time.frameCount) return;
             bool toggle = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
                           (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
@@ -56,6 +57,7 @@ namespace TesteFPS
         // Alt+Tab pausa sozinho.
         private void OnApplicationFocus(bool focused)
         {
+            if (GameSession.IsLoading) return;
             if (!focused && !Application.isEditor && canvas != null && !IsPaused && !leaving) SetPaused(true);
         }
 
