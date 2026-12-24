@@ -25,6 +25,8 @@ namespace TesteFPS
         private static readonly List<Enemy> dyingNow = new List<Enemy>(); // caindo ou soltando faíscas
         public static event Action<EnemyHit> OnAnyDamaged;
 
+        [Tooltip("Cor que o corpo ganha quando o inimigo avisa que vai atacar.")]
+        [SerializeField, ColorUsage(false, true)] private Color warningGlow = new Color(3f, 0.6f, 0.15f);
         [SerializeField] private string displayName = "DRONE";
         [SerializeField] private Sprite icon;
         [SerializeField] protected float maxHealth = 40f;
@@ -321,7 +323,7 @@ namespace TesteFPS
             flash -= dt / 0.12f;
             if (block == null) block = new MaterialPropertyBlock();
             float amount = Mathf.Clamp01(flash);
-            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + new Color(3f, 0.6f, 0.15f) * (boss ? charge * 0.18f : charge) + (frozen ? FrozenGlow : Color.clear)); // chefe é grande: brilho cheio esconde o modelo
+            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + warningGlow * (boss ? charge * 0.18f : charge) + (frozen ? FrozenGlow : Color.clear)); // chefe é grande: brilho cheio esconde o modelo
             if (IsElite)
             {
                 block.SetFloat(RimStrength, 1f);

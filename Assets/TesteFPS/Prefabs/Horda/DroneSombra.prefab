@@ -189,6 +189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f08d0573ca7c2e3408ba85fb05343713, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.Enemy
+  warningGlow: {r: 1.3, g: 0.3, b: 3, a: 1}
   displayName: DRONE SOMBRA
   icon: {fileID: 0}
   maxHealth: 30

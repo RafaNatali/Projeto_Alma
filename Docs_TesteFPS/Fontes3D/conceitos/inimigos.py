@@ -257,6 +257,15 @@ def powerup(lend=False):
     return [p]
 
 
+def missil():
+    """Míssil do mecha: titânio com faixa âmbar e ponta ciano. 1 m de comprimento, aponta para +Z."""
+    p = Peca("Missil"); z = lambda a, c, r0, r1, cor, em=0: zil(p, (0, 0), a, c, r0, r1, 10, cor, em)
+    z(-.34, .20, .085, .085, T); z(.20, .24, .087, .087, AMB); z(.24, .38, .085, .070, T); z(.38, .50, .070, .018, F); z(.34, .37, .078, .076, CIANO, 1); z(-.42, -.34, .072, .085, F); z(-.50, -.42, .078, .055, FE); z(-.12, -.08, .088, .088, F)
+    for k in range(4):
+        q = rot(0, 0, 45 + 90*k); placa(p, [q @ V(*v) for v in ((-.007, .07, -.20), (.007, .07, -.20), (-.005, .21, -.36), (.005, .21, -.36), (-.005, .21, -.47), (.005, .21, -.47), (-.007, .07, -.42), (.007, .07, -.42))], F, .003); placa(p, [q @ V(*v) for v in ((-.005, .07, .14), (.005, .07, .14), (-.004, .14, .04), (.004, .14, .04), (-.004, .14, .0), (.004, .14, .0), (-.005, .07, .0), (.005, .07, .0))], T, 0)
+    return [p]
+
+
 RX, OURO = "#C44DFF", "#FFE066"
 
 
@@ -284,7 +293,7 @@ def aneis():
     aro(p, (0, 0, 0), (1, 0, 0), (0, 1, 0), .36, .05, .02, 0, 2*math.pi, 20, OURO); return [p]
 
 
-TUDO = dict(Drone_T12=drone_t12, Atirador=atirador, Pesado=pesado, Rastejador=rastejador, Artilharia=artilharia, Bateria=lambda: artilharia(True), Blindado=blindado, Bastiao=lambda: blindado(True), Gerador=gerador, Lamina=lamina_orbital, Torreta=torreta, Bomba=bomba, Alma=alma, Engrama=engrama, Caixa=caixa, Powerup=powerup, Powerup_Lendario=lambda: powerup(True), Sombra_Halo=halo, Sombra_Aneis=aneis)
+TUDO = dict(Drone_T12=drone_t12, Atirador=atirador, Pesado=pesado, Rastejador=rastejador, Artilharia=artilharia, Bateria=lambda: artilharia(True), Blindado=blindado, Bastiao=lambda: blindado(True), Gerador=gerador, Lamina=lamina_orbital, Torreta=torreta, Bomba=bomba, Alma=alma, Engrama=engrama, Caixa=caixa, Powerup=powerup, Powerup_Lendario=lambda: powerup(True), Sombra_Halo=halo, Missil=missil, Sombra_Aneis=aneis)
 TAM = dict(Drone_T12=2.9, Atirador=3.1, Pesado=4.2, Rastejador=2.1, Artilharia=4.9, Bateria=4.9, Blindado=4.9, Bastiao=5.0, Torreta=1.05, Caixa=2.1, Bomba=1.9, Powerup=1.7, Powerup_Lendario=1.7, Sombra_Halo=2.5, Sombra_Aneis=3.4)
 if __name__ == "__main__":
     from ver_corpo import folha
