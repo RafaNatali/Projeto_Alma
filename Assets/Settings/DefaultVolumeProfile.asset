@@ -258,6 +258,15 @@ MonoBehaviour:
   m_Name: FilmLook
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.FilmLook
   active: 1
+  mist:
+    m_OverrideState: 1
+    m_Value: 0
+  mistHeight:
+    m_OverrideState: 1
+    m_Value: 14
+  mistSun:
+    m_OverrideState: 1
+    m_Value: 0.35
   outline:
     m_OverrideState: 1
     m_Value: 0
