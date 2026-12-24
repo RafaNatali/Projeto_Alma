@@ -21,7 +21,7 @@ namespace TesteFPS
         public float WeaponPower => weapon == null ? 1f : (1f + 0.04f * (int)weapon.rarity) * (1f + 0.04f * weapon.level);
         public WeightClass Class => weight <= 6 ? WeightClass.Agil : weight <= 9 ? WeightClass.Equilibrada : WeightClass.Pesada;
 
-        public float Health => points[(int)PartStat.Blindagem] * 3f + (Class == WeightClass.Agil ? -15f : Class == WeightClass.Pesada ? 20f : 0f);
+        public float Health => points[(int)PartStat.Blindagem] * 2f + (Class == WeightClass.Agil ? -15f : Class == WeightClass.Pesada ? 10f : 0f);
         public float Energy => points[(int)PartStat.Energia] * 1.5f;
         public float Speed => Mathf.Min(0.2f, points[(int)PartStat.Mobilidade] * 0.004f) - (Class == WeightClass.Pesada ? 0.06f : 0f);
         public float Fuel => points[(int)PartStat.Propulsao] * 0.02f;

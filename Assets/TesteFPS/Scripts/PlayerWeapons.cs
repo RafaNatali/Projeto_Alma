@@ -140,7 +140,8 @@ namespace TesteFPS
                 return;
             }
 
-            if (Time.time - LastFireTime > coolDelay) Temperature = Mathf.Max(0f, Temperature - coolPerSecond * RunStats.Cooling * Time.deltaTime);
+            // Armas lentas só esfriam depois de passar da vez do próximo tiro. Sem isto elas nunca esquentariam.
+            if (Time.time - LastFireTime > Mathf.Max(coolDelay, FireInterval + 0.1f)) Temperature = Mathf.Max(0f, Temperature - coolPerSecond * RunStats.Cooling * Time.deltaTime);
 
             // Bip cada vez mais rápido perto do limite.
             alarmTimer -= Time.deltaTime;

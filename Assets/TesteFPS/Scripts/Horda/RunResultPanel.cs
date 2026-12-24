@@ -29,10 +29,10 @@ namespace TesteFPS
             float y = 270f;
             if (died)
             {
-                Row("Reimpressão corporal", Money(Economy.BodyCost), ref y);
-                Row("Soul Frame de reposição", Money(Economy.FrameCost), ref y);
-                Row("Reindexação de memória", Money(Economy.MemoryCost), ref y);
-                Row("SOMADO À DÍVIDA", Money(Economy.DeathCost), ref y, kit.Style.DangerText);
+                Row("Reimpressão corporal", Money(run.DeathPrice(Economy.BodyCost)), ref y);
+                Row("Soul Frame de reposição", Money(run.DeathPrice(Economy.FrameCost)), ref y);
+                Row("Reindexação de memória", Money(run.DeathPrice(Economy.MemoryCost)), ref y);
+                Row("SOMADO À DÍVIDA", Money(run.DeathPrice(Economy.DeathCost)), ref y, kit.Style.DangerText);
                 y -= 24f;
                 Row("CARGA NÃO EXTRAÍDA: PERDIDA", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
             }
@@ -42,6 +42,7 @@ namespace TesteFPS
                 Row("Neferium extraído", Money(run.Progress.Neferium), ref y);
                 Row("NA CARTEIRA", "+" + Money(run.Earned), ref y, kit.Style.Attention);
             }
+            if (died && SaveSystem.Current.runs == 1) Row("Cortesia da Oficina", "1 engrama de peça", ref y);
             int engrams = EngramBag.Instance.Items.Count;
             if (engrams > 0) Row(died ? "Engramas perdidos" : "Engramas para a Oficina", engrams.ToString(), ref y, died ? kit.Style.DangerText : kit.Style.Neutral);
             Row("Tempo em operação", Clock(Mathf.Min(run.Elapsed, run.Definition.duration)), ref y);

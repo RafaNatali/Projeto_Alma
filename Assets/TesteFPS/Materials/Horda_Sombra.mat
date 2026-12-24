@@ -26,10 +26,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _GlowStrength: 0
+    - _RimStart: 0.62
     - _RimStrength: 1
+    - _RimTop: 0.25
     m_Colors:
     - _BaseColor: {r: 0.03, g: 0.025, b: 0.05, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowTint: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 0.75, g: 0.22, b: 1.25, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

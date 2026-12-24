@@ -19,7 +19,7 @@ namespace TesteFPS
         [SerializeField, Range(0f, 0.01f)] private float commonChance = 0.0001f;
         [SerializeField, Range(0f, 1f)] private float eliteChance = 0.12f;
         [Tooltip("Tantas partidas extraídas sem lendário garantem um no próximo chefe.")]
-        [SerializeField] private int pityRuns = 3;
+        [SerializeField] private int pityRuns = 5;
 
         public IReadOnlyList<Engram> Items => items;
         public IReadOnlyList<EngramPickup> OnGround => onGround;

@@ -241,7 +241,7 @@ namespace TesteFPS
             selectable.targetGraphic = plate;
             ColorBlock colors = selectable.colors;
             colors.normalColor = style.Plate;
-            colors.highlightedColor = colors.selectedColor = new Color(0.27f, 0.34f, 0.4f, 0.96f);
+            colors.highlightedColor = colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f);
             colors.pressedColor = new Color(0.4f, 0.48f, 0.55f, 1f);
             colors.disabledColor = HudStyle.Fade(style.Plate, 0.4f);
             colors.fadeDuration = 0.06f;

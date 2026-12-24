@@ -6,6 +6,10 @@ namespace TesteFPS
     // Ponte: dívida, abatimento e histórico das últimas partidas.
     public class BridgeTab : BaseTab
     {
+        private bool confirmErase;
+
+        public override void Enter() => confirmErase = false;
+
         protected override void DrawContent()
         {
             MenuKit kit = screen.Kit;
@@ -25,7 +29,7 @@ namespace TesteFPS
             PayButton(panel, "TUDO", 228f, save.wallet);
 
             RectTransform history = screen.Panel("Histórico", new Vector2(-560f, -165f), new Vector2(720f, 430f));
-            kit.NewText(history, save.runs + " contratos   " + save.wins + " cumpridos   " + save.deaths + " óbitos   " + save.kills.ToString("N0", RunResultPanel.Culture) + " abates", new Vector2(-335f, 184f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            kit.NewText(history, "CONTRATOS " + save.runs + "   CUMPRIDOS " + save.wins + "   ÓBITOS " + save.deaths + "   ABATES " + save.kills.ToString("N0", RunResultPanel.Culture), new Vector2(-335f, 184f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
             string[] heads = { "RESULTADO", "TEMPO", "ABATES", "NFS-0" };
             float[] columns = { -335f, -60f, 110f, 335f };
             for (int c = 0; c < heads.Length; c++) kit.NewText(history, heads[c], new Vector2(columns[c], 144f), 18, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, true).color = kit.Style.Label;
@@ -39,6 +43,17 @@ namespace TesteFPS
                     kit.NewText(history, value, new Vector2(columns[c], 108f - i * 38f), 20, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, c == 3).color = died ? kit.Style.DangerText : kit.Style.Neutral;
                 }
             }
+            // Dois cliques, para ninguém apagar sem querer.
+            screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(-20f, -345f), new Vector2(320f, 60f), () =>
+            {
+                if (confirmErase)
+                {
+                    SaveSystem.Erase();
+                    screen.Mecha.Show();
+                }
+                confirmErase = !confirmErase;
+                screen.Redraw();
+            });
             if (save.history.Count == 0) kit.NewText(history, "Nenhum contrato ainda.", new Vector2(-335f, 104f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
         }
 

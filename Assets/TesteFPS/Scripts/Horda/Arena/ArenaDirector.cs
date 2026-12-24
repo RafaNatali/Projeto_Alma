@@ -80,6 +80,7 @@ namespace TesteFPS
             if (!sawSilhouette && contract.silhouetteTime > 0f && time >= contract.silhouetteTime)
             {
                 sawSilhouette = true;
+                SaveSystem.Current.sawShadow = true; // a tripulação comenta na volta
                 StartCoroutine(ShowSilhouette());
             }
             if (!darkened && contract.darkenTime > 0f && time >= contract.darkenTime)

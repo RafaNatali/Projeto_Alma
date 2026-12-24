@@ -34,7 +34,8 @@ namespace TesteFPS
             kit.NewText(panel, "PAUSADO", new Vector2(0f, 230f), 64, TextAnchor.MiddleCenter, true);
             first = Item("CONTINUAR", 100f, () => SetPaused(false));
             settingsButton = Item("CONFIGURAÇÕES", 14f, OpenSettings);
-            Item("VOLTAR AO MENU", -72f, BackToMenu);
+            Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
+            if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(0f, -136f), 20, TextAnchor.MiddleCenter);
             settings = SettingsPanel.Create(canvas);
             canvas.gameObject.SetActive(false);
         }
@@ -85,6 +86,7 @@ namespace TesteFPS
         {
             leaving = true;
             IsPaused = false;
+            if (RunController.IsRunning) RunController.Instance.Leave();
             PlayerPrefs.Save();
             GameSession.Load(GameSession.MenuScene);
         }

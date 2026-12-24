@@ -9,12 +9,14 @@ namespace TesteFPS
     {
         [SerializeField] private HudStyle style;
         [SerializeField] private Sprite neferiumIcon;
+        [SerializeField] private Sprite engramIcon;
         [SerializeField] private float noticeTime = 2.6f;
 
         private RunController run;
         private Text clock, level, neferium, bossName;
         private Image levelFill, bossFill, bossTrail;
-        private RectTransform bossRoot, counter;
+        private RectTransform bossRoot, counter, bag;
+        private Text bagText;
         private HudLabel notice;
         private string noticeText = "";
         private float noticeTimer;
@@ -61,6 +63,12 @@ namespace TesteFPS
             Image icon = HudUI.NewImage("Ícone", counter, neferiumIcon, style.Neutral, Vector2.one * 26f, new Vector2(-54f, 0f));
             icon.preserveAspect = true;
             neferium = HudUI.NewText(counter, style.Bold, "", new Vector2(62f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+
+            // Engramas na mochila: só aparece depois do primeiro.
+            bag = HudUI.NewImage("Engramas", root, null, style.Plate, new Vector2(84f, 40f), new Vector2(323f, 502f)).rectTransform;
+            HudUI.NewImage("Ícone", bag, engramIcon, style.Neutral, Vector2.one * 26f, new Vector2(-22f, 0f)).preserveAspect = true;
+            bagText = HudUI.NewText(bag, style.Bold, "", new Vector2(30f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            bag.gameObject.SetActive(false);
 
             bossRoot = HudUI.NewImage("Chefe", root, null, style.Plate, new Vector2(640f, 46f), new Vector2(0f, 398f)).rectTransform;
             bossName = HudUI.NewText(bossRoot, style.Bold, "", new Vector2(0f, 9f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
@@ -144,6 +152,10 @@ namespace TesteFPS
             pop = Mathf.MoveTowards(pop, 0f, dt / 0.2f);
             counter.localScale = Vector3.one * (1f + pop * 0.08f);
             neferium.text = Mathf.FloorToInt(shownNeferium).ToString();
+
+            int engrams = EngramBag.Instance.Items.Count;
+            if (bag.gameObject.activeSelf != engrams > 0) bag.gameObject.SetActive(engrams > 0);
+            if (engrams > 0) bagText.text = engrams.ToString();
 
             UpdateChips();
             Enemy boss = run.Boss;

@@ -54,7 +54,8 @@ namespace TesteFPS
             if (root == null) Build(canvas);
             root.gameObject.SetActive(true);
             SaveData save = SaveSystem.Current;
-            if (save.pendingWelcome) Say(crew.Welcome(save));
+            if (save.pendingWelcome || save.runs == 0) Say(crew.Welcome(save));
+            else if (speaker.text == "") SayKey("COMUM");
             SaveSystem.Save();
             // Trouxe engrama? A Oficina é o que interessa.
             ShowPage(save.engrams.Count > 0 ? 1 : 0);
@@ -82,13 +83,13 @@ namespace TesteFPS
             debt = Kit.NewText(money, "", new Vector2(264f, 0f), 22, TextAnchor.MiddleRight);
             debt.color = Kit.Style.Label;
 
-            RectTransform talk = HudUI.NewImage("Fala", root, null, Kit.Style.Plate, new Vector2(1320f, 96f), new Vector2(-250f, -470f)).rectTransform;
-            speaker = Kit.NewText(talk, "", new Vector2(-636f, 26f), 20, TextAnchor.MiddleLeft, true);
+            RectTransform talk = HudUI.NewImage("Fala", root, null, Kit.Style.Plate, new Vector2(1000f, 96f), new Vector2(-410f, -470f)).rectTransform;
+            speaker = Kit.NewText(talk, "", new Vector2(-476f, 26f), 20, TextAnchor.MiddleLeft, true);
             speaker.color = Kit.Style.Attention;
-            line = Kit.NewText(talk, "", new Vector2(-636f, -12f), 22, TextAnchor.MiddleLeft);
+            line = Kit.NewText(talk, "", new Vector2(-476f, -12f), 22, TextAnchor.MiddleLeft);
             line.horizontalOverflow = HorizontalWrapMode.Wrap;
-            line.rectTransform.sizeDelta = new Vector2(1272f, 60f);
-            Kit.NewButton(root, "VOLTAR", new Vector2(760f, -470f), new Vector2(300f, 72f), Close);
+            line.rectTransform.sizeDelta = new Vector2(952f, 60f);
+            Kit.NewButton(root, "VOLTAR", new Vector2(250f, -470f), new Vector2(280f, 72f), Close);
         }
 
         public void Say(CrewLines.Line said)

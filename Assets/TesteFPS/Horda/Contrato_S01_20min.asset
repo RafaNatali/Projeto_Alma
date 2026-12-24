@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Contrato_S01_20min
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunDefinition
   payment: 5000
+  deathScale: 1
   title: CONTRATO S01 / COURTYARD
   duration: 1200
   spawnEnd: 1180
@@ -130,7 +131,7 @@ MonoBehaviour:
     prefab: {fileID: 8656182904129942991, guid: 8f42989299f65144ea85cf03e0a41239, type: 3}
     final: 0
     dropsCrate: 1
-    health: 1500
+    health: 1200
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
@@ -138,7 +139,7 @@ MonoBehaviour:
     prefab: {fileID: 8118037966554719528, guid: c0e31763b0e05134e927d9b2812ce043, type: 3}
     final: 0
     dropsCrate: 1
-    health: 4700
+    health: 3700
     bigCrate: 1
     opensModuleSlot: 0
     shadow: 0
@@ -226,6 +227,15 @@ MonoBehaviour:
       time: 0
       value: 10
       inSlope: 0
+      outSlope: 2
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 12
+      inSlope: 2
       outSlope: 6
       tangentMode: 69
       weightedMode: 0
@@ -233,26 +243,26 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 3
-      value: 28
+      value: 24
       inSlope: 6
-      outSlope: 10.666667
+      outSlope: 6
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 6
-      value: 60
-      inSlope: 10.666667
-      outSlope: 12.5
+      value: 42
+      inSlope: 6
+      outSlope: 12
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 10
-      value: 110
-      inSlope: 12.5
+      value: 90
+      inSlope: 12
       outSlope: 10
       tangentMode: 69
       weightedMode: 0
@@ -260,7 +270,7 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 14
-      value: 150
+      value: 130
       inSlope: 10
       outSlope: 12.5
       tangentMode: 69
@@ -269,7 +279,7 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 18
-      value: 200
+      value: 180
       inSlope: 12.5
       outSlope: 80
       tangentMode: 69
@@ -278,7 +288,7 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 18.5
-      value: 240
+      value: 220
       inSlope: 80
       outSlope: 0
       tangentMode: 69
@@ -287,9 +297,9 @@ MonoBehaviour:
       outWeight: 0
     - serializedVersion: 3
       time: 19.5
-      value: 240
+      value: 220
       inSlope: -0
-      outSlope: -1411.764
+      outSlope: -1294.1171
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
@@ -297,7 +307,7 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 19.67
       value: 0
-      inSlope: -1411.764
+      inSlope: -1294.1171
       outSlope: 0
       tangentMode: 69
       weightedMode: 0
@@ -306,7 +316,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  minAliveWithBoss: 60
+  minAliveWithBoss: 14
   finalBossEscort: {fileID: 2493304078264592118, guid: 3e758e83d2d3e0b46a43668e26e19e2f, type: 3}
   finalBossDrones: 40
   eliteEvery: 75
@@ -367,7 +377,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  healOnLevel: 0
+  healOnLevel: 15
   costPerLevel: 8
   extraAbove12: 4
   extraAbove20: 8

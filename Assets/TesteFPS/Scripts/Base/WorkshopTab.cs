@@ -25,11 +25,12 @@ namespace TesteFPS
         private void DrawEngrams(SaveData save)
         {
             MenuKit kit = screen.Kit;
-            kit.NewText(screen.Content, "ENGRAMAS PARA DECODIFICAR", new Vector2(-920f, 380f), 26, TextAnchor.MiddleLeft, true);
+            screen.Panel("Engramas", new Vector2(-563f, 100f), new Vector2(730f, 630f));
+            kit.NewText(screen.Content, "ENGRAMAS PARA DECODIFICAR", new Vector2(-905f, 380f), 26, TextAnchor.MiddleLeft, true);
             kit.NewText(screen.Content, "Cofre: " + save.items.Count + " de " + Economy.VaultSize, new Vector2(-220f, 380f), 20, TextAnchor.MiddleRight).color = kit.Style.Label;
             if (save.engrams.Count == 0)
             {
-                screen.Wrapped(screen.Content, "Nenhum engrama. Chefes sempre soltam um; elites, de vez em quando.\nSó chegam aqui os que você extrair.", new Vector2(-920f, 330f), new Vector2(700f, 100f), 22).color = kit.Style.Label;
+                screen.Wrapped(screen.Content, "Nenhum engrama. Chefes sempre soltam um; elites, de vez em quando.\nSó chegam aqui os que você extrair.", new Vector2(-905f, 330f), new Vector2(700f, 100f), 22).color = kit.Style.Label;
                 return;
             }
             List<Engram> sorted = new List<Engram>(save.engrams);
@@ -50,7 +51,7 @@ namespace TesteFPS
                 HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(166f, 8f), new Vector2(0f, 99f));
                 HudUI.NewImage("Ícone", card.transform, screen.EngramIcon, color, Vector2.one * 84f, new Vector2(0f, 24f)).preserveAspect = true;
                 kit.NewText(card.transform, RarityStyle.NameOf(engram.rarity), new Vector2(0f, -46f), 20, TextAnchor.MiddleCenter, true);
-                kit.NewText(card.transform, free ? "GRÁTIS" : Economy.DecodeCost(engram.rarity).ToString("N0", RunResultPanel.Culture), new Vector2(0f, -76f), 20, TextAnchor.MiddleCenter).color = kit.Style.Label;
+                kit.NewText(card.transform, free ? "1ª PEÇA GRÁTIS" : Economy.DecodeCost(engram.rarity).ToString("N0", RunResultPanel.Culture), new Vector2(0f, -76f), 18, TextAnchor.MiddleCenter).color = kit.Style.Label;
                 if (First == null) First = card;
             }
             if (pageCount > 1)
@@ -114,6 +115,7 @@ namespace TesteFPS
         {
             MenuKit kit = screen.Kit;
             cards.Clear();
+            screen.Panel("Título", new Vector2(-560f, 385f), new Vector2(720f, 56f));
             kit.NewText(screen.Content, "FIQUE COM UM", new Vector2(-560f, 385f), 30, TextAnchor.MiddleCenter, true);
             for (int i = 0; i < results.Count; i++)
             {

@@ -68,6 +68,8 @@ namespace TesteFPS
         [Header("Contrato")]
         [Tooltip("Pagamento de quem cumpre até o fim (NFS-0).")]
         public int payment = 5000;
+        [Tooltip("Quanto da fatura da morte é cobrado. 1 = inteira.")]
+        [Range(0f, 1f)] public float deathScale = 1f;
         public string title = "CONTRATO S01 / COURTYARD";
         [Tooltip("Duração (s).")]
         public float duration = 300f;

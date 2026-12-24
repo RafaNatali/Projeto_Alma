@@ -25,12 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _GlowStrength: 3
-    - _RimStart: 0.72
+    - _GlowStrength: 1.8
+    - _RimStart: 0.8
     - _RimStrength: 0.8
     - _RimTop: 1
     m_Colors:
-    - _BaseColor: {r: 0.16, g: 0.17, b: 0.2, a: 1}
+    - _BaseColor: {r: 0.24, g: 0.25, b: 0.29, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _GlowTint: {r: 0.9490196, g: 0.9607843, b: 0.96862745, a: 1}
     - _RimColor: {r: 0.54999995, g: 0.72, b: 0.8, a: 1}

@@ -1,14 +1,193 @@
-# Balanceamento do contrato curto (5 minutos)
+# Balanceamento
 
-**Veredito da rodada 2: aprovado, com um ajuste pequeno** (`healOnLevel` de 20 para 15).
-
-- As quatro mudanças da rodada 1 ficam. O começo e os chefes chegaram aonde deviam, ou bem perto.
-- O Médio venceu 7 de 9, uma partida acima da meta. Por isso o ajuste.
-- **Falta investigar um problema que não é de valor:** às vezes o chefe parece ficar preso e a luta se arrasta por minutos (seção 2).
+| Rodada | O que mediu | Veredito |
+| --- | --- | --- |
+| 3 | Contrato de 20 minutos, armas, peças e economia | **Não aprovado.** Aplicar a seção 7 e repetir o lote |
+| 2 | Contrato curto | Aprovado, com `healOnLevel` 15 |
+| 1 | Contrato curto | Não aprovado; mudanças já aplicadas |
 
 *Mediana* é o valor do meio quando se põe tudo em ordem. Ela engana menos que a média quando há um resultado muito fora do normal.
 
+# Rodada 3: contrato de 20 minutos, armas e economia
+
+9 partidas do piloto, build do commit `debfd29`, em velocidade 2x, sem peças. São 3 por perfil e **uma semente só**: servem para achar problemas grandes, não para afinar.
+
+## 1. Meta, medido e ajuste
+
+| Medida | Meta sem peças | Meta com peças | Medido, sem peças | Ajuste |
+| --- | --- | --- | --- | --- |
+| Morte do Iniciante (mediana) | 3 a 6 min | 5 a 9 min | **1:31** (1:17 a 3:56) | cura por nível, menos inimigos |
+| Morte do Médio | 7 a 12 min | 11 a 20 min, com 20 a 40% de vitórias | **4:38** (3:47 a 5:10) | os mesmos |
+| Morte do Bom | 12 a 20 min, com 20 a 50% de vitórias | 60 a 80% de vitórias | **7:16** (4:24 a 8:06) | os mesmos |
+| Queda da VANGUARDA | 20 a 50 s | 15 a 40 s | 59 a 173 s; 5 de 7 derrubaram | vida e escolta menores |
+| Queda do COMANDANTE | 45 a 90 s | 30 a 70 s | 0 de 2; ainda com 44% e 92% da vida | vida e escolta menores |
+| Primeiro nível até 20 s | todas | todas | 9 de 9 (8 a 15 s) | nenhum |
+| Uma arma no dano total | até 50% | até 50% | Iniciante 68% (Arco), os outros até 46% | nenhum |
+
+- **As metas são minhas, escritas depois de ver estes dados.** São mais baixas que as do plano, que pedia o Iniciante entre 7 e 13 min. O piloto Iniciante nem contorna parede, e cobrar isso dele deixaria o jogo fácil demais para gente.
+- **A lógica das metas:** o Iniciante conhece o primeiro miniboss, o Médio alcança a primeira extração (7:00) e o Bom vê o meio da partida. As peças levam cada um ao degrau seguinte.
+- **O que os outros jogos mostram:** no Steam, 93,5% dos jogadores de [Vampire Survivors](https://steamcommunity.com/stats/1794680/achievements) já passaram de 10 min e 83,9% de 20 min. Em [Megabonk](https://steamcommunity.com/stats/3405340/achievements), 92,0% completaram o Forest Tier 1. É número oficial, mas conta quem conseguiu *alguma vez*, não a chance por partida. Ele diz que quase todo mundo chega longe depois de insistir. Hoje, o nosso Médio não passa de 5:10.
+- No `p2b1s1`, 98% do dano aparece como "Protocolo". É o Pulso orbital, que registra 99.999 por inimigo. Ignore essa linha. Vale registrar só a vida que o inimigo tinha.
+
+## 2. Por que eles morrem
+
+**Causa principal: inimigos demais em volta, sem nenhum jeito constante de recuperar vida.** Não é um golpe forte.
+
+1. **O desgaste é contínuo.** Médio e Bom levam de 1,5 a 1,9 de dano por segundo. A vida só volta depois de 5 s sem apanhar, e com `healOnLevel` 0 subir de nível não cura. Aos 3:00, 5 dos 6 ainda tinham 178 de vida ou mais. Quatro nunca se recuperaram da luta com a VANGUARDA; os outros dois (`p2b0s1` e `p2b1s1`) se recuperaram e caíram no COMANDANTE.
+2. **Quem decide a quantidade é o "mínimo de vivos".** Aos 5:00 o mínimo é 49, e as partidas tinham 46 a 51 vivos. Com o COMANDANTE o mínimo é 60, e tinham de 48 a 65 na maior parte da luta. Matar mais rápido só faz nascer mais rápido.
+3. **A escolta protege o chefe.** É o mesmo defeito que já corrigimos no curto. O `p2b0s1` tirou só uns 21 de vida por segundo do COMANDANTE. Nesse ritmo, a luta levaria quase 4 min.
+4. **O chefe lento fecha a saída.** A extração das 7:00 não abre com chefe vivo e acaba às 8:00. O COMANDANTE chega às 6:00, então ele precisa cair em menos de 2 min. No ritmo medido, **a primeira extração nunca abriria**.
+
+As mortes se juntam em dois lugares: 5 de 9 entre 3:47 e 5:10 (VANGUARDA, rastejadores e o cerco das 4:30) e 2 de 9 no COMANDANTE. As outras 2 são o Iniciante antes de 1:35.
+
+**O que não mudo agora:** do minuto 8:30 em diante ninguém chegou, então não há dado. BATERIA, BASTIÃO, ECO e SOMBRA ficam iguais até uma partida alcançá-los. Desconfio que também estejam com vida demais. `WaveDirector` não precisa mudar.
+
+## 3. Armas
+
+A medida de 8 s engana porque o rifle leva 8,1 s para travar: ela pega o rifle sem o descanso. Refiz a conta com o ciclo inteiro, tiros mais 2 s de trava. As medições batem com metralhadora incomum, escopeta rara, canhão e Fuzil NFS lendários.
+
+| Arma (raridade) | 8 s medidos | Ciclo inteiro, hoje | Contra o rifle | Depois do ajuste |
+| --- | --- | --- | --- | --- |
+| Rifle padrão | 54 | 45 | 1x | 1x |
+| Metralhadora (incomum) | 56 | 54 | 1,18x | igual |
+| Escopeta (raro), a 14 m | 60 | 60 | 1,32x | 0,97x |
+| Escopeta (raro), colada, se tudo acertar | não medido | 81 | **1,77x** | 1,35x |
+| Canhão (raro) | não medido | 69 | **1,51x** | 1,19x |
+| Canhão (lendário) | 78 | 71 | **1,57x** | 1,23x |
+| Fuzil NFS (lendário) | 62 | 58 | 1,27x | igual |
+
+O limite do plano é 1,35x. Contra um alvo só, a raridade explica pouco: ela dá no máximo 1,12x.
+
+**O defeito de verdade:** escopeta e canhão **nunca esquentam**. A arma começa a esfriar 0,3 s depois do tiro, e as duas demoram mais que isso entre um tiro e outro. Por isso os calores de 0,02 e 0,12. Sem calor, o Radiador não serve e a evolução FORNALHA, que precisa de 100%, nunca acontece.
+
+**O conserto** é esperar o intervalo da arma antes de esfriar. No rifle dá 0,28 s, menor que os 0,3 s de hoje, então **ele não muda**. A metralhadora e o Fuzil NFS também não.
+
+- O canhão ainda atravessa 3 e dobra o tiro na cabeça. Contra chefe, só acertando cabeça, fica perto de 1,6x o rifle. Aceito por exigir pontaria.
+- A metralhadora bate no limite de 0,06 s com 4 níveis de Cadência incomum. O quinto não faz nada nela.
+
+## 4. Peças
+
+| Montagem | Vida | Contra o padrão | Depois do ajuste |
+| --- | --- | --- | --- |
+| Sem peças | 200 | 1x | 1x |
+| 4 pesadas comuns | cerca de 295 | 1,5x | cerca de 1,3x |
+| 4 pesadas raras | cerca de 320 | **1,6x** | cerca de 1,4x |
+
+O plano limita a sobrevivência a 1,35x. A linha pesada passa disso já no comum. Leve e média ficam como estão. `PerkText.cs` não muda: os perks estão dentro da faixa.
+
+## 5. Economia
+
+| | Contrato curto | 20 min, saindo às 7:00 | 20 min, completo |
+| --- | --- | --- | --- |
+| Pagamento | 1.250 | 1.250 | 5.000 |
+| Almas | 810 a 1.200 (medido) | cerca de 1.500 (medido até ali) | não medido |
+| Engramas de chefe | 2 | até 2 | até 8 |
+| Morte hoje | −9.500 | −9.500 | −9.500 |
+
+- **Primeira peça:** na primeira partida **extraída** com a VANGUARDA derrotada, e sai de graça. No curto, o Bom consegue na 1ª e o Médio em 1 ou 2. O Iniciante perdeu as 18 partidas curtas, então **nunca** ganha uma.
+- **Primeira lendária:** cada curto vencido tem 7,9% de chance, e a garantia vem na 4ª extração. Dá em média **3,6 vitórias curtas, uns 22 minutos**. É cedo demais para o topo da escala. Com a garantia depois de 5, a média vai para 4,9 vitórias, cerca de 30 min para o Bom e 40 para o Médio.
+- **Morrer no curto é desproporcional:** custa 7,6 vezes o pagamento. No de 20 min custa 1,9 vez, que é o que o plano pede. Hoje, 4 mortes já bloqueiam as lendárias. Com um quarto do custo, são 14 mortes curtas.
+- **Decodificar:** os 2 engramas de um curto custam em média 2.600, e ele rende uns 2.350. O dilema entre peça e dívida funciona. **Não mudo** os custos, os pagamentos de 5.000 e 1.250 nem a dívida inicial.
+- **Dívida:** o curto sozinho pediria mais de 100 vitórias. Quem paga a dívida é o de 20 min. Falta medir quanto rende uma vitória completa.
+
+**Para o Iniciante não ficar de fora:** a primeira partida terminada, mesmo com morte, entrega um engrama comum que vira peça. Só uma vez.
+
+## 6. Contêineres e lugares no contrato curto
+
+**Sim, em dose pequena.** O curto é a porta de entrada e deve apresentar o que existe no longo.
+
+| O quê | Valor | Por quê |
+| --- | --- | --- |
+| Contêineres | 4 (o longo tem 8) | Ensina a quebrar e pegar. Reparo sai em 1 de cada 5 |
+| Jazida | aos 2:00 | Entre o cerco (1:30) e a VANGUARDA (2:30) |
+| Coletor magnético | aos 3:20 | Perto da queda da VANGUARDA e antes do segundo cerco |
+| Terminal de risco | não | Escolha de quem já conhece o jogo |
+| Extração antecipada | não | Em 5 minutos tiraria o sentido do chefe |
+
+**Risco:** isso ajuda o jogador, e o Médio já estava uma vitória acima da meta. Se passar de 70% de novo, `healOnLevel` do curto vai de 15 para 12.
+
+## 7. Mudanças para aplicar
+
+**Contrato de 20 minutos**, em `Assets/TesteFPS/Horda/Contrato_S01_20min.asset`
+
+| Campo | De | Para |
+| --- | --- | --- |
+| `healOnLevel` | 0 | **15** |
+| `minAliveWithBoss` | 60 | **14** |
+| `bosses[0].health` (VANGUARDA, 3:00) | 1500 | **1200** |
+| `bosses[1].health` (COMANDANTE, 6:00) | 4700 | **3700** |
+| `minAliveByMinute` | ver abaixo | ver abaixo |
+
+| Minuto | 0 | 1 | 3 | 6 | 10 | 14 | 18 | 18,5 | 19,5 | 19,67 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| De | 10 | 16 | 28 | 60 | 110 | 150 | 200 | 240 | 240 | 0 |
+| Para | **10** | **12** | **24** | **42** | **90** | **130** | **180** | **220** | **220** | **0** |
+
+Linhas retas entre os pontos. O minuto 1 é um ponto novo; o 16 é o valor atual da reta ali.
+
+**Contrato curto**, em `Assets/TesteFPS/Horda/Contrato_S01_5min.asset`
+
+| Campo | De | Para |
+| --- | --- | --- |
+| `containers` | 0 | **4** |
+| `depositTimes` | vazio | **[120]** |
+| `magnetTimes` | vazio | **[200]** |
+| `deathScale` (campo novo) | não existe | **0,25** |
+
+**Armas e peças**
+
+| Arquivo | Campo | De | Para |
+| --- | --- | --- | --- |
+| `Horda/Armas/Canhao_Precisao.asset` | `damage` | 7 | **6** |
+| `Horda/Armas/Escopeta.asset` | `damage` | 0,7 | **0,6** |
+| `Scripts/PlayerWeapons.cs`, em `UpdateTemperature` | espera para esfriar | `coolDelay` | **`Mathf.Max(coolDelay, FireInterval + 0.1f)`** |
+| `Scripts/Base/Loadout.cs`, em `Health` | vida por ponto de Blindagem | 3 | **2** |
+| `Scripts/Base/Loadout.cs`, em `Health` | bônus da classe Pesada | 20 | **10** |
+
+Só a linha que diminui o calor muda; a do alarme fica como está.
+
+**Economia**
+
+| Arquivo | Campo | De | Para |
+| --- | --- | --- | --- |
+| `Scenes/TesteFPS.unity`, componente `EngramBag` | `pityRuns` | 3 | **5** |
+| `Scripts/Horda/RunDefinition.cs` | `deathScale` (`float`, padrão 1) | não existe | **novo** |
+| `Scripts/Horda/RunController.cs` e `RunResultPanel.cs` | custo da morte | `Economy.DeathCost` | **vezes `definition.deathScale`**, na dívida, no histórico e em cada linha da fatura |
+| `Scripts/Horda/RunController.cs`, no fim de `Settle`, antes de gravar | engrama de cortesia | não existe | **ver código** |
+
+```csharp
+// Primeira partida sem engrama: um comum de cortesia, para conhecer a Oficina.
+if (save.runs == 1 && save.engrams.Count == 0) save.engrams.Add(new Engram { rarity = Rarity.Comum, forcePart = true });
+```
+
+## 8. Próximo lote
+
+1. 20 minutos sem peças: 3 perfis, 3 builds, 3 sementes.
+2. 20 minutos com 4 peças raras e arma rara: pelo menos 9 partidas do Médio e do Bom.
+3. Curto com a arena ligada: 9 do Médio.
+4. Armas: 30 s de tiro, não 8, todas na mesma raridade, a 5 m e a 14 m.
+5. O piloto deve gravar a distância até o chefe e se há parede no meio. O chefe preso da rodada 2 segue sem prova.
+
+**Se ainda não chegar, um passo por vez:**
+- Médio abaixo de 7:00: `sieges[1].count` (4:30) de 30 para **20**.
+- Bom acima de 50% de vitórias sem peças: `healOnLevel` de 15 para **10**.
+- BATERIA ainda viva às 10:00 (fecharia a segunda extração): `bosses[2].health` de 6700 para **5300**.
+
+## 9. O que só o Rafael pode julgar
+
+1. Aos 5 minutos ainda parece uma horda, com menos inimigos na tela?
+2. O COMANDANTE com pouca escolta vira um bom duelo?
+3. Sair às 7:00 ou continuar é uma dúvida de verdade?
+4. A escopeta e o canhão continuam gostosos depois de travarem por calor?
+5. Trocar de peça dá para **sentir** na partida, ou só aparece no número?
+6. A linha pesada compensa ficar mais lenta?
+7. A primeira lendária parece conquista? E a fatura da morte dá vontade de tentar de novo ou de parar?
+
+---
+
 # Rodada 2
+
+**Veredito na época: aprovado, com um ajuste pequeno** (`healOnLevel` de 20 para 15, já aplicado). O Médio venceu 7 de 9, uma partida acima da meta.
 
 27 partidas completas, com 3 perfis, 3 builds e 3 sementes, na build do commit `6dc7e65`. Nenhum erro registrado.
 

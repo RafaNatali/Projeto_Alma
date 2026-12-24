@@ -49,7 +49,7 @@ namespace TesteFPS
         private RunDefinition definition;
         public float Pay { get; private set; } = 1f; // parte do contrato que é paga
         private bool finalBossDead;
-        private bool died;
+        private bool died, settled;
         private float endTimer;
         private RunLog log;
 
@@ -170,9 +170,13 @@ namespace TesteFPS
         public int Earned { get; private set; }  // foi para a carteira
         public int Balance => SaveSystem.Current.debt;
 
+        // A fatura da morte, na medida deste contrato.
+        public int DeathPrice(int cost) => Mathf.RoundToInt(cost * definition.deathScale);
+
         // Acerto de contas. Acontece uma vez só, antes da tela final, e já grava no disco.
         private void Settle()
         {
+            settled = true;
             SaveData save = SaveSystem.Current;
             save.runs++;
             save.kills += Kills;
@@ -182,7 +186,7 @@ namespace TesteFPS
             if (died)
             {
                 save.deaths++;
-                save.debt += Economy.DeathCost;
+                save.debt += DeathPrice(Economy.DeathCost);
                 save.lastRun = LastRun.Morte;
             }
             else
@@ -196,7 +200,26 @@ namespace TesteFPS
                 if (Pay >= 1f) save.wins++;
                 save.lastRun = Pay >= 1f ? LastRun.Vitoria : LastRun.Extracao;
             }
-            save.history.Insert(0, (died ? "ÓBITO" : Pay >= 1f ? "CUMPRIDO" : "EXTRAÇÃO") + "|" + RunResultPanel.Clock(Elapsed) + "|" + Kills + "|" + (died ? -Economy.DeathCost : Earned));
+            save.history.Insert(0, (died ? "ÓBITO" : Pay >= 1f ? "CUMPRIDO" : "EXTRAÇÃO") + "|" + RunResultPanel.Clock(Elapsed) + "|" + Kills + "|" + (died ? -DeathPrice(Economy.DeathCost) : Earned));
+            if (save.history.Count > 8) save.history.RemoveAt(8);
+            // Cortesia da Oficina: quem perde a primeira partida ainda assim conhece a troca de peças.
+            if (save.runs == 1 && save.engrams.Count == 0) save.engrams.Add(new Engram { rarity = Rarity.Comum, forcePart = true });
+            SaveSystem.Save();
+        }
+
+        // Sair pelo pause no meio do combate: não paga, não cobra e perde o que estava na mochila.
+        // Se o contrato já tinha acabado, faz o acerto normal.
+        public void Leave()
+        {
+            if (settled) return;
+            if (Current != State.EmCombate || PlayerHealth.IsDead)
+            {
+                died = Current != State.Extraindo;
+                Settle();
+                return;
+            }
+            SaveData save = SaveSystem.Current;
+            save.history.Insert(0, "ABANDONO|" + RunResultPanel.Clock(Elapsed) + "|" + Kills + "|0");
             if (save.history.Count > 8) save.history.RemoveAt(8);
             SaveSystem.Save();
         }

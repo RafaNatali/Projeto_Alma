@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Contrato_S01_5min
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunDefinition
   payment: 1250
+  deathScale: 0.25
   title: CONTRATO S01 / COURTYARD
   duration: 300
   spawnEnd: 280
@@ -69,9 +70,11 @@ MonoBehaviour:
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
-  containers: 0
-  depositTimes: []
-  magnetTimes: []
+  containers: 4
+  depositTimes:
+  - 120
+  magnetTimes:
+  - 200
   terminalTimes: []
   extractions: []
   silhouetteTime: 0

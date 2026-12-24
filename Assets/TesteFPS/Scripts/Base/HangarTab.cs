@@ -17,6 +17,7 @@ namespace TesteFPS
         private GameObject standardRow;
         private RectTransform details;
         private ItemInstance focused;
+        private string confirming = ""; // botão que está esperando o segundo clique
 
         public override void Enter()
         {
@@ -52,7 +53,12 @@ namespace TesteFPS
                     if (focusSlots) First = button;
                 }
             }
-            kit.NewButton(screen.Content, "INICIAR CONTRATO", new Vector2(-770f, -170f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.Contrato));
+            Button start = kit.NewButton(screen.Content, "INICIAR CONTRATO", new Vector2(-770f, -170f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.Contrato));
+            ColorBlock colors = start.colors; // a ação principal da base é a única placa clara
+            colors.normalColor = new Color(0.82f, 0.85f, 0.87f);
+            colors.highlightedColor = colors.selectedColor = Color.white;
+            start.colors = colors;
+            start.GetComponentInChildren<Text>().color = new Color(0.03f, 0.05f, 0.07f);
             kit.NewButton(screen.Content, "CONTRATO CURTO", new Vector2(-770f, -250f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.ContratoCurto));
 
             DrawList(save);
@@ -97,6 +103,7 @@ namespace TesteFPS
             }
             if (items.Count == 0)
             {
+                screen.Panel("Vazio", new Vector2(-400f, 245f), new Vector2(400f, 130f));
                 Text hint = screen.Wrapped(screen.Content, "Nenhum item deste tipo ainda.\nTraga engramas da horda e decodifique na Oficina.", new Vector2(-590f, 290f), new Vector2(380f, 120f), 20);
                 hint.color = kit.Style.Label;
             }
@@ -131,6 +138,7 @@ namespace TesteFPS
             }
             focusedUid = focused == null ? 0 : focused.uid;
             if (focused != null) focused.isNew = false;
+            confirming = "";
             screen.Mecha.Show(focused);
             DrawDetails();
         }
@@ -162,7 +170,7 @@ namespace TesteFPS
             Stat("Custo do dash", now.DashCost, next.DashCost, ref y, "", -1);
             Stat("Velocidade", now.Speed * 100f, next.Speed * 100f, ref y, "%", 1);
             WeaponData a = now.WeaponData, b = next.WeaponData;
-            Stat("Dano por segundo da arma", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
+            Stat("Dano/s da arma", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
 
             string perks = focused != null ? BaseScreen.PerkList(focused) : string.Join("\n", PerkLines(now));
             screen.Wrapped(details, perks, new Vector2(left, y - 6f), new Vector2(390f, 170f), 19);
@@ -174,25 +182,46 @@ namespace TesteFPS
                 item.favorite = !item.favorite;
                 Refresh(item);
             });
-            string calibrate = item.level >= Economy.MaxLevel ? "CALIBRAGEM MÁXIMA" : fodder == null ? "CALIBRAR: FALTA OUTRO ITEM" : "CALIBRAR (GASTA " + ItemCatalog.Instance.TitleOf(fodder) + ")";
+            bool sure = confirming == "calibrar";
+            string calibrate = sure ? "CONFIRMAR: GASTAR " + ItemCatalog.Instance.TitleOf(fodder) : item.level >= Economy.MaxLevel ? "CALIBRAGEM MÁXIMA" : fodder == null ? "CALIBRAR: FALTA OUTRO ITEM" : "CALIBRAR (GASTA " + ItemCatalog.Instance.TitleOf(fodder) + ")";
             Button calibrateButton = kit.NewButton(details, "", new Vector2(0f, -300f), new Vector2(390f, 46f), () =>
             {
+                if (!Confirm("calibrar", 1)) return;
                 Economy.Calibrate(item, fodder);
                 Refresh(item);
             });
             calibrateButton.GetComponentInChildren<Text>().text = calibrate;
             calibrateButton.GetComponentInChildren<Text>().fontSize = 18;
             calibrateButton.interactable = fodder != null;
-            Button scrap = kit.NewButton(details, Economy.CanScrap(item) ? "DESMONTAR (+" + Economy.ScrapValue(item) + ")" : "EM USO OU FAVORITO", new Vector2(0f, -352f), new Vector2(390f, 46f), () =>
+            string scrapText = !Economy.CanScrap(item) ? "DESMONTAR: EM USO OU FAVORITO" : confirming == "desmontar" ? "CONFIRMAR: DESMONTAR" : "DESMONTAR (+" + Economy.ScrapValue(item) + ")";
+            Button scrap = kit.NewButton(details, scrapText, new Vector2(0f, -352f), new Vector2(390f, 46f), () =>
             {
+                if (!Confirm("desmontar", 2)) return;
                 Economy.Scrap(item);
                 Refresh(null);
             });
+            scrap.GetComponentInChildren<Text>().fontSize = 18;
             scrap.interactable = Economy.CanScrap(item);
+        }
+
+        // Desmontar e calibrar gastam um item: o primeiro clique só pergunta.
+        private bool Confirm(string action, int button)
+        {
+            if (confirming == action)
+            {
+                confirming = "";
+                return true;
+            }
+            confirming = action;
+            DrawDetails();
+            List<Button> buttons = new List<Button>(details.GetComponentsInChildren<Button>());
+            MenuKit.Select(buttons[button]);
+            return false;
         }
 
         private void Refresh(ItemInstance item)
         {
+            confirming = "";
             focusedUid = item == null ? 0 : item.uid;
             screen.PlayEquip();
             screen.Mecha.Show(item);
@@ -218,8 +247,9 @@ namespace TesteFPS
             HudStyle style = screen.Kit.Style;
             screen.Kit.NewText(details, label, new Vector2(-195f, y), 20, TextAnchor.MiddleLeft).color = style.Label;
             int a = Mathf.RoundToInt(before), b = Mathf.RoundToInt(after);
-            Text value = screen.Kit.NewText(details, a == b ? a + unit : a + unit + "  >  " + b + unit, new Vector2(195f, y), 20, TextAnchor.MiddleRight, true);
-            if (a != b && better != 0) value.color = (b > a) == (better > 0) ? RarityStyle.ColorOf(Rarity.Incomum) : style.DangerText;
+            Text value = screen.Kit.NewText(details, a == b ? a + unit : a + unit + "  >  " + b + unit + "  (" + (b > a ? "+" : "") + (b - a) + ")", new Vector2(195f, y), 20, TextAnchor.MiddleRight, true);
+            if (a == b) value.color = style.Label;
+            else if (better != 0 && (b > a) != (better > 0)) value.color = style.DangerText;
             y -= 34f;
         }
     }
