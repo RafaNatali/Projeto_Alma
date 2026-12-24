@@ -21071,6 +21071,7 @@ MonoBehaviour:
   arena:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 76, y: 0.5, z: 76}
+  reliefMinimum: 12
 --- !u!4 &1447898719
 Transform:
   m_ObjectHideFlags: 0
@@ -21258,7 +21259,7 @@ MonoBehaviour:
     amount: 0
   - kind: 11
     rarity: 3
-    title: BLINDAGEM DE FASE
+    title: ESCUDO DE FASE
     effect: "nada acerta voc\xEA"
     icon: {fileID: 21300000, guid: 85b416e3776f1244b8e35cfaba2d046f, type: 3}
     duration: 6
@@ -21321,7 +21322,7 @@ MonoBehaviour:
     amount: 1
   - kind: 20
     rarity: 3
-    title: "N\xDACLEO DE MELHORIA"
+    title: IMPULSO DE CAMPO
     effect: "+12% de dano e +25 de vida at\xE9 o fim"
     icon: {fileID: 21300000, guid: a7241b4e5022a0a373b7db6a1a967ab3, type: 3}
     duration: 0
@@ -22791,6 +22792,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunHints
   style: {fileID: 11400000, guid: f51a61cd708d1514d9befefde607ed13, type: 2}
   showTime: 6
+  crewText: {fileID: 4900000, guid: 65a37b983f6decd40b2c4d1aa06a6459, type: 3}
+  radioTime: 4
+  radioGap: 45
+  lowHealth: 0.25
 --- !u!1 &1595188319
 GameObject:
   m_ObjectHideFlags: 0

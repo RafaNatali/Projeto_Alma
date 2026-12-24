@@ -12,7 +12,9 @@ namespace TesteFPS
 
         private RectTransform root, arrow, canvasRect;
         private Image plate;
-        private Text distance, time;
+        private Text title, distance, time;
+        private CanvasGroup group;
+        private ArenaPlace shown;
         private HudStyle style;
         private float age;
 
@@ -31,25 +33,25 @@ namespace TesteFPS
             root = (RectTransform)transform;
             plate = HudUI.NewImage("Placa", root, null, style.Plate, Vector2.one * 62f);
             HudUI.NewImage("Ícone", root, icon, ArenaDirector.ExtractionColor, Vector2.one * 46f).preserveAspect = true;
-            HudUI.AddEdge(HudUI.NewText(root, style.Bold, "EXTRAÇÃO", new Vector2(0f, 48f), 22, TextAnchor.MiddleCenter, ArenaDirector.ExtractionColor), 2f);
+            title = HudUI.NewText(root, style.Bold, "EXTRAÇÃO", new Vector2(0f, 48f), 22, TextAnchor.MiddleCenter, ArenaDirector.ExtractionColor);
+            HudUI.AddEdge(title, 2f);
+            group = gameObject.AddComponent<CanvasGroup>();
             distance = HudUI.NewText(root, style.Bold, "", new Vector2(0f, -48f), 26, TextAnchor.MiddleCenter, style.Neutral);
             time = HudUI.NewText(root, style.Bold, "", new Vector2(0f, -76f), 20, TextAnchor.MiddleCenter, style.Neutral);
             HudUI.AddEdge(distance, 2f);
             HudUI.AddEdge(time, 2f);
             // Seta: um arco curto que gira em volta do ícone.
             arrow = HudUI.NewRect("Seta", root);
-            HudUI.NewArc("Ponta", arrow, ArenaDirector.ExtractionColor, 58f, 12f, 72f, 36f, 1.5f);
+            HudUI.NewArc("Ponta", arrow, ArenaDirector.ExtractionColor, 104f, 12f, 78f, 24f, 1.5f);
         }
 
         public void Show(ArenaPlace place)
         {
             bool visible = place != null && !place.PlayerInside && !GameClock.IsStopped && !PlayerHealth.IsDead;
-            if (gameObject.activeSelf != visible)
-            {
-                gameObject.SetActive(visible);
-                age = 0f;
-            }
+            if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
             if (!visible) return;
+            if (shown != place) age = 0f; // só pulsa quando abre, e não a cada carta escolhida
+            shown = place;
             age += Time.deltaTime;
 
             Transform view = Camera.main.transform;
@@ -61,6 +63,10 @@ namespace TesteFPS
             Vector2 limit = new Vector2(size.x - SideMargin, size.y);
             Vector2 clamped = new Vector2(Mathf.Clamp(point.x, -limit.x, limit.x), Mathf.Clamp(point.y, -limit.y + BottomMargin, limit.y - TopMargin));
             root.anchoredPosition = clamped;
+            // Perto da mira fica transparente, para não tampar o tiro.
+            bool overAim = clamped.magnitude < 170f;
+            group.alpha = overAim ? 0.35f : 1f;
+            title.enabled = !overAim;
 
             Vector2 outside = point - clamped;
             bool offScreen = local.z <= 0f || outside.sqrMagnitude > 4f;

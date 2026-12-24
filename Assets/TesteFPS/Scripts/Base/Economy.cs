@@ -59,6 +59,10 @@ namespace TesteFPS
         public static bool WakesPerk(int level) => level == 3 || level == MaxLevel;
         // Dívida acima do total original bloqueia só as lendárias.
         public static bool LegendaryBlocked => SaveSystem.Current.debt > TotalDebt;
+        // Vantagens da dívida, por marco pago. O marco não volta atrás quando uma morte aumenta a dívida.
+        public static bool StartsWithCrate => SaveSystem.Current.milestone >= 1;                 // 25%
+        public static float DeathDiscount => SaveSystem.Current.milestone >= 2 ? 0.5f : 1f;       // 50%
+        public static int LegendaryLimit => SaveSystem.Current.milestone >= 3 ? 2 : 1;            // 75%
         public static float PaidFraction => Mathf.Clamp01(1f - SaveSystem.Current.debt / (float)TotalDebt);
 
         public static Rarity RollEngram(Source source)
@@ -148,7 +152,22 @@ namespace TesteFPS
             return item;
         }
 
-        // Uma lendária de cada vez no corpo. A que sai volta para o cofre.
+        // Espaço cuja peça lendária precisa sair para esta entrar. -1 = nenhuma.
+        public static int Displaced(SaveData save, ItemInstance item)
+        {
+            if (item.weapon || item.rarity != Rarity.Lendario) return -1;
+            int slot = (int)ItemCatalog.Instance.Part(item.id).slot, count = 0, first = -1;
+            for (int i = 0; i < save.equippedParts.Length; i++)
+            {
+                ItemInstance other = save.Find(save.equippedParts[i]);
+                if (i == slot || other == null || other.rarity != Rarity.Lendario) continue;
+                if (first < 0) first = i;
+                count++;
+            }
+            return count >= LegendaryLimit ? first : -1;
+        }
+
+        // As lendárias têm limite no corpo. A que sai volta para o cofre.
         public static void Equip(ItemInstance item)
         {
             SaveData save = SaveSystem.Current;
@@ -159,12 +178,8 @@ namespace TesteFPS
                 return;
             }
             int slot = (int)ItemCatalog.Instance.Part(item.id).slot;
-            if (item.rarity == Rarity.Lendario)
-                for (int i = 0; i < save.equippedParts.Length; i++)
-                    {
-                    ItemInstance other = save.Find(save.equippedParts[i]);
-                    if (i != slot && other != null && other.rarity == Rarity.Lendario) save.equippedParts[i] = 0;
-                }
+            int removed = Displaced(save, item);
+            if (removed >= 0) save.equippedParts[removed] = 0;
             save.equippedParts[slot] = item.uid;
         }
 
@@ -219,6 +234,9 @@ namespace TesteFPS
             save.wallet -= amount;
             save.debt -= amount;
             save.paid += amount;
+            if (save.debt > 0 || save.debtCleared) return;
+            save.debtCleared = true; // vantagem de 100%: uma vez só
+            save.engrams.Add(new Engram { rarity = Rarity.Lendario });
         }
     }
 }

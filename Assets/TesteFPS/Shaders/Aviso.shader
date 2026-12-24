@@ -10,7 +10,7 @@ Shader "TesteFPS/Aviso"
     }
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-50" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent+50" }
         Pass
         {
             Blend SrcAlpha OneMinusSrcAlpha

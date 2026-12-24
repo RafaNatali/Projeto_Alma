@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunDefinition
   payment: 5000
   deathScale: 1
-  title: CONTRATO S01 / COURTYARD
+  title: "CONTRATO S01 / P\xC1TIO"
   duration: 1200
   spawnEnd: 1180
   finalBossMusic: {fileID: 8300000, guid: dd52cc710bd72f94f80255316668448a, type: 3}
@@ -135,6 +135,7 @@ MonoBehaviour:
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
+    bounty: 300
   - time: 360
     prefab: {fileID: 8118037966554719528, guid: c0e31763b0e05134e927d9b2812ce043, type: 3}
     final: 0
@@ -143,6 +144,7 @@ MonoBehaviour:
     bigCrate: 1
     opensModuleSlot: 0
     shadow: 0
+    bounty: 500
   - time: 510
     prefab: {fileID: 3656216959207876593, guid: 9372a49388d30ae47b913296c2e7903e, type: 3}
     final: 0
@@ -151,6 +153,7 @@ MonoBehaviour:
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
+    bounty: 500
   - time: 660
     prefab: {fileID: 177567500096231300, guid: 46ab2de8837061c4c86b250e6de99633, type: 3}
     final: 0
@@ -159,6 +162,7 @@ MonoBehaviour:
     bigCrate: 1
     opensModuleSlot: 1
     shadow: 0
+    bounty: 900
   - time: 840
     prefab: {fileID: 6602718201753273612, guid: 690e497eb77f89540a869c4ed43d0e77, type: 3}
     final: 0
@@ -167,6 +171,7 @@ MonoBehaviour:
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
+    bounty: 1100
   - time: 1020
     prefab: {fileID: 8656182904129942991, guid: 8f42989299f65144ea85cf03e0a41239, type: 3}
     final: 0
@@ -175,22 +180,25 @@ MonoBehaviour:
     bigCrate: 1
     opensModuleSlot: 0
     shadow: 0
+    bounty: 900
   - time: 1020
     prefab: {fileID: 3656216959207876593, guid: 9372a49388d30ae47b913296c2e7903e, type: 3}
     final: 0
     dropsCrate: 0
-    health: 14000
+    health: 10000
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 0
+    bounty: 900
   - time: 1200
     prefab: {fileID: 6503011398968631805, guid: 01dab4bc5d04932488e08b5ba2072037, type: 3}
     final: 1
     dropsCrate: 0
-    health: 22000
+    health: 40000
     bigCrate: 0
     opensModuleSlot: 0
     shadow: 1
+    bounty: 0
   containers: 8
   depositTimes:
   - 120

@@ -171,6 +171,7 @@ namespace TesteFPS
             SaveSystem.Save();
             screen.PlayDecode();
             if (results[0].rarity == Rarity.Lendario) screen.SayKey("DECODIFICOU_LENDARIO");
+            else if (results.Exists(AlreadyHas)) screen.SayKey("REPETIDO");
             screen.Redraw();
         }
 

@@ -73,6 +73,11 @@ namespace TesteFPS
             profilePower = GameSession.InTraining ? 1f : loadout.WeaponPower;
         }
 
+        private void Start()
+        {
+            if (profile.shots.Length > 0) TesteAssets.Instance.AddWeaponSounds(profile.shots);
+        }
+
         private void OnDestroy()
         {
             if (instance == this) instance = null;
@@ -209,20 +214,22 @@ namespace TesteFPS
             bool twin = UnityEngine.Random.value < RunStats.DoubleShot;
             bool explosive = UnityEngine.Random.value < RunStats.ExplosiveShot;
             float cone = profile.cone + (twin ? 0.8f : 0f); // abre um pouco, para as duas balas não irem coladas
+            bool rebound = RunController.IsRunning && RunController.Instance.Progress.Has(UpgradeKind.Rebote);
             for (int i = 0; i < profile.pellets * (twin ? 2 : 1); i++)
             {
                 Vector2 offset = UnityEngine.Random.insideUnitCircle * (spread * profile.spread + cone);
                 rotation = direction * Quaternion.Euler(offset.y, offset.x, 0f);
                 Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
                 bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce + profile.pierce);
+                bullet.SetTrail(profile.trailScale);
                 if (profile.range > 0f) bullet.SetRange(profile.range);
-                if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 + RunStats.Bounces : RunStats.Bounces, IsFurnace ? furnaceRadius * RunStats.BlastRadius : explosive && i == 0 ? 3f * RunStats.BlastRadius : 0f);
+                if (RunController.IsRunning) bullet.SetSpecial(rebound ? 1 + RunStats.Bounces : RunStats.Bounces, IsFurnace ? furnaceRadius * RunStats.BlastRadius : explosive && i == 0 ? 3f * RunStats.BlastRadius : 0f);
             }
 
-            GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
+            GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f * Mathf.Min(1.25f, profile.flashScale) : 0.9f * profile.flashScale) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
             // Quente, o som sobe um pouco de tom.
-            assets.Play2D(assets.shot, 0.44f, 0.05f, profile.pitch * (1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature)));
+            assets.Play2D(profile.shots.Length > 0 ? profile.shots : assets.shot, profile.shotVolume, 0.05f, profile.pitch * (1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature)));
 
             float steady = (aim.IsAiming ? 0.6f : 1f) * profile.recoil;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);

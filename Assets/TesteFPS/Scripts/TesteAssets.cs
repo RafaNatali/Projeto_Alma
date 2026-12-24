@@ -115,6 +115,8 @@ namespace TesteFPS
             }
         }
 
+        public void AddWeaponSounds(AudioClip[] clips) => SetGroup(weaponsGroup, clips);
+
         private void SetGroup(AudioMixerGroup group, params AudioClip[] clips)
         {
             foreach (AudioClip clip in clips) groups[clip] = group;

@@ -72,7 +72,7 @@ namespace TesteFPS
         public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
             if (IsDead || IsPhased || Time.time < protectedUntil || RunController.IsSafe) return;
-            amount *= RunStats.DamageTaken;
+            amount *= RunStats.DamageTaken * Threat.Now.damage;
             float absorbed = Mathf.Min(Shield, amount);
             Shield -= absorbed;
             health -= amount - absorbed;

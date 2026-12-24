@@ -45,7 +45,22 @@ namespace TesteFPS
         private RectTransform root;
         private UIArc circle, missileCircle, candidateRing;
         private Image lead, centerDot, centerCross, centerAim, target, damageFlash;
-        private Gauge energyGauge, heatGauge;
+        private Gauge energyGauge, heatGauge, healthGauge;
+        private float recentHit;             // tempo que o arco de vida fica depois de um golpe (s)
+        private CanvasGroup screenGroup;     // some com as cartas, o pause e a tela final
+
+        // Quem está carregando um tiro fora da tela ganha um arco âmbar do lado certo.
+        private class Shooter
+        {
+            public Enemy enemy;
+            public Vector3 position;
+            public float timer;
+            public UIArc arc;
+        }
+        private const float ShooterHold = 0.6f; // continua um pouco depois do tiro, enquanto a bala viaja (s)
+        private readonly Shooter[] shooters = new Shooter[6];
+        private UIArc bossArc;
+        private Image bossIcon;
         private HudLabel warning, notice, lockLabel, help;
         private float vignette, lastVignetteTime = -9f;
         private readonly UIArc[] damageArcs = new UIArc[4];
@@ -70,6 +85,10 @@ namespace TesteFPS
             circle = HudUI.NewArc("Circulo", root, style.Neutral, 200f, 1.5f, 0f, 360f, 0.35f);
             missileCircle = HudUI.NewArc("Area misseis", root, HudStyle.Fade(style.Attention, 0.7f), 400f, 1.5f, 0f, 360f, 0.35f);
             for (int i = 0; i < damageArcs.Length; i++) damageArcs[i] = HudUI.NewArc("Origem do dano", root, style.Danger, 250f, 6f, 74f, 32f, 0.6f);
+            for (int i = 0; i < shooters.Length; i++) shooters[i] = new Shooter { arc = HudUI.NewArc("Tiro fora da tela", root, Color.clear, 300f, 10f, 83f, 14f, 0.6f) };
+            bossArc = HudUI.NewArc("Chefe fora da tela", root, style.Danger, 330f, 12f, 80f, 20f, 0.6f);
+            bossIcon = NewIcon("Ícone do chefe", null, 34f);
+            healthGauge = NewGauge("Vida", 236f, 68f, 1);
             energyGauge = NewGauge("Energia", 214f, -68f, 4); // cada parte vale um dash
             heatGauge = NewGauge("Calor", -34f, 68f, 1);
 
@@ -108,6 +127,8 @@ namespace TesteFPS
 
         private void Start()
         {
+            GameObject canvas = GetComponentInParent<Canvas>().rootCanvas.gameObject;
+            if (!canvas.TryGetComponent(out screenGroup)) screenGroup = canvas.AddComponent<CanvasGroup>();
             PlayerHealth.Instance.OnDamaged += Player_Damaged;
             spawner.OnCombatChanged += Spawner_CombatChanged;
             PlayerEnergy.Instance.OnDenied += Energy_Denied;
@@ -132,6 +153,7 @@ namespace TesteFPS
                 vignette = 1f;
             }
             else vignette = Mathf.Max(vignette, 0.6f);
+            recentHit = 2f;
             damageOrigins[nextDamageArc] = origin;
             damageTimers[nextDamageArc] = 1f;
             nextDamageArc = (nextDamageArc + 1) % damageArcs.Length;
@@ -149,7 +171,9 @@ namespace TesteFPS
             float dt = Time.unscaledDeltaTime;
             UpdateReticle(CameraFeel.Instance.AimBlend);
             UpdateMissiles(dt);
+            screenGroup.alpha = Mathf.MoveTowards(screenGroup.alpha, GameClock.IsStopped ? 0f : 1f, dt / 0.15f);
             UpdateDamage(dt);
+            UpdateOffScreen();
             UpdateGauges(dt);
             UpdateMessages(dt);
         }
@@ -238,13 +262,11 @@ namespace TesteFPS
 
         private void UpdateDamage(float dt)
         {
-            // Arco em volta da mira apontando de onde veio o golpe: em cima = frente, embaixo = trás.
-            Quaternion toView = Quaternion.Euler(0f, -Camera.main.transform.eulerAngles.y, 0f);
+            // Arco em volta da mira apontando de onde veio o golpe.
             for (int i = 0; i < damageArcs.Length; i++)
             {
                 damageTimers[i] = Mathf.MoveTowards(damageTimers[i], 0f, dt / 1.2f);
-                Vector3 rel = toView * (damageOrigins[i] - Player.Instance.transform.position);
-                damageArcs[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(rel.x, rel.z) * Mathf.Rad2Deg);
+                PointTo(damageArcs[i].rectTransform, damageOrigins[i]);
                 damageArcs[i].color = HudStyle.Fade(style.Danger, Mathf.Clamp01(damageTimers[i] * 1.5f));
             }
 
@@ -255,6 +277,46 @@ namespace TesteFPS
             damageFlash.color = HudStyle.Fade(style.Danger, Mathf.Max(vignette * 0.35f, low) * scale);
         }
 
+        // Ameaças que o jogador não está vendo: quem vai atirar e o chefe.
+        private void UpdateOffScreen()
+        {
+            foreach (Shooter shooter in shooters)
+            {
+                shooter.timer -= Time.deltaTime;
+                if (shooter.timer <= 0f) shooter.enemy = null;
+            }
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                if (!enemy.IsAboutToShoot || enemy.IsBoss || enemy.IsOnScreen()) continue;
+                Shooter slot = System.Array.Find(shooters, item => item.enemy == enemy) ?? System.Array.Find(shooters, item => item.enemy == null);
+                if (slot == null) break;
+                slot.enemy = enemy;
+                slot.position = enemy.transform.position;
+                slot.timer = ShooterHold;
+            }
+            foreach (Shooter shooter in shooters)
+            {
+                shooter.arc.color = HudStyle.Fade(style.Attention, Mathf.Clamp01(shooter.timer / 0.25f));
+                PointTo(shooter.arc.rectTransform, shooter.position);
+            }
+
+            Enemy boss = RunController.IsRunning ? RunController.Instance.Boss : null;
+            bool hidden = boss != null && boss.IsAlive && !boss.IsOnScreen();
+            bossArc.enabled = bossIcon.enabled = hidden;
+            if (!hidden) return;
+            PointTo(bossArc.rectTransform, boss.transform.position);
+            bossIcon.sprite = boss.Icon;
+            bossIcon.enabled = boss.Icon != null;
+            bossIcon.rectTransform.anchoredPosition = bossArc.rectTransform.localRotation * Vector3.up * 365f;
+        }
+
+        // Gira um arco para o lado do ponto: em cima = frente, embaixo = trás.
+        private static void PointTo(RectTransform arc, Vector3 point)
+        {
+            Vector3 rel = Quaternion.Euler(0f, -Camera.main.transform.eulerAngles.y, 0f) * (point - Player.Instance.transform.position);
+            arc.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(rel.x, rel.z) * Mathf.Rad2Deg);
+        }
+
         // Energia e calor só aparecem em volta da mira quando saem do repouso, e somem pouco depois.
         private void UpdateGauges(float dt)
         {
@@ -262,6 +324,9 @@ namespace TesteFPS
             Show(energyGauge, energy.Normalized, energy.Normalized < 0.995f, energy.CanDash ? style.Neutral : style.Attention, dt);
             float heat = weapons.Temperature;
             Show(heatGauge, heat, heat > 0.02f, weapons.IsOverheated ? style.Danger : style.Heat(heat), dt);
+            recentHit -= Time.deltaTime;
+            float health = PlayerHealth.Instance.Normalized;
+            Show(healthGauge, health, health < 0.6f || recentHit > 0f, health < criticalArmor ? style.Danger : style.Neutral, dt);
         }
 
         private void Show(Gauge gauge, float value, bool active, Color color, float dt)
@@ -280,7 +345,7 @@ namespace TesteFPS
             if (critical && !wasCritical) armorNotice = warningTime;
             wasCritical = critical;
 
-            if (armorNotice > 0f && !PlayerHealth.IsDead) warning.Set("BLINDAGEM CRÍTICA", style.Neutral, 1f, true);
+            if (armorNotice > 0f && !PlayerHealth.IsDead) warning.Set("VIDA CRÍTICA", style.Neutral, 1f, true);
             else if (weapons.IsOverheated) warning.Set("SUPERAQUECIDA", style.Neutral, 1f, true);
             else warning.Set(energyDenied > 0f ? "SEM ENERGIA" : "", style.Attention);
             warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 30f);
@@ -290,7 +355,7 @@ namespace TesteFPS
 
             help.Set(GameSession.Tutorial || hintTimer <= 0f ? "" : HelpText(), style.Neutral, Mathf.Clamp01(hintTimer));
 
-            hintTimer -= dt;
+            if (!GameClock.IsStopped) hintTimer -= dt;
             armorNotice -= dt;
             energyDenied -= dt;
             combatNotice -= dt;

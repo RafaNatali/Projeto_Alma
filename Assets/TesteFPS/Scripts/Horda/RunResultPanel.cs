@@ -1,5 +1,5 @@
 using System.Collections;
-using System.Text;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -15,6 +15,8 @@ namespace TesteFPS
         private RectTransform canvas;
         private Button first;
         private bool leaving;
+        private const float Left = -480f, Right = 480f, HalfWidth = 380f; // duas colunas
+        private const float RowStep = 44f;
         private float rowDelay; // cada linha entra um pouco depois da anterior (s)
 
         public void Show(RunController run, bool died)
@@ -28,7 +30,7 @@ namespace TesteFPS
             if (died) title.color = kit.Style.DangerText;
             kit.NewText(canvas, run.Title, new Vector2(0f, 345f), 22, TextAnchor.MiddleCenter).color = kit.Style.Label;
 
-            float y = 270f;
+            float y = 280f;
             if (died)
             {
                 Row("Reimpressão corporal", Money(run.DeathPrice(Economy.BodyCost)), ref y);
@@ -36,12 +38,13 @@ namespace TesteFPS
                 Row("Reindexação de memória", Money(run.DeathPrice(Economy.MemoryCost)), ref y);
                 Row("SOMADO À DÍVIDA", Money(run.DeathPrice(Economy.DeathCost)), ref y, kit.Style.DangerText);
                 y -= 24f;
-                Row("CARGA NÃO EXTRAÍDA: PERDIDA", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
+                Row("Carga não extraída: perdida", Money(run.Progress.Neferium), ref y);
+                if (run.Bounty > 0) Row("ALVOS CONFIRMADOS", "+" + Money(run.Bounty), ref y, kit.Style.Attention);
             }
             else
             {
-                Row("Contrato" + (run.Pay < 1f ? " (" + Mathf.RoundToInt(run.Pay * 100f) + "%)" : ""), Money(Mathf.RoundToInt(run.Definition.payment * run.Pay)), ref y);
-                Row("Neferium extraído", Money(run.Progress.Neferium), ref y);
+                Row("Contrato" + (Threat.Now.pay > 0 ? ", ameaça " + Threat.Now.name : "") + (run.Pay < 1f ? " (" + Mathf.RoundToInt(run.Pay * 100f) + "%)" : ""), Money(run.Payment), ref y);
+                Row("Neferium das almas", Money(run.Progress.Neferium), ref y);
                 Row("NA CARTEIRA", "+" + Money(run.Earned), ref y, kit.Style.Attention);
             }
             if (died && SaveSystem.Current.runs == 1) Row("Cortesia da Oficina", "1 engrama de peça", ref y);
@@ -49,14 +52,11 @@ namespace TesteFPS
             if (engrams > 0) Row(died ? "Engramas perdidos" : "Engramas para a Oficina", EngramList(), ref y, died ? kit.Style.DangerText : kit.Style.Neutral);
             Row("Tempo em operação", Clock(Mathf.Min(run.Elapsed, run.Definition.duration)), ref y);
             if (run.IsFinalBoss) Row("Luta final", Clock(run.BossTime), ref y);
-            Row("Abates", run.Kills.ToString(), ref y);
-            Row("Nível", run.Progress.Level.ToString(), ref y);
-
-            Text list = kit.NewText(canvas, UpgradeList(run.Progress), new Vector2(0f, y - 40f), 21, TextAnchor.UpperCenter);
-            list.horizontalOverflow = HorizontalWrapMode.Wrap;
-            list.rectTransform.pivot = new Vector2(0.5f, 1f);
-            list.rectTransform.sizeDelta = new Vector2(1000f, 120f);
-            list.color = kit.Style.Label;
+            Row("Abates e nível", run.Kills.ToString("N0", Culture) + "  /  " + run.Progress.Level, ref y);
+            DamageTable(run);
+            Prizes(run);
+            NextUpgrade();
+            BuildStrip.Create(canvas, new Vector2(0f, -345f)).Draw(run.Progress);
 
             first = kit.NewButton(canvas, "IR PARA A BASE", new Vector2(-460f, -430f), new Vector2(440f, 74f), () =>
             {
@@ -77,14 +77,80 @@ namespace TesteFPS
         private void Row(string label, string value, ref float y, Color? color = null)
         {
             Color tint = color ?? kit.Style.Neutral;
-            RectTransform row = HudUI.NewRect("Linha do relatório", canvas, new Vector2(0f, y));
-            kit.NewText(row, label, new Vector2(-430f, 0f), 26, TextAnchor.MiddleLeft, color.HasValue).color = tint;
-            kit.NewText(row, value, new Vector2(430f, 0f), 28, TextAnchor.MiddleRight, true).color = tint;
-            HudUI.NewImage("Linha", row, null, kit.Style.Track, new Vector2(860f, 1f), new Vector2(0f, -24f));
+            RectTransform row = HudUI.NewRect("Linha do relatório", canvas, new Vector2(Left, y));
+            kit.NewText(row, label, new Vector2(-HalfWidth, 0f), 24, TextAnchor.MiddleLeft, color.HasValue).color = tint;
+            kit.NewText(row, value, new Vector2(HalfWidth, 0f), 25, TextAnchor.MiddleRight, true).color = tint;
+            HudUI.NewImage("Linha", row, null, kit.Style.Track, new Vector2(HalfWidth * 2f, 1f), new Vector2(0f, -21f));
             rowDelay += 0.13f;
             MenuFade.Play(row, rowDelay);
             StartCoroutine(Tick(rowDelay));
-            y -= 50f;
+            y -= RowStep;
+        }
+
+        // O que causou mais dano: ensina que parte da build está funcionando.
+        private void DamageTable(RunController run)
+        {
+            List<KeyValuePair<DamageSource, float>> ranking = run.Log.Ranking();
+            if (ranking.Count == 0) return;
+            kit.NewText(canvas, "DANO POR ARMA", new Vector2(Right - HalfWidth, 280f), 22, TextAnchor.MiddleLeft, true).color = kit.Style.Label;
+            float total = 0f;
+            foreach (KeyValuePair<DamageSource, float> item in ranking) total += item.Value;
+            for (int i = 0; i < Mathf.Min(6, ranking.Count); i++)
+            {
+                RectTransform row = HudUI.NewRect("Dano", canvas, new Vector2(Right, 236f - i * 46f));
+                RunProgress.Owned owned = FindSource(run.Progress, ranking[i].Key);
+                float share = ranking[i].Value / total;
+                Color tint = i == 0 ? kit.Style.Attention : kit.Style.Neutral;
+                bool weapon = ranking[i].Key == DamageSource.Rifle; // a arma principal usa o nome da que está equipada
+                string title = weapon ? Loadout.Equipped.WeaponData.title : owned != null ? owned.Title : "PROTOCOLOS E EFEITOS";
+                Sprite icon = weapon ? Loadout.Equipped.WeaponData.icon : owned != null ? owned.Icon : null;
+                if (icon != null) HudUI.NewImage("Ícone", row, icon, tint, Vector2.one * 30f, new Vector2(-HalfWidth + 15f, 4f)).preserveAspect = true;
+                kit.NewText(row, title, new Vector2(-HalfWidth + 42f, 5f), 22, TextAnchor.MiddleLeft).color = tint;
+                kit.NewText(row, Mathf.RoundToInt(share * 100f) + "%", new Vector2(HalfWidth, 5f), 24, TextAnchor.MiddleRight, true).color = tint;
+                HudUI.NewBar("Parte", row, kit.Style.Track, tint, new Vector2(HalfWidth * 2f, 5f), new Vector2(0f, -17f)).rectTransform.anchorMax = new Vector2(share, 1f);
+                MenuFade.Play(row, 0.4f + i * 0.08f);
+            }
+        }
+
+        private static RunProgress.Owned FindSource(RunProgress progress, DamageSource source)
+        {
+            if (source == DamageSource.Missil) return progress.Find(UpgradeKind.Misseis);
+            return System.Enum.TryParse(source.ToString(), out UpgradeKind kind) ? progress.Find(kind) : null;
+        }
+
+        // Ordens cumpridas agora e o prêmio da ameaça.
+        private void Prizes(RunController run)
+        {
+            List<string> lines = new List<string>();
+            if (run.ThreatPrize != "") lines.Add("AMEAÇA " + Threat.Now.name + " VENCIDA:  " + run.ThreatPrize);
+            foreach (Orders.Order order in run.NewOrders) lines.Add("ORDEM CUMPRIDA:  " + order.title + "  (+" + Orders.PrizeText(order) + ")");
+            if (run.OpenedThreat > 0) lines.Add("AMEAÇA " + Threat.Of(run.OpenedThreat).name + " LIBERADA NO HANGAR");
+            const int limit = 5;
+            if (lines.Count > limit)
+            {
+                int extra = lines.Count - (limit - 1);
+                lines.RemoveRange(limit - 1, extra);
+                lines.Add("E MAIS " + extra + ". VEJA NA ABA ORDENS");
+            }
+            for (int i = 0; i < lines.Count; i++)
+                kit.NewText(canvas, lines[i], new Vector2(Right - HalfWidth, -62f - i * 36f), 21, TextAnchor.MiddleLeft, true).color = kit.Style.Attention;
+        }
+
+        // Um motivo para passar na base.
+        private void NextUpgrade()
+        {
+            PilotUpgrade best = 0;
+            int price = int.MaxValue;
+            for (int i = 0; i < PilotUpgrades.Count; i++)
+            {
+                PilotUpgrade kind = (PilotUpgrade)i;
+                if (PilotUpgrades.Level(kind) >= PilotUpgrades.Of(kind).maxLevel || PilotUpgrades.NextCost(kind) >= price) continue;
+                best = kind;
+                price = PilotUpgrades.NextCost(kind);
+            }
+            if (price == int.MaxValue) return;
+            bool canPay = SaveSystem.Current.wallet >= price;
+            kit.NewText(canvas, "PRÓXIMA MELHORIA DO PILOTO:  " + PilotUpgrades.Of(best).title + ", " + Money(price) + (canPay ? "  (JÁ DÁ PARA COMPRAR)" : ""), new Vector2(0f, -262f), 21, TextAnchor.MiddleCenter).color = canPay ? kit.Style.Attention : kit.Style.Label;
         }
 
         private IEnumerator Tick(float delay)
@@ -101,17 +167,6 @@ namespace TesteFPS
             string text = "";
             for (int i = 3; i >= 0; i--) if (counts[i] > 0) text += (text == "" ? "" : ", ") + counts[i] + " " + RarityStyle.NameOf((Rarity)i);
             return text;
-        }
-
-        public static string UpgradeList(RunProgress progress)
-        {
-            StringBuilder text = new StringBuilder();
-            foreach (RunProgress.Owned owned in progress.Upgrades)
-            {
-                if (text.Length > 0) text.Append("   |   ");
-                text.Append(owned.data.title.Replace(' ', '\u00A0')).Append('\u00A0').Append(owned.level);
-            }
-            return text.ToString();
         }
 
         private void Leave(string scene)

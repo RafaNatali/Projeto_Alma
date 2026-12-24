@@ -25,9 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _GlowStrength: 1.2
+    - _GlowStrength: 0.7
     - _RimStart: 0.72
-    - _RimStrength: 0.35
+    - _RimStrength: 0.25
     - _RimTop: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}

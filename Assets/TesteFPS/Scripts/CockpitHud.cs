@@ -35,7 +35,7 @@ namespace TesteFPS
         private RectTransform glass, dash, gun, strip;
         private CanvasGroup group;
         private Image healthImage, weaponFill;
-        private Text healthText, dashText, heatText;
+        private Text healthText, shieldText, dashText, heatText;
         private UIArc dashArc;
         private MechaRow row;
         private float shownHealth = 1f;
@@ -64,9 +64,11 @@ namespace TesteFPS
         private void BuildArmor()
         {
             RectTransform armor = HudUI.NewImage("Blindagem", glass, null, style.Plate, new Vector2(376f, 32f), new Vector2(0f, 452f)).rectTransform;
-            HudUI.NewText(armor, style.Regular, "BLINDAGEM", new Vector2(-174f, 0f), style.SmallText, TextAnchor.MiddleLeft, style.Label);
+            HudUI.NewText(armor, style.Regular, "VIDA", new Vector2(-174f, 0f), style.SmallText, TextAnchor.MiddleLeft, style.Label);
             healthImage = HudUI.NewBar("Vida do mecha", armor, style.Track, style.Neutral, new Vector2(190f, 10f), new Vector2(32f, 0f));
             healthText = HudUI.NewText(armor, style.Bold, "", new Vector2(174f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            shieldText = HudUI.NewText(armor, style.Bold, "", new Vector2(200f, 0f), style.NumberText, TextAnchor.MiddleLeft, style.Attention);
+            HudUI.AddEdge(shieldText, 2f);
         }
 
         private void BuildDash()
@@ -120,7 +122,9 @@ namespace TesteFPS
             bool critical = PlayerHealth.Instance.Normalized < criticalArmor;
             healthImage.color = critical ? style.Danger : style.Neutral;
             healthText.color = critical ? style.DangerText : style.Neutral;
-            SetText(healthText, Mathf.RoundToInt(PlayerHealth.Instance.Normalized * 100f).ToString());
+            SetText(healthText, Mathf.CeilToInt(PlayerHealth.Instance.Current).ToString());
+            float shield = PlayerHealth.Instance.Shield;
+            SetText(shieldText, shield > 0f ? "+" + Mathf.CeilToInt(shield) : "");
 
             PlayerEnergy energy = PlayerEnergy.Instance;
             bool ready = Player.Instance.DashReady >= 1f && energy.CanDash;

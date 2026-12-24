@@ -30,6 +30,12 @@ namespace TesteFPS
         public float recoil = 1f;
         [Tooltip("Tom do som do tiro. Menor = mais grave.")]
         public float pitch = 1f;
+        [Tooltip("Sons do tiro. Vazio = os do rifle padrão.")]
+        public AudioClip[] shots = { };
+        public float shotVolume = 0.44f;
+        [Tooltip("Tamanho do clarão do cano e do rastro da bala, em relação ao rifle.")]
+        public float flashScale = 1f;
+        public float trailScale = 1f;
 
         [Header("Diferenças")]
         [Tooltip("Balas por disparo.")]

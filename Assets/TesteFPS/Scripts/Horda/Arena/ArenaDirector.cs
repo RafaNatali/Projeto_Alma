@@ -123,7 +123,20 @@ namespace TesteFPS
         // Socorro: na luta final o mapa se esvazia e só vem um contêiner de tempos em tempos.
         private void UpdateFinalFight()
         {
-            for (int i = Places.Count - 1; i >= 0; i--) RemovePlace(Places[i]);
+            for (int i = Places.Count - 1; i >= 0; i--)
+            {
+                if (Places[i] == extraction)
+                {
+                    if (extraction.PlayerInside && extraction.TimeLeft > 0f) continue; // quem já está dentro termina
+                    run.Notify("JANELA DE EXTRAÇÃO FECHADA", true);
+                }
+                RemovePlace(Places[i]);
+            }
+            if (nextWindow < contract.extractions.Length)
+            {
+                nextWindow = contract.extractions.Length;
+                run.Notify("SEM EXTRAÇÃO: AGORA, SÓ VENCENDO", true);
+            }
             if (contract.containers == 0) return;
             finalTimer += Time.deltaTime;
             if (finalTimer < finalContainerEvery) return;
@@ -139,7 +152,7 @@ namespace TesteFPS
             ArenaPlace place = Instantiate(prefab, point, Quaternion.identity);
             place.OnFilled += Place_Filled;
             Places.Add(place);
-            if (notice != null) run.Notify(notice);
+            if (notice != null) run.Notify(notice, place.Kind == PlaceKind.Extracao);
             return place;
         }
 
@@ -184,29 +197,31 @@ namespace TesteFPS
                 if (!closed) return;
                 RemovePlace(extraction);
                 extraction = null;
-                run.Notify("JANELA DE EXTRAÇÃO FECHADA");
+                run.Notify("JANELA DE EXTRAÇÃO FECHADA", true);
                 return;
             }
             if (nextWindow >= contract.extractions.Length) return;
-            RunDefinition.Extraction window = contract.extractions[nextWindow];
+            // Se um chefe demorou, vale a última janela que já passou, que paga mais.
+            int current = nextWindow;
+            while (current + 1 < contract.extractions.Length && contract.extractions[current + 1].time <= time) current++;
+            RunDefinition.Extraction window = contract.extractions[current];
             if (!warned && time >= window.time - extractionWarning)
             {
                 warned = true;
                 bool last = nextWindow == contract.extractions.Length - 1;
-                run.Notify(last ? "ÚLTIMA EXTRAÇÃO EM 15 s. DEPOIS DELA, SÓ VENCENDO" : "EXTRAÇÃO DISPONÍVEL EM 15 s");
+                run.Notify(last ? "ÚLTIMA EXTRAÇÃO EM 15 s. DEPOIS DELA, SÓ VENCENDO" : "EXTRAÇÃO DISPONÍVEL EM 15 s", true);
             }
             if (time < window.time) return;
             // Com chefe na arena ela espera, e abre pelo tempo todo quando ele cair.
             if (run.Boss != null)
             {
-                if (!delayed) run.Notify("EXTRAÇÃO ADIADA: DERROTE O ALVO PARA ELA ABRIR");
+                if (!delayed) run.Notify("EXTRAÇÃO ADIADA: DERROTE O ALVO PARA ELA ABRIR", true);
                 delayed = true;
                 return;
             }
             extraction = AddPlace(extractionPrefab, "EXTRAÇÃO ABERTA: " + Mathf.RoundToInt(window.pay * 100f) + "% DO PAGAMENTO", extractionDistance.x, extractionDistance.y);
             if (extraction == null) return; // sem lugar livre agora: tenta de novo no próximo quadro
-            do nextWindow++; // se um chefe demorou, as janelas que já passaram contam como esta
-            while (nextWindow < contract.extractions.Length && contract.extractions[nextWindow].time <= time);
+            nextWindow = current + 1;
             warned = delayed = false;
             extraction.Pay = window.pay;
             extraction.TimeLeft = extractionOpen;

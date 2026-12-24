@@ -24,5 +24,5 @@ MonoBehaviour:
   rarity: 1
   partner: {fileID: 11400000, guid: 4359977d1265f1d44825d77f80d08acd, type: 2}
   evolvedTitle: FORNALHA
-  evolvedDescription: No limite de calor, o rifle dispara tiros que explodem por 3 segundos.
+  evolvedDescription: No limite de calor, a arma dispara tiros que explodem por 3 segundos.
   evolvedIcon: {fileID: 21300000, guid: 636f1c7cfefbe9b43802315678957836, type: 3}

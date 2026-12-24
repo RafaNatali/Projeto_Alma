@@ -15,7 +15,7 @@ MonoBehaviour:
   kind: 11
   category: 0
   title: "\xD3PTICA"
-  description: "Rifle e m\xF3dulos podem acertar golpes cr\xEDticos."
+  description: "A arma e os m\xF3dulos podem acertar golpes cr\xEDticos."
   icon: {fileID: 21300000, guid: 95d8fa7bab47dcd49915026478ba02b8, type: 3}
   maxLevel: 4
   amount: 0.08

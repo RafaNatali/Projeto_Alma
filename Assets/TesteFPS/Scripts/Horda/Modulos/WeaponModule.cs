@@ -88,7 +88,7 @@ namespace TesteFPS
             RunProgress.Change("Dano", RunProgress.Number(DamageAt(power)), RunProgress.Number(DamageAt(nextPower)));
 
         // Acerta todos os vivos dentro do raio. Devolve quantos.
-        public static int Blast(Vector3 point, float radius, float damage, DamageSource source)
+        public static int Blast(Vector3 point, float radius, float damage, DamageSource source, Enemy except = null)
         {
             SupplyContainer.Blast(point, radius);
             int count = 0;
@@ -96,6 +96,7 @@ namespace TesteFPS
             {
                 if (i >= Enemy.Active.Count) continue; // um acerto pode derrubar outros no caminho
                 Enemy enemy = Enemy.Active[i];
+                if (enemy == except) continue;
                 Vector3 offset = enemy.Center - point;
                 float reach = radius + enemy.Radius;
                 if (offset.sqrMagnitude > reach * reach) continue;

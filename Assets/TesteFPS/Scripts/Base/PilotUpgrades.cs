@@ -23,8 +23,8 @@ namespace TesteFPS
         {
             new Info { title = "CASCO REFORÇADO", effect = "+{0} de vida", maxLevel = 5, baseCost = 400, amount = 20f },
             new Info { title = "CALIBRE", effect = "+{0}% de dano em tudo", maxLevel = 5, baseCost = 600, amount = 6f },
-            new Info { title = "CADÊNCIA", effect = "+{0}% de cadência da arma", maxLevel = 5, baseCost = 600, amount = 4f },
-            new Info { title = "DISSIPADOR", effect = "-{0}% de calor por tiro", maxLevel = 5, baseCost = 300, amount = 6f },
+            new Info { title = "CADÊNCIA", effect = "+{0}% de cadência em tudo", maxLevel = 5, baseCost = 600, amount = 4f },
+            new Info { title = "ARREFECIMENTO", effect = "-{0}% de calor por tiro", maxLevel = 5, baseCost = 300, amount = 6f },
             new Info { title = "REATOR", effect = "+{0} de energia", maxLevel = 5, baseCost = 300, amount = 15f },
             new Info { title = "ATUADORES", effect = "+{0}% de velocidade", maxLevel = 3, baseCost = 400, amount = 4f },
             new Info { title = "CAPTAÇÃO", effect = "+{0}% de alcance das almas", maxLevel = 5, baseCost = 300, amount = 12f },

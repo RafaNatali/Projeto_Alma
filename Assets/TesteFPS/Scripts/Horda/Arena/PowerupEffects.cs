@@ -104,7 +104,7 @@ namespace TesteFPS
         {
             Vector3 feet = Player.Instance.transform.position;
             HordeVfx vfx = HordeVfx.Instance;
-            HordeSounds.Instance.cardChosen.Play();
+            (info.rarity == Rarity.Lendario ? HordeSounds.Instance.crateOpened : info.kind == PowerupKind.PulsoOrbital ? HordeSounds.Instance.bossExplosion : HordeSounds.Instance.cardChosen).Play();
             RunController.Instance.Notify(string.IsNullOrEmpty(info.effect) ? info.title : info.title + ": " + info.effect);
             switch (info.kind)
             {
@@ -169,7 +169,7 @@ namespace TesteFPS
         {
             if (SpareBodies <= 0) return false;
             SpareBodies--;
-            RunController.Instance.Notify("CORPO RESERVA ATIVADO");
+            RunController.Instance.Notify("CORPO RESERVA ATIVADO", true);
             HordeSounds.Instance.evolution.Play();
             HordeVfx.Play(HordeVfx.Instance.pulse, Player.Instance.transform.position + Vector3.up * 0.3f, 14f, 0.8f);
             WeaponModule.Blast(Player.Instance.transform.position + Vector3.up * 1.6f, 14f, 150f, DamageSource.Protocolo);

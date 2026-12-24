@@ -15,7 +15,7 @@ namespace TesteFPS
         public static bool IsRunning => Instance != null;
         public static bool IsSafe => Instance != null && Instance.Current == State.Extraindo; // ninguém morre durante a extração
 
-        public event Action<string> OnNotice;
+        public event Action<string, bool> OnNotice; // texto, urgente
 
         [Tooltip("Contrato de 20 minutos e o curto, de 5.")]
         [SerializeField] private RunDefinition fullContract;
@@ -46,6 +46,14 @@ namespace TesteFPS
         public List<RunCrate> Crates { get; } = new List<RunCrate>();
         public int Kills => spawner.Kills;
         public RunProgress Progress => progress;
+
+        public HashSet<string> Downed { get; } = new HashSet<string>(); // nomes dos chefes derrubados
+        public int Bounty { get; private set; }                         // pago só se o piloto morrer
+        public List<Orders.Order> NewOrders { get; private set; } = new List<Orders.Order>();
+        public int OpenedThreat { get; private set; } // nível de ameaça que esta vitória abriu
+        public string ThreatPrize { get; private set; } = "";
+        public RunLog Log => log;
+        public int Payment => Mathf.RoundToInt((definition.payment + Threat.Now.pay) * Pay); // contrato, sem a carga
 
         private RunDefinition definition;
         public float Pay { get; private set; } = 1f; // parte do contrato que é paga
@@ -123,6 +131,8 @@ namespace TesteFPS
             RunDefinition.Boss boss = hit.died ? waves.BossKilled(hit.enemy) : null;
             if (boss == null) return;
             if (boss.final) finalBossDead = true;
+            Downed.Add(hit.enemy.DisplayName);
+            Bounty += boss.bounty;
             if (boss.dropsCrate)
             {
                 RunCrate crate = Instantiate(cratePrefab, hit.enemy.transform.position, Quaternion.identity);
@@ -137,13 +147,14 @@ namespace TesteFPS
 
         public void BossArrived(Enemy boss)
         {
-            Notify("ALVO PRIORITÁRIO: " + boss.DisplayName);
+            Notify("ALVO PRIORITÁRIO: " + boss.DisplayName, true);
             if (waves.CurrentIsShadow) SaveSystem.Current.sawShadow = true;
             HordeSounds.Instance.bossArrives.Play();
             HordeVfx.Play(HordeVfx.Instance.bossArrives, boss.transform.position + Vector3.up * 0.1f, 1f, 2f);
         }
 
-        public void Notify(string text) => OnNotice?.Invoke(text);
+        // urgent: passa na frente dos outros avisos e usa a placa vermelha.
+        public void Notify(string text, bool urgent = false) => OnNotice?.Invoke(text, urgent);
 
         // Saiu numa janela, antes de terminar: leva o que juntou e recebe só parte do contrato.
         public void ExtractEarly(float pay)
@@ -173,7 +184,7 @@ namespace TesteFPS
         public int Balance => SaveSystem.Current.debt;
 
         // A fatura da morte, na medida deste contrato.
-        public int DeathPrice(int cost) => Mathf.RoundToInt(cost * definition.deathScale);
+        public int DeathPrice(int cost) => Mathf.RoundToInt(cost * definition.deathScale * Economy.DeathDiscount);
 
         // Acerto de contas. Acontece uma vez só, antes da tela final, e já grava no disco.
         private void Settle()
@@ -194,11 +205,13 @@ namespace TesteFPS
             {
                 save.deaths++;
                 save.debt += DeathPrice(Economy.DeathCost);
+                Earned = Bounty;
+                save.wallet += Earned;
                 save.lastRun = LastRun.Morte;
             }
             else
             {
-                Earned = Mathf.RoundToInt(definition.payment * Pay) + progress.Neferium;
+                Earned = Payment + progress.Neferium;
                 save.wallet += Earned;
                 save.engrams.AddRange(EngramBag.Instance.Items);
                 save.lastEngrams = EngramBag.Instance.Items.Count;
@@ -206,8 +219,15 @@ namespace TesteFPS
                 foreach (Engram engram in EngramBag.Instance.Items) if (engram.rarity == Rarity.Lendario) legendary = true;
                 save.runsWithoutLegendary = legendary ? 0 : save.runsWithoutLegendary + 1;
                 if (Pay >= 1f) save.wins++;
+                if (Pay >= 1f && GameSession.Mode == GameMode.Contrato) 
+                {
+                    int before = save.threatMax;
+                    ThreatPrize = Threat.Win(save);
+                    if (save.threatMax > before) OpenedThreat = save.threatMax;
+                }
                 save.lastRun = Pay >= 1f ? LastRun.Vitoria : LastRun.Extracao;
             }
+            NewOrders = Orders.Check(this, died);
             save.history.Insert(0, (died ? "ÓBITO" : Pay >= 1f ? "CUMPRIDO" : "EXTRAÇÃO") + "|" + RunResultPanel.Clock(Elapsed) + "|" + Kills + "|" + (died ? -DeathPrice(Economy.DeathCost) : Earned));
             if (save.history.Count > 8) save.history.RemoveAt(8);
             // Cortesia da Oficina: quem perde a primeira partida ainda assim conhece a troca de peças.

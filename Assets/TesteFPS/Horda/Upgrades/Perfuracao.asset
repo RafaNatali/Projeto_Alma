@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 3
   title: "PERFURA\xC7\xC3O"
-  description: A bala do rifle atravessa mais um inimigo.
+  description: A bala da arma atravessa mais um inimigo.
   icon: {fileID: 21300000, guid: 75da312ebcb08e646846bccbfd889506, type: 3}
   maxLevel: 3
   amount: 1

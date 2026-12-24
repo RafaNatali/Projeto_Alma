@@ -55,6 +55,8 @@ namespace TesteFPS
             public bool opensModuleSlot;
             [Tooltip("É a Sombra: o engrama dela é raro ou lendário.")]
             public bool shadow;
+            [Tooltip("Pago por este alvo quando o piloto morre no contrato. Quem extrai já recebe o pagamento normal.")]
+            public int bounty;
         }
 
         [Serializable]
@@ -70,7 +72,7 @@ namespace TesteFPS
         public int payment = 5000;
         [Tooltip("Quanto da fatura da morte é cobrado. 1 = inteira.")]
         [Range(0f, 1f)] public float deathScale = 1f;
-        public string title = "CONTRATO S01 / COURTYARD";
+        public string title = "CONTRATO S01 / PÁTIO";
         [Tooltip("Duração (s).")]
         public float duration = 300f;
         [Tooltip("Quando as hordas param de chegar (s): sobra um tempo para recolher as almas antes do chefe final.")]

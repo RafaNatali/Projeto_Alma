@@ -24,8 +24,14 @@ namespace TesteFPS
         private ExtractionMarker extraction;
         private RectTransform spare;
         private Text spareText;
-        private readonly Queue<string> waiting = new Queue<string>();
-        private string noticeText = "";
+        private struct Notice
+        {
+            public string text;
+            public bool urgent;
+        }
+        private const int CommonLimit = 2; // avisos comuns esperando; o mais velho sai
+        private readonly List<Notice> waiting = new List<Notice>();
+        private Notice current;
         private float noticeTimer, noticeAge;
         private float shownNeferium, pop, bossShown = 1f;
 
@@ -98,7 +104,7 @@ namespace TesteFPS
 
             notice = new HudLabel("Aviso do contrato", root, style, new Vector2(0f, 330f), 28, true);
             run.OnNotice += Run_Notice;
-            Run_Notice(run.Title);
+            Run_Notice(run.Title, false);
         }
 
         private void OnDestroy()
@@ -141,16 +147,25 @@ namespace TesteFPS
             placeFill.rectTransform.anchorMax = new Vector2(place.Progress, 1f);
         }
 
-        // Vários avisos juntos entram em fila, em vez de um apagar o outro.
-        private void Run_Notice(string text)
+        // Vários avisos juntos entram em fila. Os urgentes passam na frente dos comuns.
+        private void Run_Notice(string text, bool urgent)
         {
-            if (noticeTimer <= 0f) ShowNotice(text);
-            else if (text != noticeText && !waiting.Contains(text)) waiting.Enqueue(text);
+            Notice item = new Notice { text = text, urgent = urgent };
+            if (noticeTimer <= 0f || (urgent && !current.urgent)) ShowNotice(item);
+            else if (text != current.text && !waiting.Exists(other => other.text == text))
+            {
+                if (urgent) waiting.Insert(waiting.FindAll(other => other.urgent).Count, item);
+                else
+                {
+                    waiting.Add(item);
+                    if (waiting.FindAll(other => !other.urgent).Count > CommonLimit) waiting.RemoveAt(waiting.FindIndex(other => !other.urgent));
+                }
+            }
         }
 
-        private void ShowNotice(string text)
+        private void ShowNotice(Notice item)
         {
-            noticeText = text;
+            current = item;
             noticeTimer = noticeTime;
             noticeAge = 0f;
         }
@@ -202,8 +217,13 @@ namespace TesteFPS
 
             noticeTimer -= Time.deltaTime;
             noticeAge += Time.deltaTime;
-            if (waiting.Count > 0 && (noticeTimer <= 0f || noticeAge > 1.4f)) ShowNotice(waiting.Dequeue()); // com fila, cada um fica menos tempo
-            notice.Set(noticeTimer > 0f && !PlayerHealth.IsDead && !GameClock.IsStopped ? noticeText : "", style.Neutral, Mathf.Clamp01(noticeTimer * 3f));
+            if (waiting.Count > 0 && (noticeTimer <= 0f || noticeAge > 1.4f)) // com fila, cada um fica menos tempo
+            {
+                Notice next = waiting[0];
+                waiting.RemoveAt(0);
+                ShowNotice(next);
+            }
+            notice.Set(noticeTimer > 0f && !PlayerHealth.IsDead && !GameClock.IsStopped ? current.text : "", style.Neutral, Mathf.Clamp01(noticeTimer * 3f), current.urgent);
         }
     }
 }

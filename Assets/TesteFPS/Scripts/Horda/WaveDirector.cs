@@ -10,6 +10,9 @@ namespace TesteFPS
         [Tooltip("Área onde podem nascer.")]
         [SerializeField] private Bounds arena = new Bounds(Vector3.zero, new Vector3(220f, 1f, 220f));
 
+        [Tooltip("Mínimo de inimigos vivos nos trechos de alívio.")]
+        [SerializeField] private float reliefMinimum = 12f;
+
         private class ActiveBoss
         {
             public Enemy enemy;
@@ -54,6 +57,7 @@ namespace TesteFPS
             // No chefe final a vida para de crescer: demorar não piora nem melhora a luta.
             float health = run.healthByMinute.Evaluate(Mathf.Min(elapsed, run.duration) / 60f);
 
+            health *= Threat.Now.commons;
             healthNow = health;
 
             if (elapsed < run.spawnEnd)
@@ -62,7 +66,8 @@ namespace TesteFPS
                 {
                     float minimum = run.minAliveByMinute.Evaluate(elapsed / 60f);
                     if (CurrentBoss != null && run.minAliveWithBoss > 0) minimum = Mathf.Min(minimum, run.minAliveWithBoss);
-                    if (!InRelief(elapsed)) TickMinimum(MainPrefab(elapsed), minimum, elapsed, dt, health);
+                    if (InRelief(elapsed)) minimum = Mathf.Min(minimum, reliefMinimum);
+                    TickMinimum(MainPrefab(elapsed), minimum, elapsed, dt, health);
                 }
             }
             else if (elapsed >= run.duration)
@@ -117,7 +122,7 @@ namespace TesteFPS
             if (run.eliteEvery <= 0f || elapsed < run.eliteStart || elapsed >= run.spawnEnd) return;
             eliteTimer -= dt;
             if (eliteTimer > 0f) return;
-            eliteTimer = run.eliteEvery;
+            eliteTimer = run.eliteEvery * Threat.Now.eliteEvery;
             // Uma linha que já esteja ativa, de preferência das que têm limite: são os inimigos mais fortes.
             List<Enemy> options = new List<Enemy>();
             foreach (RunDefinition.Line line in run.lines)
@@ -157,7 +162,7 @@ namespace TesteFPS
             fillTimer -= dt;
             if (fillTimer > 0f || elapsed < 3f || Enemy.Active.Count >= minimum) return;
             fillTimer = 0.5f;
-            SpawnGroup(prefab, 2, health);
+            SpawnGroup(prefab, minimum - Enemy.Active.Count > 10f ? Threat.Now.group : 2, health);
         }
 
         private void TickEvents(float elapsed, float health)
@@ -165,7 +170,7 @@ namespace TesteFPS
             if (nextSiege < run.sieges.Length && elapsed >= run.sieges[nextSiege].time)
             {
                 RunDefinition.Siege siege = run.sieges[nextSiege++];
-                RunController.Instance.Notify("CERCO");
+                RunController.Instance.Notify("CERCO", true);
                 HordeSounds.Instance.siege.Play();
                 Vector3 center = Player.Instance.transform.position;
                 for (int i = 0; i < siege.count; i++)
@@ -182,7 +187,7 @@ namespace TesteFPS
             if (nextBoss < run.bosses.Length && elapsed >= run.TimeOf(run.bosses[nextBoss]))
             {
                 RunDefinition.Boss boss = run.bosses[nextBoss++];
-                bosses.Add(new ActiveBoss { enemy = Spawn(boss.prefab, FindPoint(boss.prefab), boss.health > 0f ? boss.health / boss.prefab.BaseHealth : 1f), info = boss });
+                bosses.Add(new ActiveBoss { enemy = Spawn(boss.prefab, FindPoint(boss.prefab), (boss.health > 0f ? boss.health / boss.prefab.BaseHealth : 1f) * Threat.Now.bosses), info = boss });
                 RunController.Instance.BossArrived(CurrentBoss);
             }
         }

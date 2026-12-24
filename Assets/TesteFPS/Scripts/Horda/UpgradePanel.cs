@@ -45,6 +45,8 @@ namespace TesteFPS
         private float chosenTime;
         private const float ChooseTime = 0.16f; // s
         private MenuHints hints;
+        private BuildStrip strip; // o que o jogador já tem, em cima das cartas
+        private GameObject lastSelected;
 
         private void Start()
         {
@@ -58,6 +60,7 @@ namespace TesteFPS
             reroll = kit.NewButton(canvas, "TROCAR CARTAS", new Vector2(-225f, -350f), new Vector2(420f, 64f), Reroll);
             ban = kit.NewButton(canvas, "BANIR UMA CARTA", new Vector2(225f, -350f), new Vector2(420f, 64f), ToggleBan);
             hints = MenuHints.Create(canvas, new Vector2(0f, -286f));
+            strip = BuildStrip.Create(canvas, new Vector2(0f, 446f));
             canvas.gameObject.SetActive(false);
         }
 
@@ -96,8 +99,11 @@ namespace TesteFPS
             return card;
         }
 
+        private void OnDestroy() => GameClock.Resume(this); // sair do contrato com as cartas abertas não pode congelar o menu
+
         private void Update()
         {
+            if (GameSession.IsLoading) return;
             RunController run = RunController.Instance;
             if (!open)
             {
@@ -118,6 +124,7 @@ namespace TesteFPS
             }
             if (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy) MenuKit.Select(cards[0].button);
 
+            ShowPartner();
             Keyboard keyboard = Keyboard.current;
             Gamepad pad = Gamepad.current;
             if (pad != null && banning && pad.buttonEast.wasPressedThisFrame) ToggleBan();
@@ -129,6 +136,23 @@ namespace TesteFPS
             else if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Press(0);
             else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Press(1);
             else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) Press(2);
+        }
+
+        // Acende na build o par de evolução da carta em que o cursor está.
+        private void ShowPartner()
+        {
+            GameObject selected = EventSystem.current.currentSelectedGameObject;
+            if (selected == lastSelected) return;
+            lastSelected = selected;
+            UpgradeData partner = null;
+            for (int i = 0; !isDeposit && i < options.Count && i < cards.Length; i++)
+            {
+                if (cards[i].button.gameObject != selected) continue;
+                UpgradeData data = options[i].data;
+                partner = data.partner;
+                foreach (RunProgress.Owned item in progress.Upgrades) if (item.data.partner == data) partner = item.data;
+            }
+            strip.Highlight(partner);
         }
 
         private void Press(int index)
@@ -177,6 +201,8 @@ namespace TesteFPS
         private void Deal()
         {
             banning = false;
+            strip.Draw(progress);
+            lastSelected = null;
             isDeposit = progress.PendingChoices == 0;
             if (isDeposit)
             {
@@ -220,7 +246,7 @@ namespace TesteFPS
                 card.icon.sprite = depositIcons[i];
                 card.level.text = "";
                 card.title.text = i == 0 ? "FORÇA" : i == 1 ? "ESTRUTURA" : "SORTE";
-                card.description.text = i == 0 ? "Todas as armas causam mais dano." : i == 1 ? "Mais vida, e conserta o mesmo tanto agora." : "Cartas raras aparecem mais.";
+                card.description.text = i == 0 ? "Todas as armas causam mais dano." : i == 1 ? "Mais vida, e conserta o mesmo tanto agora." : RunStats.Luck >= UpgradeRoller.LuckLimit ? "No limite: não muda mais nada." : "Cartas raras aparecem mais.";
                 card.values.text = i == 0 ? "Dano  +8%" : i == 1 ? "Vida  +15" : "Sorte  +10%";
             }
             reroll.gameObject.SetActive(false);
@@ -259,10 +285,19 @@ namespace TesteFPS
         private string PartnerHint(UpgradeData data, UpgradeCard offer)
         {
             if (offer.evolution) return "";
-            if (data.CanEvolve) return "\nEVOLUI COM " + data.partner.title;
+            if (data.CanEvolve) return "\n" + EvolutionHint(data, offer);
             foreach (RunProgress.Owned item in progress.Upgrades)
                 if (item.data.partner == data && !item.evolved) return "\nEVOLUI " + item.data.title;
             return "";
+        }
+
+        // O que ainda falta para a evolução, contando com esta carta.
+        private string EvolutionHint(UpgradeData data, UpgradeCard offer)
+        {
+            string partner = data.partner.title;
+            if (!progress.Has(data.partner.kind)) return "EVOLUI COM " + partner + " (FALTA)";
+            int level = progress.LevelOf(data.kind) + 1;
+            return level < data.maxLevel ? "EVOLUI COM " + partner + ": NÍVEL " + level + "/" + data.maxLevel : "EVOLUÇÃO PRONTA: ABRA UMA CAIXA";
         }
 
         private static void SetRarity(Card card, Color color, int count)
@@ -283,7 +318,7 @@ namespace TesteFPS
             card.icon.sprite = index == 0 ? repairIcon : neferiumIcon;
             card.title.text = index == 0 ? "REPARO" : "SOBRECARGA";
             card.level.text = "";
-            card.description.text = index == 0 ? "Conserta a blindagem agora." : "Todas as armas ficam mais fortes, sem limite.";
+            card.description.text = index == 0 ? "Recupera vida agora." : "Todas as armas ficam mais fortes, sem limite.";
             card.values.text = index == 0 ? "Vida  +" + repairAmount : "Dano  +2%";
         }
 

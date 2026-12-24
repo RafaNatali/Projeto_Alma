@@ -9,6 +9,7 @@ namespace TesteFPS
     {
         public Enemy enemy;
         public float amount;
+        public float dealt; // o que saiu da vida de verdade: sem o excesso do último golpe
         public Vector3 point;
         public bool critical;
         public DamageSource source;
@@ -101,6 +102,8 @@ namespace TesteFPS
         private int burstLeft;
         private float burstTimer;
         private Vector3 baseScale;
+        private bool showsFrozen; // está azulado pela Interferência
+        private static readonly Color FrozenGlow = new Color(0.15f, 0.35f, 0.9f);
         private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
         private static readonly int RimColor = Shader.PropertyToID("_RimColor");
         protected float strafe;
@@ -135,6 +138,8 @@ namespace TesteFPS
             if (baseScale == Vector3.zero) baseScale = transform.localScale;
             transform.localScale = baseScale;
             IsElite = IsCopy = false;
+            showsFrozen = false;
+            block?.Clear(); // quem voltou do pool não herda a borda de elite
             Active.Add(this);
             OnSpawned();
         }
@@ -256,17 +261,19 @@ namespace TesteFPS
 
         protected void UpdateFlash(float dt)
         {
-            if (flash < 0f && charge <= 0f) return;
+            bool frozen = !boss && Time.time < FrozenUntil;
+            if (flash < 0f && charge <= 0f && frozen == showsFrozen) return;
+            showsFrozen = frozen;
             flash -= dt / 0.12f;
             if (block == null) block = new MaterialPropertyBlock();
             float amount = Mathf.Clamp01(flash);
-            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + new Color(3f, 0.6f, 0.15f) * (boss ? charge * 0.18f : charge)); // chefe é grande: brilho cheio esconde o modelo
+            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + new Color(3f, 0.6f, 0.15f) * (boss ? charge * 0.18f : charge) + (frozen ? FrozenGlow : Color.clear)); // chefe é grande: brilho cheio esconde o modelo
             if (IsElite)
             {
                 block.SetFloat(RimStrength, 1f);
                 block.SetColor(RimColor, new Color(1.9f, 1.7f, 1.2f));
             }
-            bool glows = amount > 0f || charge > 0f || IsElite;
+            bool glows = amount > 0f || charge > 0f || IsElite || frozen;
             foreach (Renderer r in renderers) r.SetPropertyBlock(glows ? block : null);
         }
 
@@ -348,7 +355,7 @@ namespace TesteFPS
             flash = 0f;
         }
 
-        private bool IsOnScreen()
+        public bool IsOnScreen()
         {
             Vector3 view = Camera.main.WorldToViewportPoint(transform.position);
             return view.z > 0f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
@@ -371,6 +378,7 @@ namespace TesteFPS
             if (critical) amount *= Mathf.Max(criticalMultiplier, PlayerWeapons.Headshot);
             amount = Protocols.ModifyDamage(this, amount, source, ref critical) * DamageTaken(point);
             HealthBeforeHit = HealthNormalized;
+            float dealt = Mathf.Min(amount, Mathf.Max(0f, health));
             health -= amount;
             flash = 1f;
             LastDamageTime = Time.time;
@@ -378,7 +386,7 @@ namespace TesteFPS
             TesteAssets assets = TesteAssets.Instance;
             assets.PlayHit(point);
 
-            OnAnyDamaged?.Invoke(new EnemyHit { enemy = this, amount = amount, point = point, critical = critical, source = source, died = health <= 0f });
+            OnAnyDamaged?.Invoke(new EnemyHit { enemy = this, amount = amount, dealt = dealt, point = point, critical = critical, source = source, died = health <= 0f });
             if (health <= 0f) BeginDeath(fromMissile);
             return critical;
         }

@@ -75,6 +75,45 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 - Variedade cansa menos que força pura: por isso os poderes sorteados nos itens. Fonte: saschb2b.github.io/game-mechanics/concepts/meta-as-variety-not-power
 - A mesma carteira paga dívida e melhorias. É a escolha que o documento de economia já pedia.
 
+## Rodada de análise dos agentes (24/12)
+Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bugs), com pesquisa. O que entrou:
+
+**Jogabilidade**
+- Ameaça 0 a V no contrato de 20 minutos (`Threat.cs`): cada vitória abre o próximo nível, com pagamento maior e um prêmio único. Escolha no Hangar.
+- Aba ORDENS (`Orders.cs`): 12 objetivos que pagam uma vez.
+- Dívida com vantagem a cada marco: 25% começa o contrato com uma carta, 50% corta o custo da morte pela metade, 75% libera duas peças lendárias, 100% dá um engrama lendário.
+- Morrer paga os chefes já derrubados. Abandonar não paga nada.
+- Contrato curto tem extração aos 3:20, por 40%.
+- Sombra com 40.000 de vida (eram 22.000) e a Bateria dos 17:00 com 10.000 (eram 14.000).
+
+**Interface**
+- Build completa nas cartas, no pause e na tela final (`BuildStrip.cs`). O par de evolução acende.
+- Arco âmbar para quem vai atirar fora da tela, arco vermelho com ícone para o chefe.
+- Vida em número, escudo separado, arco de vida perto da mira. Avisos graves passam na frente.
+- Tela final com dano por arma, ordens cumpridas e a próxima melhoria.
+- Hangar compara dano por segundo, por bala, cadência, calor e perfuração.
+- 9 dicas de primeira vez e COMECE AQUI no menu para quem nunca jogou.
+
+**Textos, arte e som**
+- Falas novas da tripulação e rádio curto no contrato, mudo na luta da Sombra.
+- Menu e base dentro do pátio. Escopetas e armas de precisão com som, clarão e rastro próprios.
+- Raridade mais visível nas peças, inimigo congelado fica azul, bolas de energia aparecem por cima dos avisos do chão.
+
+**Bugs corrigidos**
+- Sair do contrato com cartas abrindo congelava o menu.
+- Extração atrasada por um chefe pagava a janela errada, e a última podia sumir com o jogador dentro.
+- Tiro explosivo que perfura não explodia, e acertava o alvo direto duas vezes.
+- No controle, aprimorar levava o cursor para outro botão. A confirmação de venda continuava armada ao trocar de aba.
+- Inimigo comum podia nascer com a borda de elite.
+
+**Ficou de fora por enquanto**
+- Cláusulas de contrato, módulo inicial à escolha, tamanho do HUD, inimigo transparente perto da câmera, visual próprio para cada evolução.
+- Cadência arredondada pelo quadro: a correção deixaria o rifle padrão até 2% mais rápido, e esse valor é do Rafael.
+
+**Provisório**
+- Todos os números acima. Medição com o jogador automático Médio, a 2x: sem equipamento, na ameaça 0, morreu aos 11:02, no BASTIÃO; com peças e arma raras e PILOTO no nível 2, na ameaça III, morreu aos 6:30, no COMANDANTE. Uma partida de cada. As ameaças I, II, IV e V e a luta nova da Sombra não foram medidas.
+- Nomes COZINHA e ALA DOS PILOTOS, e as falas de dívida quitada.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
@@ -98,6 +137,7 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 - **Editor travou às 20:24.** A mola do cockpit (`CockpitView`) disparava com frames longos e jogava a cabine para o infinito. O Console recebeu quase 900 MB de erros antes de travar. Corrigido limitando o passo da mola a 0,04 s. A ligação entre os dois é a hipótese mais provável, não uma certeza.
 - **Partida automática acelerada:** usar até 2x. Em 3x, o passo de cada frame fica grande demais e o resultado muda.
 - **Lote no contrato errado:** o piloto automático joga o contrato curto se faltar `-longo` na linha de comando.
+- **Partidas automáticas lado a lado:** duas de quatro morreram aos 27 s. A mesma semente, sozinha, passou bem. O provável é a janela sem foco perder o teclado. Rodar uma de cada vez.
 - **Recompilar pela linha de comando:** a saída do `unity recompile` não mostra o erro de compilação. Conferir no Console.
 - **Primeira build com o pátio:** levou uns 13 minutos, por causa dos shaders novos. As seguintes são rápidas.
-- **Partida parada nas cartas:** uma partida automática parou na tela de nível aos 10 s, sem erro no registro. Aconteceu 1 vez e a causa não foi achada.
+- **Partida parada nas cartas:** uma partida automática parou na tela de nível aos 10 s, sem erro no registro. Aconteceu 1 vez e a causa não foi provada. O jogador automático também lia as cartas antes de elas aparecerem; isso foi corrigido nele.

@@ -25,7 +25,8 @@ namespace TesteFPS
         private float damage;
         private DamageSource source;
         private float timer;
-        private float trailWidth = -1f;
+        private float trailWidth = -1f, trailScale = 1f;
+        private float rangeTime; // > 0 = arma de alcance curto (s de voo)
         private int pierce; // quantos inimigos ainda atravessa
         private readonly List<IDamageable> pierced = new List<IDamageable>();
         private int bounces;           // ricochetes que ainda tem
@@ -44,7 +45,8 @@ namespace TesteFPS
             pierce = pierceCount;
             pierced.Clear();
             bounces = 0;
-            blastRadius = homingTime = 0f;
+            blastRadius = homingTime = rangeTime = 0f;
+            trailScale = 1f;
             if (source == DamageSource.Inimigo) enemyBullets.Add(this);
             if (trail == null) return;
             if (trailWidth < 0f) trailWidth = trail.widthMultiplier;
@@ -66,7 +68,10 @@ namespace TesteFPS
         }
 
         // Escopeta: some antes do alcance normal.
-        public void SetRange(float meters) => timer = meters / velocity.magnitude;
+        public void SetRange(float meters) => timer = rangeTime = meters / velocity.magnitude;
+
+        // Rastro mais grosso ou mais fino que o normal, conforme a arma.
+        public void SetTrail(float scale) => trailScale = scale;
 
         private void OnDisable() => enemyBullets.Remove(this);
 
@@ -104,7 +109,7 @@ namespace TesteFPS
 
             transform.position += step;
             // O rastro nasce fino e engorda nos primeiros metros. Senão, em 1ª pessoa, ele tampa a tela.
-            if (trail != null) trail.widthMultiplier = Mathf.MoveTowards(trail.widthMultiplier, trailWidth, step.magnitude * trailWidth / 25f);
+            if (trail != null) trail.widthMultiplier = Mathf.MoveTowards(trail.widthMultiplier, trailWidth * trailScale, step.magnitude * trailWidth * trailScale / 25f);
             timer -= Time.deltaTime;
             if (timer <= 0f) TesteAssets.Instance.Release(prefab.gameObject, gameObject);
         }
@@ -128,6 +133,7 @@ namespace TesteFPS
                 pierce--;
                 pierced.Add(target);
                 target.TakeDamage(damage, hits[i].point, source);
+                Explode(hits[i].point, target); // uma explosão por bala, no primeiro que ela acertar
                 TesteAssets.Instance.Vfx(TesteAssets.Instance.impact, hits[i].point, Quaternion.LookRotation(-velocity), 0.7f, 0.8f);
             }
             return false;
@@ -145,14 +151,19 @@ namespace TesteFPS
             IDamageable target = other.GetComponentInParent<IDamageable>();
             if (target != null) target.TakeDamage(damage, point, source);
             else if (bounces > 0 && Bounce(point)) return;
-            if (blastRadius > 0f)
-            {
-                HordeVfx.Play(HordeVfx.Instance.blast, point, blastRadius, 1f);
-                assets.PlayExplosion(point, 0.4f);
-                WeaponModule.Blast(point, blastRadius, damage, source);
-            }
+            Explode(point, target);
             if (impactVfx) assets.Vfx(assets.impact, point, Quaternion.LookRotation(-velocity), target != null ? 0.7f : 0.45f, 0.8f);
             assets.Release(prefab.gameObject, gameObject);
+        }
+
+        // Quem levou a bala não leva a explosão também.
+        private void Explode(Vector3 point, IDamageable target)
+        {
+            if (blastRadius <= 0f) return;
+            HordeVfx.Play(HordeVfx.Instance.blast, point, blastRadius, 1f);
+            TesteAssets.Instance.PlayExplosion(point, 0.4f);
+            WeaponModule.Blast(point, blastRadius, damage, source, target as Enemy);
+            blastRadius = 0f;
         }
 
         // Bateu na parede: volta na direção do inimigo mais próximo.
@@ -169,7 +180,7 @@ namespace TesteFPS
             }
             if (nearest == null) return false;
             bounces--;
-            timer = life;
+            timer = rangeTime > 0f ? rangeTime : life;
             transform.position = point - velocity.normalized * 0.4f;
             velocity = (nearest.Center - transform.position).normalized * velocity.magnitude;
             transform.rotation = Quaternion.LookRotation(velocity);

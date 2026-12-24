@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -32,7 +33,16 @@ namespace TesteFPS
             }
         }
 
-        public void AddDamage(EnemyHit hit) => damage[(int)hit.source] += hit.amount;
+        public void AddDamage(EnemyHit hit) => damage[(int)hit.source] += hit.dealt;
+
+        // Dano de cada fonte, da maior para a menor. A tela final mostra.
+        public List<KeyValuePair<DamageSource, float>> Ranking()
+        {
+            List<KeyValuePair<DamageSource, float>> list = new List<KeyValuePair<DamageSource, float>>();
+            for (int i = 0; i < damage.Length; i++) if (damage[i] > 0f) list.Add(new KeyValuePair<DamageSource, float>((DamageSource)i, damage[i]));
+            list.Sort((a, b) => b.Value.CompareTo(a.Value));
+            return list;
+        }
 
         public void Tick(RunController run)
         {

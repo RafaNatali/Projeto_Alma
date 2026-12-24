@@ -15,7 +15,7 @@ MonoBehaviour:
   kind: 8
   category: 0
   title: COLETOR
-  description: Suga o Neferium de mais longe.
+  description: Puxa as almas de mais longe.
   icon: {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
   maxLevel: 3
   amount: 0.35

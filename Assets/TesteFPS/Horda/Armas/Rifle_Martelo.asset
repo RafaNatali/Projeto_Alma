@@ -26,6 +26,10 @@ MonoBehaviour:
   spread: 0.8
   recoil: 1.8
   pitch: 0.8
+  shots: []
+  shotVolume: 0.44
+  flashScale: 1
+  trailScale: 1
   pellets: 1
   cone: 0
   range: 0

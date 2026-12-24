@@ -42,7 +42,7 @@ namespace TesteFPS
                 if (swap != null && !swap.weapon)
                 {
                     if (ItemCatalog.Instance.Part(swap.id).slot == slot) item = swap;
-                    else if (item != null && item.rarity == Rarity.Lendario && swap.rarity == Rarity.Lendario) item = null; // só uma lendária
+                    else if (Economy.Displaced(save, swap) == (int)slot) item = null; // passou do limite de lendárias
                 }
                 if (item == null)
                 {

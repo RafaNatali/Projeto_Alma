@@ -26,7 +26,7 @@ namespace TesteFPS
         private readonly System.Collections.Generic.Dictionary<GameObject, string> infos = new System.Collections.Generic.Dictionary<GameObject, string>();
         private SettingsPanel settings;
         private CreditsPanel credits;
-        private Button first, baseButton, settingsButton, creditsButton;
+        private Button first, baseButton, shortButton, tutorialButton, settingsButton, creditsButton;
         private RectTransform canvas;
 
         private void Start()
@@ -43,10 +43,10 @@ namespace TesteFPS
             HudUI.AddEdge(title, 2f);
             HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 266f), 26, TextAnchor.MiddleLeft), 1f);
             first = Item("CONTRATO", 160f, () => Play(GameMode.Contrato, false), "20 minutos de horda até o chefe final. Dá para extrair antes e receber só uma parte.");
-            baseButton = Item("BASE", 80f, OpenBase, "Trocar armas e peças, abrir engramas e pagar a dívida.");
-            Item("CONTRATO CURTO", 0f, () => Play(GameMode.ContratoCurto, false), "5 minutos e um chefe. Paga menos, e morrer custa menos.");
+            baseButton = Item("BASE", 80f, OpenBase, "Trocar equipamento, abrir engramas, comprar melhorias e pagar a dívida.");
+            shortButton = Item("CONTRATO CURTO", 0f, () => Play(GameMode.ContratoCurto, false), "5 minutos e um chefe, com uma extração no meio. Paga menos, e morrer custa menos.");
             Item("TREINO", -80f, () => Play(GameMode.Treino, false), "Arena livre para testar movimento e tiro. Não vale dinheiro.");
-            Item("TUTORIAL", -160f, () => Play(GameMode.Treino, true), "Aprenda os comandos, um de cada vez.");
+            tutorialButton = Item("TUTORIAL", -160f, () => Play(GameMode.Treino, true), "Aprenda os comandos, um de cada vez.");
             settingsButton = Item("CONFIGURAÇÕES", -240f, OpenSettings, "Controles, teclas, gráficos, áudio e opções de leitura.");
             creditsButton = Item("CRÉDITOS", -320f, OpenCredits, "Autores dos modelos, sons, músicas e ícones.");
             quitButton = Item("SAIR", -400f, Quit, "Fechar o jogo. Seu progresso já está salvo.");
@@ -54,6 +54,8 @@ namespace TesteFPS
             info = new HudLabel("Descrição", buttons, kit.Style, new Vector2(-220f, -468f), 22, false);
             info.rect.pivot = new Vector2(0f, 0.5f);
             MenuHints.Create(buttons, new Vector2(1180f, -500f), "SETAS|CRUZ|Escolher", "ENTER|A|Confirmar");
+            // Quem nunca jogou começa pelo tutorial e depois pelo contrato curto. Nada fica bloqueado.
+            if (SaveSystem.Current.runs == 0) first = SaveSystem.Current.tutorialDone ? shortButton : tutorialButton;
             ShowBadges();
             MenuFade.Play(buttons);
             loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
@@ -77,6 +79,10 @@ namespace TesteFPS
         // Lembra que há engramas esperando na Oficina.
         private void ShowBadges()
         {
+            SaveData save = SaveSystem.Current;
+            const string start = "   <size=19><color=#FFC857>COMECE AQUI</color></size>";
+            tutorialButton.GetComponentInChildren<Text>().text = "TUTORIAL" + (save.runs == 0 && !save.tutorialDone ? start : "");
+            shortButton.GetComponentInChildren<Text>().text = "CONTRATO CURTO" + (save.runs == 0 && save.tutorialDone ? start : "");
             int engrams = SaveSystem.Current.engrams.Count;
             baseButton.GetComponentInChildren<Text>().text = engrams == 0 ? "BASE" : "BASE   <size=19><color=#FFC857>" + engrams + (engrams == 1 ? " ENGRAMA" : " ENGRAMAS") + "</color></size>";
         }

@@ -2,7 +2,7 @@
 # Só camada pública da lore. Protagonista sem gênero marcado. Máximo de 150 caracteres por fala.
 
 # Chegada à base pela primeira vez
-PRIMEIRA_VEZ|CHEFIA DE OFICINA|Então é você quem vai pilotar o Frame do berço três. Se cair um engrama lá fora, traz pra mim. O resto a gente aprende no caminho.
+PRIMEIRA_VEZ|CHEFIA DE OFICINA|Então é você quem vai pilotar o Frame do berço três. Se um chefe soltar um engrama, traz pra mim. O resto a gente aprende no caminho.
 PRIMEIRA_VEZ|OFICIALATO DE OPERAÇÕES|Seu contrato de recuperação está ativo. Corpo, Soul Frame e saldo devedor constam em seu nome. Confira a dívida na Ponte.
 
 # Primeira Sombra vista. Servem também para quem morreu e não lembra
@@ -74,7 +74,57 @@ COMUM|OFICIALATO DE OPERAÇÕES|Recebi um memorando sobre o excesso de memorando
 COMUM|OFICIALATO DE OPERAÇÕES|Da vigia da Ponte dá para ver as luzes da colônia. Se quiser olhar um pouco, não registro como atraso.
 
 # Decodificou um item lendário
-DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Espera. Preto assim, com essa borda clara? É lendário. Me dá um minuto, quero olhar antes de você sair atirando.
+DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Espera. Essa borda clara? É lendário. Me dá um minuto, quero olhar antes de você sair atirando.
 DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Anos nesta bancada e conto nos dedos quantos desses eu abri. Cuida bem dele. E de você também.
 DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Neferium puro no núcleo. A lâmpada da bancada até parece mais fraca. Leva logo, antes que a Ponte peça um formulário.
 DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Chamei o pessoal pra ver. Ninguém disse nada por um tempo. Aqui, isso é aplauso. É todo seu.
+
+# Primeiro engrama, com a peça grátis ainda disponível
+PRIMEIRO_ENGRAMA|CHEFIA DE OFICINA|Seu primeiro engrama? Põe na bancada e escolhe Peça. A primeira eu abro de graça. As outras a Ponte me obriga a cobrar.
+PRIMEIRO_ENGRAMA|CHEFIA DE OFICINA|Isso brilhando é um engrama. Lá dentro tem uma peça pro seu Frame. Escolhe Peça, que a primeira sai de graça.
+
+# Morreu no primeiro contrato e ganhou o engrama de cortesia
+CORTESIA|CHEFIA DE OFICINA|O Frame antigo não voltou, e disso você não lembra. Deixei um engrama na bancada. A primeira peça é por minha conta.
+CORTESIA|CHEFIA DE OFICINA|Acordar assim é ruim, eu sei. Guardei um engrama pra você. Abre com calma. Essa peça ninguém vai cobrar.
+
+# Extraiu sem engrama
+SEM_ENGRAMA|CHEFIA DE OFICINA|Nenhum engrama hoje? Acontece. Quase sempre quem carrega é chefe. Você voltou, e isso já me serve.
+SEM_ENGRAMA|CHEFIA DE OFICINA|Bancada vazia, então sobra tempo. Dá pra aprimorar o que você já tem no Hangar. Eu seguro a lanterna.
+SEM_ENGRAMA|OFICIALATO DE OPERAÇÕES|Nenhum engrama declarado na entrada. O campo aceita zero. Quase todas as fichas desta semana têm zero.
+
+# Decodificou um modelo que já tinha
+REPETIDO|CHEFIA DE OFICINA|Desse você já tinha um. Fica com o melhor e vende o outro no Hangar. Nada aqui vai pro lixo.
+REPETIDO|CHEFIA DE OFICINA|Repetido. Olha os poderes antes de vender: às vezes o nome é igual e o resto não.
+REPETIDO|OFICIALATO DE OPERAÇÕES|Item em duplicidade. A venda é permitida e o valor cai na sua carteira. É o formulário mais curto que temos.
+
+# Aprimorou e despertou um poder
+APRIMOROU|CHEFIA DE OFICINA|Ouviu esse estalo? Acordou um poder novo. Eu queria dizer que foi de propósito.
+APRIMOROU|CHEFIA DE OFICINA|Ficou melhor do que saiu da fábrica. Não conta pra fábrica.
+APRIMOROU|CHEFIA DE OFICINA|Pronto. Poder novo, e só queimei um dedo. Testa lá fora e depois me conta.
+
+# Abriu a aba PILOTO
+PILOTO|OFICIALATO DE OPERAÇÕES|Melhorias do piloto valem em todos os contratos, mesmo depois de um óbito. Custam o mesmo Neferium que abateria a dívida.
+PILOTO|OFICIALATO DE OPERAÇÕES|Se mudar de ideia, devolvo o valor inteiro. É a única linha do seu contrato que diz isso. Conferi.
+PILOTO|CHEFIA DE OFICINA|A Ponte prefere que você pague a dívida. Eu prefiro que você volte. Um casco melhor ajuda nas duas coisas.
+
+# Dívida acima do valor original: lendários bloqueados
+DIVIDA_ALTA|OFICIALATO DE OPERAÇÕES|Sua dívida passou do valor original. Os engramas lendários ficam bloqueados até você abater uma parte aqui na Ponte.
+DIVIDA_ALTA|CHEFIA DE OFICINA|A Ponte travou os lendários na minha bancada. Abate um pouco da dívida e eu ligo tudo de novo. Não fui eu, juro.
+
+# Dívida zerada (PROVISÓRIO: o final da história é do Rafael)
+QUITADA|OFICIALATO DE OPERAÇÕES|Saldo zero. O sistema pediu três vezes para eu confirmar. Confirmei as três. Eu queria ter algo melhor para dizer.
+QUITADA|CHEFIA DE OFICINA|Zerou? Zerou mesmo? Espera, vou chamar o pessoal. Hoje a vela de solda fica acesa até o fim.
+
+# Mais gente na nave (nomes PROVISÓRIOS)
+COMUM|COZINHA|Guardei uma bandeja pra você. É cinza, mas está quente. Aqui a gente comemora o que dá.
+COMUM|COZINHA|Quem volta de contrato passa na frente da fila. Não é regra. É só o que a gente faz.
+COMUM|ALA DOS PILOTOS|Trinta saídas e ainda conto os degraus até o hangar. São doze. Se um dia der treze, eu volto pra cama.
+COMUM|ALA DOS PILOTOS|Olha para o chão lá fora. Quase ninguém olha. A marca aparece antes do tiro.
+
+# Rádio durante o contrato. Curtas: aparecem no meio do combate
+RADIO_INICIO|CHEFIA DE OFICINA|Sinal limpo. Vai com calma.
+RADIO_INICIO|OFICIALATO DE OPERAÇÕES|Contrato em vigor. Boa saída, piloto.
+RADIO_CHEFE|CHEFIA DE OFICINA|Esse é grande. Não fica parado.
+RADIO_EXTRACAO|OFICIALATO DE OPERAÇÕES|Janela aberta. A decisão é sua.
+RADIO_VIDA_BAIXA|CHEFIA DE OFICINA|Seu Frame está abrindo. Sai daí!
+RADIO_ENGRAMA|CHEFIA DE OFICINA|Isso é engrama? Traz inteiro.

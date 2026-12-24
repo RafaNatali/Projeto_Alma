@@ -6,7 +6,7 @@ namespace TesteFPS
 {
     // Destaque do item escolhido. O mouse, o teclado e o controle usam a mesma seleção: passar por cima já seleciona.
     // O item escolhido ganha uma barra colorida na esquerda e cresce um pouco.
-    public class MenuHover : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler, ISubmitHandler, IPointerClickHandler
+    public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, ISelectHandler, IDeselectHandler, ISubmitHandler, IPointerClickHandler
     {
         private const float GrowPixels = 10f; // quanto a placa cresce na largura
 
@@ -23,6 +23,12 @@ namespace TesteFPS
             if (!eventData.IsPointerMoving()) return; // um botão que nasceu embaixo do mouse parado não rouba a seleção
             if (!Target.IsInteractable() || EventSystem.current.currentSelectedGameObject == Target.gameObject) return;
             if (!eventData.dragging) EventSystem.current.SetSelectedGameObject(Target.gameObject);
+        }
+
+        // Mexeu o mouse já em cima do botão: também escolhe.
+        public void OnPointerMove(PointerEventData eventData)
+        {
+            if (!eventData.fullyExited) OnPointerEnter(eventData);
         }
 
         public void OnSelect(BaseEventData eventData)

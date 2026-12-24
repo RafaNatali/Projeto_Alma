@@ -28,7 +28,7 @@ namespace TesteFPS
             fill.rectTransform.anchorMax = new Vector2(paid, 1f);
             HudUI.Divide(fill.transform.parent, 670f, 22f, 4, kit.Style.Plate); // marcos de 25%, 50% e 75%
 
-            kit.NewText(panel, "ABATER COM O QUE ESTÁ NA CARTEIRA", new Vector2(-335f, -12f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            kit.NewText(panel, "NFS-0 É NEFERIUM: PAGA ITENS, MELHORIAS E A DÍVIDA. ABATER:", new Vector2(-335f, -12f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
             PayButton(panel, "25%", -228f, save.wallet / 4);
             PayButton(panel, "50%", 0f, save.wallet / 2);
             PayButton(panel, "TUDO", 228f, save.wallet);
@@ -48,6 +48,8 @@ namespace TesteFPS
                     kit.NewText(history, value, new Vector2(columns[c], 108f - i * 38f), 20, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, c == 3).color = died ? kit.Style.DangerText : kit.Style.Neutral;
                 }
             }
+            DrawRewards(kit, save);
+
             // Dois cliques, para ninguém apagar sem querer.
             Button erase = screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(10f, 365f), new Vector2(320f, 60f), () =>
             {
@@ -68,6 +70,24 @@ namespace TesteFPS
             if (save.history.Count == 0) kit.NewText(history, "Nenhum contrato ainda.", new Vector2(-335f, 104f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
         }
 
+        // O que cada marco da dívida dá para sempre.
+        private void DrawRewards(MenuKit kit, SaveData save)
+        {
+            string[] titles = { "25%  CAIXA INICIAL", "50%  SEGURO DE FROTA", "75%  LICENÇA DUPLA", "100%  QUITAÇÃO" };
+            string[] effects = { "Todo contrato começa com uma carta incomum ou melhor.", "Morrer custa metade.", "Duas peças lendárias ao mesmo tempo.", "Um engrama lendário, uma vez só." };
+            RectTransform panel = screen.Panel("Vantagens", new Vector2(25f, 55f), new Vector2(430f, 500f));
+            kit.NewText(panel, "VANTAGENS DE QUEM PAGA", new Vector2(-195f, 220f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            for (int i = 0; i < titles.Length; i++)
+            {
+                bool reached = i < 3 ? save.milestone > i : save.debtCleared;
+                float y = 172f - i * 98f;
+                kit.NewText(panel, titles[i], new Vector2(-195f, y), 23, TextAnchor.MiddleLeft, true).color = reached ? kit.Style.Attention : kit.Style.Neutral;
+                if (reached) kit.NewText(panel, "ATIVA", new Vector2(195f, y), 18, TextAnchor.MiddleRight, true).color = kit.Style.Attention;
+                screen.Wrapped(panel, effects[i], new Vector2(-195f, y - 16f), new Vector2(390f, 56f), 19).color = kit.Style.Label;
+            }
+            screen.Wrapped(panel, "Não se perdem se a dívida subir de novo.", new Vector2(-195f, -212f), new Vector2(390f, 30f), 18).color = kit.Style.Label;
+        }
+
         private void PayButton(Transform panel, string label, float x, int amount)
         {
             amount = Mathf.Min(amount, SaveSystem.Current.debt);
@@ -77,7 +97,7 @@ namespace TesteFPS
                 lastPaid = label;
                 screen.PlayEquip();
                 screen.Kit.Toast("DÍVIDA ABATIDA: " + RunResultPanel.Money(amount));
-                if (CrewLines.CrossedMilestone(SaveSystem.Current)) screen.SayKey("MARCO");
+                if (CrewLines.CrossedMilestone(SaveSystem.Current)) screen.SayKey(SaveSystem.Current.milestone == 4 ? "QUITADA" : "MARCO");
                 SaveSystem.Save();
                 screen.Redraw();
             });

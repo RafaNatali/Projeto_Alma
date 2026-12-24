@@ -13,7 +13,8 @@ namespace TesteFPS
         private int pageIndex;
         private int focusedUid; // 0 = o padrão
         private bool focusSlots = true;
-        private bool focusMore, focusSell;
+        private bool focusMore, focusSell, focusThreat;
+        private int focusDetail = -1; // botão dos detalhes que continua escolhido depois de usado
         private GameObject sellRepeated;
         private readonly Dictionary<GameObject, ItemInstance> rows = new Dictionary<GameObject, ItemInstance>();
         private GameObject standardRow;
@@ -25,6 +26,8 @@ namespace TesteFPS
         {
             focusSlots = true;
             pageIndex = 0;
+            confirming = "";
+            focusDetail = -1;
         }
 
         protected override void DrawContent()
@@ -55,6 +58,7 @@ namespace TesteFPS
                     if (focusSlots) First = button;
                 }
             }
+            DrawThreat(save);
             Button start = kit.NewButton(screen.Content, "INICIAR CONTRATO", new Vector2(-770f, -170f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.Contrato));
             ColorBlock colors = start.colors; // a ação principal da base é a única placa clara
             colors.normalColor = new Color(0.82f, 0.85f, 0.87f);
@@ -67,6 +71,26 @@ namespace TesteFPS
             details = screen.Panel("Detalhes", new Vector2(30f, 30f), new Vector2(430f, 800f));
             focused = save.Find(focusedUid);
             DrawDetails();
+            if (focusDetail >= 0 && focused != null) First = details.GetComponentsInChildren<Button>()[focusDetail];
+            focusDetail = -1;
+        }
+
+        // Dificuldade do contrato de 20 minutos. Cada vitória abre mais um nível.
+        private void DrawThreat(SaveData save)
+        {
+            bool closed = save.threatMax == 0;
+            Button threat = screen.Kit.NewButton(screen.Content, "AMEAÇA: " + Threat.Of(Threat.Chosen).name, new Vector2(-770f, -95f), new Vector2(300f, 52f), () =>
+            {
+                save.threat = (Threat.Chosen + 1) % (save.threatMax + 1);
+                screen.Kit.Toast(Threat.Describe(save.threat));
+                SaveSystem.Save();
+                focusThreat = true;
+                screen.Redraw();
+            });
+            if (Threat.Chosen > 0) threat.GetComponentInChildren<Text>().color = screen.Kit.Style.Attention;
+            if (closed) screen.Kit.Block(threat, "VENÇA O CONTRATO DE 20 MINUTOS PARA LIBERAR");
+            if (focusThreat) First = threat;
+            focusThreat = false;
         }
 
         private void DrawList(SaveData save)
@@ -96,17 +120,20 @@ namespace TesteFPS
                 Button row = screen.ItemRow(screen.Content, item, ItemCatalog.Instance.TitleOf(item), BaseScreen.Describe(item) + state, ItemCatalog.Instance.IconOf(item),
                     new Vector2(-400f, 266f - (i - pageIndex * PerPage) * 84f), new Vector2(400f, 76f), () =>
                     {
+                        bool swapped = Economy.Displaced(save, item) >= 0;
                         Economy.Equip(item);
                         Changed(item);
+                        if (swapped) screen.Kit.Toast("LIMITE DE LENDÁRIAS: A OUTRA VOLTOU AO COFRE");
                     });
                 if (item.favorite) HudUI.NewImage("Favorito", row.transform, screen.FavoriteIcon, kit.Style.Attention, Vector2.one * 24f, new Vector2(178f, 0f)).preserveAspect = true;
+                if (item.weapon && !save.IsEquipped(item)) ShowDifference(row.transform, item, save);
                 rows.Add(row.gameObject, item);
                 if (!focusSlots && item.uid == focusedUid) First = row;
             }
             if (items.Count == 0)
             {
                 screen.Panel("Vazio", new Vector2(-400f, 245f), new Vector2(400f, 130f));
-                Text hint = screen.Wrapped(screen.Content, "Nenhum item deste tipo ainda.\nTraga engramas da horda e decodifique na Oficina.", new Vector2(-590f, 290f), new Vector2(380f, 120f), 20);
+                Text hint = screen.Wrapped(screen.Content, "Nenhum item deste tipo ainda.\nChefes soltam engramas. Extraia e abra na Oficina.", new Vector2(-590f, 290f), new Vector2(380f, 120f), 20);
                 hint.color = kit.Style.Label;
             }
             List<ItemInstance> repeated = Economy.Repeated();
@@ -143,6 +170,14 @@ namespace TesteFPS
             });
             if (focusMore) First = more; // folhear várias páginas sem equipar nada por engano
             focusMore = false;
+        }
+
+        // Dano por segundo desta arma contra a que está em uso.
+        private void ShowDifference(Transform row, ItemInstance item, SaveData save)
+        {
+            Loadout now = Loadout.From(save), next = Loadout.From(save, item);
+            int change = Mathf.RoundToInt(Dps(next.WeaponData, next.WeaponPower) - Dps(now.WeaponData, now.WeaponPower));
+            screen.Kit.NewText(row, (change >= 0 ? "+" : "") + change + "%", new Vector2(156f, -14f), 19, TextAnchor.MiddleRight, true).color = change >= 0 ? screen.Kit.Style.Neutral : screen.Kit.Style.DangerText;
         }
 
         private bool InSlot(ItemInstance item) =>
@@ -213,6 +248,47 @@ namespace TesteFPS
             }
 
             float y = 292f;
+            if (focused != null && focused.weapon) WeaponStats(now, next, ref y);
+            else BodyStats(now, next, ref y);
+
+            string perks = focused != null ? BaseScreen.PerkList(focused, ActiveElsewhere(save)) : string.Join("\n", PerkLines(now));
+            screen.Wrapped(details, perks, new Vector2(left, y - 2f), new Vector2(390f, 190f), 17);
+
+            if (focused == null) return;
+            DrawButtons(kit, save);
+        }
+
+        // Poderes que os outros itens em uso já dão: repetidos não somam.
+        private HashSet<Perk> ActiveElsewhere(SaveData save)
+        {
+            HashSet<Perk> active = new HashSet<Perk>();
+            int slotOf = focused.weapon ? -1 : (int)ItemCatalog.Instance.Part(focused.id).slot;
+            if (!focused.weapon && save.Weapon != null) active.UnionWith(save.Weapon.perks);
+            for (int i = 0; i < save.equippedParts.Length; i++)
+            {
+                ItemInstance part = save.Find(save.equippedParts[i]);
+                if (part != null && i != slotOf && i != Economy.Displaced(save, focused)) active.UnionWith(part.perks);
+            }
+            return active;
+        }
+
+        private void WeaponStats(Loadout now, Loadout next, ref float y)
+        {
+            WeaponData a = now.WeaponData, b = next.WeaponData;
+            Text note = screen.Kit.NewText(details, "RIFLE PADRÃO = 100%", new Vector2(-195f, y + 6f), 17, TextAnchor.MiddleLeft);
+            note.color = screen.Kit.Style.Label;
+            y -= 26f;
+            Stat("Dano por segundo", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
+            Stat("Dano por bala", 100f * a.damage * now.WeaponPower, 100f * b.damage * next.WeaponPower, ref y, "%", 1);
+            Stat("Balas por disparo", a.pellets, b.pellets, ref y, "", 1);
+            Stat("Cadência", 100f / a.interval, 100f / b.interval, ref y, "%", 1);
+            Stat("Calor por tiro", 100f * a.heat, 100f * b.heat, ref y, "%", -1);
+            Stat("Inimigos atravessados", a.pierce, b.pierce, ref y, "", 1);
+            y -= 8f;
+        }
+
+        private void BodyStats(Loadout now, Loadout next, ref float y)
+        {
             for (int i = 0; i < now.points.Length; i++) Stat(PerkText.StatName((PartStat)i), now.points[i], next.points[i], ref y, "", 1);
             Stat("Peso (" + ClassName(next.Class) + ")", now.weight, next.weight, ref y, "", 0);
             y -= 10f;
@@ -220,18 +296,17 @@ namespace TesteFPS
             Stat("Vida", health + now.Health, health + next.Health, ref y, "", 1);
             Stat("Custo do dash", now.DashCost, next.DashCost, ref y, "", -1);
             Stat("Velocidade", now.Speed * 100f, next.Speed * 100f, ref y, "%", 1);
-            WeaponData a = now.WeaponData, b = next.WeaponData;
-            Stat("Dano/s da arma", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
+            Stat("Dano/s da arma", Dps(now.WeaponData, now.WeaponPower), Dps(next.WeaponData, next.WeaponPower), ref y, "%", 1);
+        }
 
-            string perks = focused != null ? BaseScreen.PerkList(focused) : string.Join("\n", PerkLines(now));
-            screen.Wrapped(details, perks, new Vector2(left, y - 6f), new Vector2(390f, 190f), 17);
-
-            if (focused == null) return;
+        private void DrawButtons(MenuKit kit, SaveData save)
+        {
             ItemInstance item = focused;
             kit.NewButton(details, item.favorite ? "SOLTAR FAVORITO" : "FAVORITO", new Vector2(0f, -248f), new Vector2(390f, 46f), () =>
             {
                 item.favorite = !item.favorite;
                 screen.Kit.Toast(item.favorite ? "MARCADO COMO FAVORITO" : "NÃO É MAIS FAVORITO");
+                focusDetail = 0;
                 Refresh(item);
             });
             bool full = item.level >= Economy.MaxLevel;
@@ -245,6 +320,8 @@ namespace TesteFPS
                 Economy.Upgrade(item);
                 bool woke = item.perks.Count > perksBefore;
                 screen.Kit.Toast(woke ? "NOVO PODER: " + PerkText.Title(item.perks[item.perks.Count - 1]) : ItemCatalog.Instance.TitleOf(item) + " +" + item.level);
+                if (woke) screen.SayKey("APRIMOROU");
+                focusDetail = 1;
                 Refresh(item);
             });
             upgrade.GetComponentInChildren<Text>().fontSize = 17;
@@ -310,7 +387,7 @@ namespace TesteFPS
             Text value = screen.Kit.NewText(details, a == b ? a + unit : a + unit + "  >  " + b + unit + "  (" + (b > a ? "+" : "") + (b - a) + ")", new Vector2(195f, y), 20, TextAnchor.MiddleRight, true);
             if (a == b) value.color = style.Label;
             else if (better != 0 && (b > a) != (better > 0)) value.color = style.DangerText;
-            y -= 34f;
+            y -= 31f;
         }
     }
 }

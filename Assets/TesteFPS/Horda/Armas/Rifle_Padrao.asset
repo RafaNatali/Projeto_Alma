@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
   id: rifle_padrao
   title: "RIFLE PADR\xC3O"
+  family: 0
   description: Equilibrado em tudo.
   minimum: 0
   model: {fileID: 919132149155446097, guid: c7098a5db6b1f7d46a6c3e2bd921b6af, type: 3}
@@ -25,6 +26,10 @@ MonoBehaviour:
   spread: 1
   recoil: 1
   pitch: 1
+  shots: []
+  shotVolume: 0.44
+  flashScale: 1
+  trailScale: 1
   pellets: 1
   cone: 0
   range: 0

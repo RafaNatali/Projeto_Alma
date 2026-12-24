@@ -73,6 +73,7 @@ namespace TesteFPS
         private void Start()
         {
             ApplyAll();
+            if (Economy.StartsWithCrate) AddCrate(); // vantagem de quem já pagou 25% da dívida
             PlayerHealth.Instance.Heal(9999f);
             PlayerEnergy.Instance.Refill();
         }
@@ -138,7 +139,13 @@ namespace TesteFPS
             if (health > 0f) PlayerHealth.Instance.Heal(health);
         }
 
-        public Owned Find(UpgradeKind kind) => owned.Find(item => item.data.kind == kind);
+        // Chamado a cada acerto: laço simples, sem criar lixo na memória.
+        public Owned Find(UpgradeKind kind)
+        {
+            foreach (Owned item in owned) if (item.data.kind == kind) return item;
+            return null;
+        }
+
         public bool Has(UpgradeKind kind) => Find(kind) != null;
 
         public int LevelOf(UpgradeKind kind)
@@ -147,14 +154,16 @@ namespace TesteFPS
             return item == null ? 0 : item.level;
         }
 
-        private int Count(UpgradeCategory category)
+        public int Evolutions => owned.FindAll(item => item.evolved).Count;
+
+        public int Count(UpgradeCategory category)
         {
             int count = 0;
             foreach (Owned item in owned) if (item.data.category == category) count++;
             return count;
         }
 
-        private int SlotsOf(UpgradeCategory category) =>
+        public int SlotsOf(UpgradeCategory category) =>
             category == UpgradeCategory.Modulo ? moduleSlots + extraModuleSlots : category == UpgradeCategory.Sistema ? systemSlots : category == UpgradeCategory.Protocolo ? protocolSlots : 99;
 
         // Arma no nível máximo, com o sistema par na build e ainda não evoluída.

@@ -14,7 +14,8 @@ namespace TesteFPS
         private RectTransform canvas, panel;
         private SettingsPanel settings;
         private Button first, settingsButton, leaveButton;
-        private Text build; // cartas desta partida
+        private Text build; // nível e abates
+        private BuildStrip strip; // cartas desta partida
         private bool leaving;
         private bool confirmLeave; // abandonar pede dois cliques: quem pausa correndo pode cair no botão sem querer
 
@@ -39,9 +40,10 @@ namespace TesteFPS
             leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
             if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(0f, -136f), 20, TextAnchor.MiddleCenter);
             MenuKit.LinkColumn(new[] { first, settingsButton, leaveButton });
-            build = kit.NewText(panel, "", new Vector2(0f, -250f), 21, TextAnchor.UpperCenter);
+            build = kit.NewText(panel, "", new Vector2(0f, -210f), 22, TextAnchor.UpperCenter);
             build.horizontalOverflow = HorizontalWrapMode.Wrap;
-            build.rectTransform.sizeDelta = new Vector2(1100f, 160f);
+            build.rectTransform.sizeDelta = new Vector2(1100f, 40f);
+            if (RunController.IsRunning) strip = BuildStrip.Create(panel, new Vector2(0f, -320f));
             build.color = kit.Style.Label;
             MenuHints.Create(panel, new Vector2(0f, -460f), "ENTER|A|Confirmar", "ESC|B|Continuar");
             settings = SettingsPanel.Create(canvas);
@@ -82,8 +84,8 @@ namespace TesteFPS
             MenuFade.Play(panel);
             confirmLeave = false;
             RunController run = RunController.Instance;
-            string cards = run == null ? "" : RunResultPanel.UpgradeList(run.Progress);
-            build.text = run == null ? "" : "NÍVEL " + run.Progress.Level + "     " + run.Kills + " ABATES" + (cards == "" ? "" : "\n\n" + cards);
+            build.text = run == null ? "" : "NÍVEL " + run.Progress.Level + "     " + run.Kills + " ABATES";
+            if (run != null) strip.Draw(run.Progress);
             if (RunController.IsRunning) leaveButton.GetComponentInChildren<Text>().text = "ABANDONAR CONTRATO";
         }
 

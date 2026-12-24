@@ -24,27 +24,31 @@ namespace TesteFPS
             }
         }
 
-        // Uma fala por volta, nesta ordem: primeira Sombra, morte, marco da dívida, engrama, comum.
+        // Uma fala por volta, da mais importante para a mais comum.
         public Line Welcome(SaveData save)
         {
             save.pendingWelcome = false;
             if (save.runs == 0) return Pick("PRIMEIRA_VEZ", save);
+            if (save.lastRun == LastRun.Morte && save.runs == 1 && save.engrams.Count > 0) return Pick("CORTESIA", save);
+            if (save.lastEngrams > 0 && !save.freePartUsed) return Pick("PRIMEIRO_ENGRAMA", save);
             if (save.sawShadow && !save.commentedShadow)
             {
                 save.commentedShadow = true;
                 return Pick("SOMBRA", save);
             }
+            if (save.lastRun == LastRun.Morte && Economy.LegendaryBlocked && Random.value < 0.5f) return Pick("DIVIDA_ALTA", save);
             if (save.lastRun == LastRun.Morte) return Pick("MORTE", save);
-            if (CrossedMilestone(save)) return Pick("MARCO", save);
+            if (CrossedMilestone(save)) return Pick(save.milestone == 4 ? "QUITADA" : "MARCO", save);
             if (save.lastEngrams > 0 && Random.value < 0.6f) return Pick("ENGRAMA", save);
+            if (save.lastRun == LastRun.Extracao && save.lastEngrams == 0 && Random.value < 0.5f) return Pick("SEM_ENGRAMA", save);
             string key = save.lastRun == LastRun.Vitoria ? "VITORIA" : save.lastRun == LastRun.Extracao ? "EXTRACAO" : "COMUM";
             return Pick(Random.value < 0.75f ? key : "COMUM", save);
         }
 
-        // A dívida passou de 25%, 50% ou 75% paga e ninguém comentou ainda?
+        // A dívida passou de 25%, 50%, 75% ou 100% paga e ninguém comentou ainda?
         public static bool CrossedMilestone(SaveData save)
         {
-            int reached = Mathf.Min(3, Mathf.FloorToInt(Economy.PaidFraction * 4f));
+            int reached = Mathf.Min(4, Mathf.FloorToInt(Economy.PaidFraction * 4f));
             if (reached <= save.milestone) return false;
             save.milestone = reached;
             return true;

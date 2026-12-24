@@ -178,6 +178,8 @@ namespace TesteFPS
             footer.text = "";
             bar.transform.parent.gameObject.SetActive(false);
             GameSession.Tutorial = false;
+            SaveSystem.Current.tutorialDone = true;
+            SaveSystem.Save();
             enabled = false;
             Destroy(panel.gameObject, 7f);
         }

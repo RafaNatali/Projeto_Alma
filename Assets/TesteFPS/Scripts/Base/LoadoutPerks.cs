@@ -67,7 +67,7 @@ namespace TesteFPS
         {
             if (!Has(Perk.ClausulaDeRetorno) || instance.returned) return 0f;
             instance.returned = true;
-            RunController.Instance.Notify("CLÁUSULA DE RETORNO ACIONADA");
+            RunController.Instance.Notify("CLÁUSULA DE RETORNO ACIONADA", true);
             HordeVfx.Play(HordeVfx.Instance.pulse, Player.Instance.transform.position + Vector3.up * 0.3f, 8f, 0.8f);
             HordeSounds.Instance.evolution.Play();
             return instance.returnTime;

@@ -28,8 +28,13 @@ namespace TesteFPS
         public int lastEngrams;                  // quantos vieram na última volta
         public bool sawShadow, commentedShadow;
         public int hintsSeen; // um bit por dica do primeiro contrato
-        public int milestone;                    // último marco da dívida comentado: 0 a 3
+        public int milestone;                    // último marco da dívida atingido: 0 a 4. Vale para as vantagens da Ponte
         public bool pendingWelcome = true;       // ainda não falaram desta volta
+        public bool debtCleared;                 // já quitou uma vez e recebeu o prêmio
+        public int threat, threatMax, threatPaid; // ameaça escolhida, a maior aberta e a maior já premiada
+        public List<string> orders = new List<string>(); // ordens cumpridas
+        public int familyWins;                   // um bit por tipo de arma com que já venceu
+        public bool tutorialDone;
         public List<string> lastLines = new List<string>();
         public List<string> history = new List<string>();
 
@@ -76,6 +81,7 @@ namespace TesteFPS
                 KeepUnreadable();
             }
             if (current.pilot == null) current.pilot = new int[PilotUpgrades.Count];
+            if (current.orders == null) current.orders = new List<string>();
             current.items.RemoveAll(item => !ItemCatalog.Instance.Exists(item));
             if (current.Weapon == null) current.equippedWeapon = 0;
             for (int i = 0; i < current.equippedParts.Length; i++)

@@ -10,6 +10,8 @@ namespace TesteFPS
         private const int PityLevels = 10;          // tantas escolhas sem raro garantem um
         private const float ProtocolChance = 0.2f;  // de uma carta incomum ou melhor virar Protocolo
 
+        public const float LuckLimit = 0.5f;        // sorte acima disto não muda o sorteio
+
         private readonly System.Random random;
         private int withoutRare;
 
@@ -18,7 +20,7 @@ namespace TesteFPS
         // Sorte (0 a 0,5) empurra o sorteio para cima: 1x, 1+S, (1+S)² e (1+S)³.
         public Rarity RollRarity(float[] weights, float luck, Rarity minimum = Rarity.Comum)
         {
-            float boost = 1f + Mathf.Clamp(luck, 0f, 0.5f), total = 0f;
+            float boost = 1f + Mathf.Clamp(luck, 0f, LuckLimit), total = 0f;
             for (int i = (int)minimum; i < weights.Length; i++) total += weights[i] * Mathf.Pow(boost, i);
             float roll = (float)random.NextDouble() * total;
             for (int i = (int)minimum; i < weights.Length; i++)

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // A base: Hangar (equipar), Oficina (engramas), Piloto (melhorias permanentes) e Ponte (dívida).
+    // A base: Hangar (equipar), Oficina (engramas), Piloto (melhorias permanentes), Ponte (dívida) e Ordens (objetivos).
     // Cada aba é uma classe pequena que desenha o próprio conteúdo aqui dentro.
     public class BaseScreen : MonoBehaviour
     {
@@ -32,10 +32,10 @@ namespace TesteFPS
         public RectTransform Content { get; private set; }
         public bool IsOpen => root != null && root.gameObject.activeSelf;
 
-        private static readonly string[] TabNames = { "HANGAR", "OFICINA", "PILOTO", "PONTE" };
+        private static readonly string[] TabNames = { "HANGAR", "OFICINA", "PILOTO", "PONTE", "ORDENS" };
         private RectTransform root;
-        private readonly Button[] tabs = new Button[4];
-        private readonly BaseTab[] pages = { new HangarTab(), new WorkshopTab(), new PilotTab(), new BridgeTab() };
+        private readonly Button[] tabs = new Button[5];
+        private readonly BaseTab[] pages = { new HangarTab(), new WorkshopTab(), new PilotTab(), new BridgeTab(), new OrdersTab() };
         private int page;
         private Text wallet, debt, speaker, line;
         private CrewLines crew;
@@ -52,6 +52,7 @@ namespace TesteFPS
         private GameObject lastSelected;
         private float shownWallet, shownDebt; // os números correm até o valor certo
         private bool enterAnimated;
+        private bool saidPilot; // a fala da aba PILOTO sai uma vez por visita
 
         public void Open(RectTransform canvas, Action whenClosed, Action<GameMode> play)
         {
@@ -60,6 +61,7 @@ namespace TesteFPS
             Kit = MenuKit.Instance;
             if (root == null) Build(canvas);
             root.gameObject.SetActive(true);
+            saidPilot = false;
             Kit.PlaceToast(MenuToast.OverMecha);
             SaveData save = SaveSystem.Current;
             if (save.pendingWelcome || save.runs == 0) Say(crew.Welcome(save));
@@ -122,6 +124,11 @@ namespace TesteFPS
             mecha.Show();
             for (int i = 0; i < tabs.Length; i++) tabs[i].GetComponentInChildren<Text>().color = i == page ? Kit.Style.Attention : Kit.Style.Neutral;
             pages[page].Enter();
+            if (pages[page] is PilotTab && !saidPilot)
+            {
+                saidPilot = true;
+                SayKey("PILOTO");
+            }
             enterAnimated = true;
             Redraw();
         }
@@ -257,11 +264,12 @@ namespace TesteFPS
             return text + (item.level > 0 ? "  +" + item.level : "");
         }
 
-        public static string PerkList(ItemInstance item)
+        // active: poderes que outro item em uso já dá.
+        public static string PerkList(ItemInstance item, HashSet<Perk> active = null)
         {
             List<string> parts = new List<string>();
             if (item.weapon) parts.Add(ItemCatalog.Instance.Weapon(item.id).description);
-            foreach (Perk perk in item.perks) parts.Add(PerkText.Title(perk) + ": " + PerkText.Effect(perk));
+            foreach (Perk perk in item.perks) parts.Add(PerkText.Title(perk) + ": " + PerkText.Effect(perk) + (active != null && active.Contains(perk) ? " (JÁ ATIVO: NÃO SOMA)" : ""));
             return string.Join("\n", parts);
         }
     }

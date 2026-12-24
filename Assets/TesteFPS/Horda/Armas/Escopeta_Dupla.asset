@@ -25,7 +25,14 @@ MonoBehaviour:
   heat: 4
   spread: 1
   recoil: 3.6
-  pitch: 0.66
+  pitch: 0.92
+  shots:
+  - {fileID: 8300000, guid: 9222a2605864b0a49b72f1c97089a22e, type: 3}
+  - {fileID: 8300000, guid: 8092a97adcab31840ac5b5a8c4d78b1f, type: 3}
+  - {fileID: 8300000, guid: 9f8b1e0ce648c92428aa1af093691df2, type: 3}
+  shotVolume: 0.38
+  flashScale: 1.5
+  trailScale: 0.7
   pellets: 12
   cone: 9
   range: 26
