@@ -35405,7 +35405,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.SoulOrbs
   mesh: {fileID: -7992677206425268961, guid: 8f056e7613877fe42ad218d70548439a, type: 3}
-  material: {fileID: 2100000, guid: ed58e7cf238a5374197e9f6bfd1f2386, type: 2}
+  material: {fileID: 2100000, guid: 1ec6bc1ee7f7c794a831b03ff4f7ff6d, type: 2}
   pullRange: 8
   collectRange: 1.5
   restTime: 0.25
@@ -52366,7 +52366,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 287ec4de020b60c44b04644411659805, type: 2}
+  - {fileID: 2100000, guid: 78ca0d70245c7b34da4c4711a8bc93be, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -52808,7 +52808,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 287ec4de020b60c44b04644411659805, type: 2}
+  - {fileID: 2100000, guid: 78ca0d70245c7b34da4c4711a8bc93be, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

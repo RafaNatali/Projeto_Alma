@@ -5,6 +5,8 @@ Shader "TesteFPS/HordaVertice"
     Properties
     {
         _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
+        [NoScaleOffset] _DetailMap ("Tinta gasta", 2D) = "white" {}
+        _DetailStrength ("Força da tinta gasta", Range(0, 1)) = 0
         _MinColor ("Cor mais escura permitida", Color) = (0, 0, 0, 0)
         [HDR] _EmissionColor ("Brilho extra (piscada e aviso)", Color) = (0, 0, 0, 1)
         _GlowTint ("Cor da luz (alfa 0 = a do modelo)", Color) = (0, 0, 0, 0)
@@ -38,6 +40,7 @@ Shader "TesteFPS/HordaVertice"
             half _Bands;
             half _Gloss;
             float _NearFade;
+            half _DetailStrength;
         CBUFFER_END
 
         float _PlayerDistance; // da câmera até o mecha, enviada pelo ViewModeController
@@ -53,7 +56,7 @@ Shader "TesteFPS/HordaVertice"
             clip(visible - (pattern[pixel.y * 4 + pixel.x] + 0.5) / 16);
         }
 
-        struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
 
         Pass
@@ -68,7 +71,8 @@ Shader "TesteFPS/HordaVertice"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
 
-            struct Varyings { float4 position : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; half4 color : TEXCOORD2; half fog : TEXCOORD3; };
+            struct Varyings { float4 position : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; half4 color : TEXCOORD2; half fog : TEXCOORD3; float2 uv : TEXCOORD4; };
+            TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap);
 
             Varyings vert(Attributes input)
             {
@@ -78,6 +82,7 @@ Shader "TesteFPS/HordaVertice"
                 output.position = TransformWorldToHClip(output.world);
                 output.normal = TransformObjectToWorldNormal(input.normal);
                 output.color = input.color;
+                output.uv = input.uv;
                 output.fog = ComputeFogFactor(output.position.z);
                 return output;
             }
@@ -95,7 +100,10 @@ Shader "TesteFPS/HordaVertice"
                 half soft = saturate((dot(normal, light.direction) + 0.4) / 1.4) * lerp(0.35, 1, light.shadowAttenuation);
                 band = lerp(soft, band, _Bands);
                 half3 base = max(input.color.rgb * _BaseColor.rgb, _MinColor.rgb);
-                half3 color = base * (lerp(max(SampleSH(normal) * 1.45, 0.66 + 0.16 * normal.y), SampleSH(normal), _Bands) + light.color * band);
+                // Riscos e manchas da tinta: a textura só clareia ou escurece a cor da peça.
+                half paint = dot(SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, input.uv).rgb, half3(0.3, 0.6, 0.1));
+                base *= lerp(1, paint * 1.51, _DetailStrength);
+                half3 color = base * (lerp(max(SampleSH(normal) * 1.1, 0.46 + 0.14 * normal.y), SampleSH(normal), _Bands) + light.color * band);
 
                 half rim = smoothstep(_RimStart, lerp(1, _RimStart + 0.08, _Bands), 1 - saturate(dot(normal, view))) * lerp(1, _RimTop, smoothstep(0.7, 0.95, normal.y));
                 half shine = pow(saturate(dot(normal, normalize(light.direction + view))), 28) * light.shadowAttenuation;

@@ -150,6 +150,10 @@ PrefabInstance:
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 44db3c930dcef044d94e83bde90a54e3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 52ab5477bbae3f2448ea6d4a287ee14f, type: 2}
     - target: {fileID: 919132149155446097, guid: 44db3c930dcef044d94e83bde90a54e3, type: 3}
       propertyPath: m_Name
       value: Engrama

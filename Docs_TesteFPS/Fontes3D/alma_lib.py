@@ -232,6 +232,7 @@ def exportar(nome):
     import io_scene_fbx
     os.makedirs(SAIDA, exist_ok=True)
     arq = os.path.join(SAIDA, nome + ".fbx")
+    bpy.context.preferences.filepaths.save_version = 0      # sem cópias .blend1
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, nome + ".blend"), compress=True)
     G = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))          # Blender (x, y, z) -> FBX (x, z, -y)
     for ob in bpy.context.scene.objects:

@@ -9,6 +9,11 @@ namespace TesteFPS
     public class Powerup : MonoBehaviour
     {
         [SerializeField] private Transform visual;
+        [SerializeField] private Renderer body;
+        [Tooltip("Uma cor de luz por raridade, da comum à lendária.")]
+        [SerializeField] private Material[] rarityMaterials;
+        [Tooltip("Cápsula preta da raridade lendária.")]
+        [SerializeField] private Mesh legendaryMesh;
         [SerializeField] private float pickRange = 3f;
         [Tooltip("Tempo no chão antes de sumir (s). Pisca nos últimos 5.")]
         [SerializeField] private float life = 30f;
@@ -19,6 +24,8 @@ namespace TesteFPS
         public void Setup(PowerupEffects.Info info)
         {
             Info = info;
+            body.sharedMaterial = rarityMaterials[(int)info.rarity];
+            if (info.rarity == Rarity.Lendario) body.GetComponent<MeshFilter>().sharedMesh = legendaryMesh;
             GameObject glow = Instantiate(HordeVfx.Instance.rarityGlow[(int)info.rarity], transform);
             glow.transform.localPosition = Vector3.up * 0.2f;
         }

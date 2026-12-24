@@ -19,6 +19,8 @@ namespace TesteFPS
             [Tooltip("Esta fase vale até a vida chegar nesta fração.")]
             [Range(0f, 1f)] public float until;
             public Attack[] attacks;
+            [Tooltip("Enfeite que só aparece nesta fase. Vazio = nenhum.")]
+            public GameObject look;
         }
 
         [Header("Chefe")]
@@ -122,6 +124,7 @@ namespace TesteFPS
             called = false;
             shieldUntil = 0f;
             if (beam != null) beam.gameObject.SetActive(false);
+            ShowPhaseLook();
             parts.Clear();
             foreach (Vector3 offset in partOffsets)
             {
@@ -167,6 +170,7 @@ namespace TesteFPS
             }
             if (phases == null || phase >= phases.Length - 1 || HealthNormalized > phases[phase].until) return;
             phase++;
+            ShowPhaseLook();
             nextAttack = 0;
             shieldUntil = Time.time + phaseShield;
             ClearAttack();
@@ -174,6 +178,13 @@ namespace TesteFPS
             HordeSounds.Instance.shadowArrives.Play();
             CameraFeel.Instance.ShakeAt(transform.position, 0.8f, 80f);
             RunController.Instance.Waves.SummonRing(16);
+        }
+
+        private void ShowPhaseLook()
+        {
+            if (phases == null) return;
+            for (int i = 0; i < phases.Length; i++)
+                if (phases[i].look != null) phases[i].look.SetActive(i == phase);
         }
 
         private void UpdateRest(float distance, Vector3 forward, float dt)

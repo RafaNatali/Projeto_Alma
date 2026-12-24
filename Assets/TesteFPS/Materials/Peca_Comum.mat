@@ -22,15 +22,23 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: 4c418586b89633b4291a18786b00a892, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Bands: 1
+    - _DetailStrength: 0.85
+    - _Gloss: 0.35
     - _GlowStrength: 0.7
+    - _NearFade: 0
     - _RimStart: 0.72
     - _RimStrength: 0.25
     - _RimTop: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.88, g: 0.88, b: 0.88, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _GlowTint: {r: 0.7882353, g: 0.81960785, b: 0.8392157, a: 1}
     - _MinColor: {r: 0.29, g: 0.32, b: 0.36, a: 1}
