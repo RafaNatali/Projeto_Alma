@@ -45,6 +45,10 @@ namespace TesteFPS
         public AudioClip weaponReady;
         public AudioClip hitConfirm;
         public AudioClip killConfirm;
+        [Tooltip("Estouro curto do inimigo comum e da elite. Os chefes usam a explosão grande.")]
+        public AudioClip[] killBlast;
+        [SerializeField, Range(0f, 1f)] private float killConfirmVolume = 0.2f;
+        [SerializeField, Range(0f, 1f)] private float killBlastVolume = 0.2f;
         public AudioClip aimIn;
         public AudioClip switchView;
         public AudioClip playerHurt;
@@ -88,6 +92,7 @@ namespace TesteFPS
         private float musicBlend; // 0 = treino, 1 = combate
         public bool InCombat { private get; set; }
         private float lastHitTime;
+        private float lastKillBlastTime, lastKillConfirmTime;
         private float lastExplosionTime;
 
         private void Awake()
@@ -100,6 +105,7 @@ namespace TesteFPS
             SetGroup(enemiesGroup, enemyShot);
             SetGroup(enemiesGroup, hit);
             SetGroup(explosionsGroup, explosion);
+            SetGroup(enemiesGroup, killBlast); // fora do grupo das explosões, que abaixa a música
             SetGroup(explosionsGroup, playerHurt);
             SetGroup(movementGroup, dash);
             SetGroup(movementGroup, landing);
@@ -162,6 +168,22 @@ namespace TesteFPS
             if (Time.unscaledTime - lastHitTime < 0.05f) return;
             lastHitTime = Time.unscaledTime;
             Play3D(hit, position, 0.8f);
+        }
+
+        // Um abate comum: discreto, porque num contrato são vários por segundo. scale: 1 = comum, mais que isso = elite.
+        public void PlayKillBlast(Vector3 position, float scale = 1f)
+        {
+            if (Time.unscaledTime - lastKillBlastTime < 0.08f) return;
+            lastKillBlastTime = Time.unscaledTime;
+            Play(Pick(killBlast), position, killBlastVolume * scale, 0.1f, 0.85f);
+        }
+
+        // Aviso de que o abate foi do jogador.
+        public void PlayKillConfirm()
+        {
+            if (Time.unscaledTime - lastKillConfirmTime < 0.08f) return;
+            lastKillConfirmTime = Time.unscaledTime;
+            PlayImportant(killConfirm, killConfirmVolume, 0.04f);
         }
 
         public void PlayExplosion(Vector3 position, float volume)

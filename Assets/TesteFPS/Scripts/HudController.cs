@@ -162,7 +162,7 @@ namespace TesteFPS
         private void Enemy_Damaged(EnemyHit hit)
         {
             TesteAssets assets = TesteAssets.Instance;
-            if (hit.died) assets.PlayImportant(assets.killConfirm, 0.5f, 0.04f);
+            if (hit.died) assets.PlayKillConfirm();
             else if (!hit.automatic) assets.Play2D(assets.hitConfirm, 0.4f, 0.04f, hit.critical ? 1.35f : 1f);
         }
 

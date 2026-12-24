@@ -9,3 +9,9 @@ Cortados dos sons do pacote que já estava no projeto, em `Assets/StorePackages/
 # Propulsores
 
 - `Propulsor_Dash_0` e `1`, `Propulsor_Missil`: começo de `thrusterFire_000`, `001` e `002` da Kenney (CC0), com 0,8 s, 0,8 s e 1 s. Os originais têm 5 s sem sumir e deixavam um chiado depois de cada dash e míssil.
+
+# Abate
+
+- `Abate_0` a `2`: começo de `explosionCrunch_000` a `002` da Kenney (CC0), com 0,22 s e sem agudo. Os originais têm até 1,4 s e se acumulavam.
+- `Abate_Aviso`: começo de `confirmation_001` da Kenney (CC0), com 0,1 s.
+- Volume dos dois: `Kill Confirm Volume` e `Kill Blast Volume`, no componente TesteAssets da cena.

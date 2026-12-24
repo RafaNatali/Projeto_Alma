@@ -32510,6 +32510,26 @@ PrefabInstance:
       propertyPath: bossWarning
       value: 
       objectReference: {fileID: 8300000, guid: 019281734ff13ca4e9b1ebc89a7d2bb4, type: 3}
+    - target: {fileID: 5689993892661635768, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+      propertyPath: killConfirm
+      value: 
+      objectReference: {fileID: 8300000, guid: a54827df7a2ddf4479fc7282ca530f0c, type: 3}
+    - target: {fileID: 5689993892661635768, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+      propertyPath: killBlast.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5689993892661635768, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+      propertyPath: 'killBlast.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 9cf5c128442136d4f8edc718cd8ed9fa, type: 3}
+    - target: {fileID: 5689993892661635768, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+      propertyPath: 'killBlast.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 49437fdc16ecea14f825bdf7a7c9d620, type: 3}
+    - target: {fileID: 5689993892661635768, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
+      propertyPath: 'killBlast.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: e0154f53ad76036478c911aa4b6304ca, type: 3}
     - target: {fileID: 6157864578614100504, guid: 1885a4f03d2c4b64ba46317170fb6f28, type: 3}
       propertyPath: 'spots.Array.data[0]'
       value: 

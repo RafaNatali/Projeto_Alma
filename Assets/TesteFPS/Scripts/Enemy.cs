@@ -438,7 +438,8 @@ namespace TesteFPS
             if (splitChance > 0f || IsCopy) HordeVfx.Play(vfx.shadowBorn, BlastPoint, boss ? 2.5f : 1f, 1.4f);
             else HordeVfx.Play(boss ? vfx.deathBoss : IsElite ? vfx.deathElite : vfx.death, BlastPoint, boss ? 1f : transform.localScale.x, boss ? 3.2f : 1.1f);
             assets.Debris(BlastPoint, Velocity, boss ? 10 : IsElite ? 5 : 2, boss ? 1.6f : 0.8f);
-            assets.PlayExplosion(transform.position, boss ? 0.85f : IsElite ? 0.7f : 0.45f);
+            if (boss) assets.PlayExplosion(transform.position, 0.85f);
+            else assets.PlayKillBlast(transform.position, IsElite ? 1.6f : 1f);
             feel.ShakeAt(transform.position, boss ? 0.9f : IsElite ? 0.4f : 0.12f, boss ? 90f : 35f);
             if (boss) feel.HitStop(0.1f);
             else if (IsElite) feel.HitStop(0.04f);
@@ -457,7 +458,7 @@ namespace TesteFPS
             CameraFeel feel = CameraFeel.Instance;
             assets.Vfx(assets.explosionBig, BlastPoint, Quaternion.identity, heavy ? 1.6f : 1f, 2f);
             assets.Debris(BlastPoint, Velocity, (heavy ? 7 : 4) * (killedByMissile ? 2 : 1), heavy ? 1.5f : 1f);
-            assets.PlayExplosion(transform.position, heavy ? 0.85f : killedByMissile ? 0.7f : 0.65f);
+            assets.PlayKillBlast(transform.position, heavy ? 1.6f : 1f);
             feel.ShakeAt(transform.position, heavy ? 0.7f : killedByMissile ? 0.55f : 0.3f, heavy ? 70f : 45f);
             if (heavy) feel.HitStop(0.07f);
             else if (killedByMissile) feel.HitStop(0.05f);
