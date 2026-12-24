@@ -124,7 +124,7 @@ namespace TesteFPS
             List<string> lines = new List<string>();
             if (run.ThreatPrize != "") lines.Add("AMEAÇA " + Threat.Now.name + " VENCIDA:  " + run.ThreatPrize);
             foreach (Orders.Order order in run.NewOrders) lines.Add("ORDEM CUMPRIDA:  " + order.title + "  (+" + Orders.PrizeText(order) + ")");
-            if (run.OpenedThreat > 0) lines.Add("AMEAÇA " + Threat.Of(run.OpenedThreat).name + " LIBERADA NO HANGAR");
+            if (run.OpenedThreat > 0) lines.Add("AMEAÇA " + Threat.Of(run.OpenedThreat).name + " LIBERADA NO MAPA DE CONTRATOS");
             const int limit = 5;
             if (lines.Count > limit)
             {

@@ -10,6 +10,10 @@ namespace TesteFPS
     {
         public static bool IsPaused { get; private set; }
 
+        [SerializeField] private PauseMap map;
+
+        private const float ColumnX = -480f; // botões à esquerda, mapa à direita
+
         private MenuKit kit;
         private RectTransform canvas, panel;
         private SettingsPanel settings;
@@ -34,23 +38,23 @@ namespace TesteFPS
             panel.anchorMax = Vector2.one;
             panel.sizeDelta = Vector2.zero;
             kit.NewShade(panel, 0.62f);
-            kit.NewText(panel, "PAUSADO", new Vector2(0f, 230f), 64, TextAnchor.MiddleCenter, true);
-            first = Item("CONTINUAR", 100f, () => SetPaused(false));
-            settingsButton = Item("CONFIGURAÇÕES", 14f, OpenSettings);
-            leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
-            if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(0f, -136f), 20, TextAnchor.MiddleCenter);
+            kit.NewText(panel, "PAUSADO", new Vector2(ColumnX, 270f), 64, TextAnchor.MiddleCenter, true);
+            first = Item("CONTINUAR", 150f, () => SetPaused(false));
+            settingsButton = Item("CONFIGURAÇÕES", 64f, OpenSettings);
+            leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -22f, BackToMenu);
+            if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(ColumnX, -86f), 20, TextAnchor.MiddleCenter);
             MenuKit.LinkColumn(new[] { first, settingsButton, leaveButton });
-            build = kit.NewText(panel, "", new Vector2(0f, -210f), 22, TextAnchor.UpperCenter);
+            build = kit.NewText(panel, "", new Vector2(ColumnX, -160f), 22, TextAnchor.UpperCenter);
             build.horizontalOverflow = HorizontalWrapMode.Wrap;
-            build.rectTransform.sizeDelta = new Vector2(1100f, 40f);
-            if (RunController.IsRunning) strip = BuildStrip.Create(panel, new Vector2(0f, -320f));
+            build.rectTransform.sizeDelta = new Vector2(700f, 40f);
+            if (RunController.IsRunning) strip = BuildStrip.Create(panel, new Vector2(ColumnX, -270f));
             build.color = kit.Style.Label;
             MenuHints.Create(panel, new Vector2(0f, -460f), "ENTER|A|Confirmar", "ESC|B|Continuar");
             settings = SettingsPanel.Create(canvas);
             canvas.gameObject.SetActive(false);
         }
 
-        private Button Item(string label, float y, System.Action onClick) => kit.NewButton(panel, label, new Vector2(0f, y), new Vector2(460f, 74f), onClick);
+        private Button Item(string label, float y, System.Action onClick) => kit.NewButton(panel, label, new Vector2(ColumnX, y), new Vector2(460f, 74f), onClick);
 
         private void Update()
         {
@@ -86,6 +90,7 @@ namespace TesteFPS
             RunController run = RunController.Instance;
             build.text = run == null ? "" : "NÍVEL " + run.Progress.Level + "     " + run.Kills + " ABATES";
             if (run != null) strip.Draw(run.Progress);
+            map.Draw(panel, new Vector2(470f, 90f));
             if (RunController.IsRunning) leaveButton.GetComponentInChildren<Text>().text = "ABANDONAR CONTRATO";
         }
 

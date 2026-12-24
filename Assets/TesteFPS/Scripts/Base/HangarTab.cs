@@ -13,7 +13,7 @@ namespace TesteFPS
         private int pageIndex;
         private int focusedUid; // 0 = o padrão
         private bool focusSlots = true;
-        private bool focusMore, focusSell, focusThreat;
+        private bool focusMore, focusSell, focusContract;
         private int focusDetail = -1; // botão dos detalhes que continua escolhido depois de usado
         private GameObject sellRepeated;
         private readonly Dictionary<GameObject, ItemInstance> rows = new Dictionary<GameObject, ItemInstance>();
@@ -58,14 +58,18 @@ namespace TesteFPS
                     if (focusSlots) First = button;
                 }
             }
-            DrawThreat(save);
-            Button start = kit.NewButton(screen.Content, "INICIAR CONTRATO", new Vector2(-770f, -170f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.Contrato));
+            Button start = kit.NewButton(screen.Content, "ESCOLHER CONTRATO", new Vector2(-770f, -95f), new Vector2(300f, 78f), () =>
+            {
+                focusContract = true; // ao voltar do mapa, o cursor continua aqui
+                screen.ChooseContract();
+            });
+            if (focusContract) First = start;
+            focusContract = false;
             ColorBlock colors = start.colors; // a ação principal da base é a única placa clara
             colors.normalColor = new Color(0.82f, 0.85f, 0.87f);
             colors.highlightedColor = colors.selectedColor = Color.white;
             start.colors = colors;
             start.GetComponentInChildren<Text>().color = new Color(0.03f, 0.05f, 0.07f);
-            kit.NewButton(screen.Content, "CONTRATO CURTO", new Vector2(-770f, -250f), new Vector2(300f, 70f), () => screen.StartContract(GameMode.ContratoCurto));
 
             DrawList(save);
             details = screen.Panel("Detalhes", new Vector2(30f, 30f), new Vector2(430f, 800f));
@@ -73,24 +77,6 @@ namespace TesteFPS
             DrawDetails();
             if (focusDetail >= 0 && focused != null) First = details.GetComponentsInChildren<Button>()[focusDetail];
             focusDetail = -1;
-        }
-
-        // Dificuldade do contrato de 20 minutos. Cada vitória abre mais um nível.
-        private void DrawThreat(SaveData save)
-        {
-            bool closed = save.threatMax == 0;
-            Button threat = screen.Kit.NewButton(screen.Content, "AMEAÇA: " + Threat.Of(Threat.Chosen).name, new Vector2(-770f, -95f), new Vector2(300f, 52f), () =>
-            {
-                save.threat = (Threat.Chosen + 1) % (save.threatMax + 1);
-                screen.Kit.Toast(Threat.Describe(save.threat));
-                SaveSystem.Save();
-                focusThreat = true;
-                screen.Redraw();
-            });
-            if (Threat.Chosen > 0) threat.GetComponentInChildren<Text>().color = screen.Kit.Style.Attention;
-            if (closed) screen.Kit.Block(threat, "VENÇA O CONTRATO DE 20 MINUTOS PARA LIBERAR");
-            if (focusThreat) First = threat;
-            focusThreat = false;
         }
 
         private void DrawList(SaveData save)

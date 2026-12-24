@@ -23,20 +23,24 @@ namespace TesteFPS
         protected override void DrawContent()
         {
             SaveData save = SaveSystem.Current;
+            // A câmera da nave acompanha: nave inteira, bancada com o engrama e mecha com o resultado.
+            bool choosing = results == null && chosen != null && save.engrams.Contains(chosen);
+            screen.Ship.ShowEngram(choosing ? chosen.rarity : (Rarity?)null);
+            screen.Ship.LookAt(results != null ? ShipInterior.View.Mecha : choosing ? ShipInterior.View.Bancada : ShipInterior.View.Geral);
             if (results != null) DrawResults();
-            else if (chosen != null && save.engrams.Contains(chosen)) DrawChoice(save);
+            else if (choosing) DrawChoice(save);
             else DrawEngrams(save);
         }
 
         private void DrawEngrams(SaveData save)
         {
             MenuKit kit = screen.Kit;
-            screen.Panel("Engramas", new Vector2(-563f, 100f), new Vector2(730f, 630f));
-            kit.NewText(screen.Content, "ENGRAMAS PARA DECODIFICAR", new Vector2(-905f, 380f), 26, TextAnchor.MiddleLeft, true);
-            kit.NewText(screen.Content, "Cofre: " + save.items.Count + " de " + Economy.VaultSize, new Vector2(-220f, 380f), 20, TextAnchor.MiddleRight).color = kit.Style.Label;
+            screen.Panel("Engramas", new Vector2(0f, -284f), new Vector2(1820f, 252f));
+            kit.NewText(screen.Content, "ENGRAMAS PARA DECODIFICAR", new Vector2(-890f, -186f), 26, TextAnchor.MiddleLeft, true);
+            kit.NewText(screen.Content, "Cofre: " + save.items.Count + " de " + Economy.VaultSize, new Vector2(890f, -186f), 20, TextAnchor.MiddleRight).color = kit.Style.Label;
             if (save.engrams.Count == 0)
             {
-                screen.Wrapped(screen.Content, "Nenhum engrama. O último chefe do contrato sempre solta um. Os outros, com sorte.\nSó chegam aqui os que você extrair.", new Vector2(-905f, 330f), new Vector2(700f, 100f), 22).color = kit.Style.Label;
+                screen.Wrapped(screen.Content, "Nenhum engrama. O último chefe do contrato sempre solta um. Os outros, com sorte.\nSó chegam aqui os que você extrair.", new Vector2(-890f, -224f), new Vector2(1700f, 100f), 22).color = kit.Style.Label;
                 return;
             }
             List<Engram> sorted = new List<Engram>(save.engrams);
@@ -48,21 +52,21 @@ namespace TesteFPS
                 Engram engram = sorted[i];
                 int place = i - pageIndex * PerPage;
                 bool free = !save.freePartUsed;
-                Button card = kit.NewCard(screen.Content, "Engrama", new Vector2(-830f + place % 4 * 178f, 240f - place / 4 * 220f), new Vector2(166f, 206f), () =>
+                Button card = kit.NewCard(screen.Content, "Engrama", new Vector2(-796f + place * 198f, -308f), new Vector2(188f, 172f), () =>
                 {
                     chosen = engram;
                     confirmSell = false;
                     screen.Redraw();
                 });
                 Color color = RarityStyle.ColorOf(engram.rarity);
-                HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(166f, 8f), new Vector2(0f, 99f));
-                HudUI.NewImage("Ícone", card.transform, screen.EngramIcon, color, Vector2.one * 84f, new Vector2(0f, 24f)).preserveAspect = true;
-                kit.NewText(card.transform, RarityStyle.NameOf(engram.rarity), new Vector2(0f, -46f), 20, TextAnchor.MiddleCenter, true);
-                kit.NewText(card.transform, free ? "1ª PEÇA GRÁTIS" : Economy.DecodeCost(engram.rarity).ToString("N0", RunResultPanel.Culture), new Vector2(0f, -76f), 18, TextAnchor.MiddleCenter).color = kit.Style.Label;
+                HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(188f, 8f), new Vector2(0f, 82f));
+                HudUI.NewImage("Ícone", card.transform, screen.EngramIcon, color, Vector2.one * 76f, new Vector2(0f, 30f)).preserveAspect = true;
+                kit.NewText(card.transform, RarityStyle.NameOf(engram.rarity), new Vector2(0f, -30f), 20, TextAnchor.MiddleCenter, true);
+                kit.NewText(card.transform, free ? "1ª PEÇA GRÁTIS" : Economy.DecodeCost(engram.rarity).ToString("N0", RunResultPanel.Culture), new Vector2(0f, -58f), 18, TextAnchor.MiddleCenter).color = kit.Style.Label;
                 if (First == null) First = card;
             }
             if (pageCount > 1)
-                kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(-563f, -180f), new Vector2(300f, 54f), () =>
+                kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(806f, -308f), new Vector2(176f, 172f), () =>
                 {
                     pageIndex = (pageIndex + 1) % pageCount;
                     screen.Redraw();
@@ -73,8 +77,8 @@ namespace TesteFPS
         {
             MenuKit kit = screen.Kit;
             Color color = RarityStyle.ColorOf(chosen.rarity);
-            RectTransform panel = screen.Panel("Escolha", new Vector2(-560f, 90f), new Vector2(700f, 620f));
-            HudUI.NewImage("Raridade", panel, null, color, new Vector2(700f, 8f), new Vector2(0f, 306f));
+            RectTransform panel = screen.Panel("Escolha", new Vector2(-610f, 60f), new Vector2(620f, 660f));
+            HudUI.NewImage("Raridade", panel, null, color, new Vector2(620f, 8f), new Vector2(0f, 326f));
             HudUI.NewImage("Ícone", panel, screen.EngramIcon, color, Vector2.one * 150f, new Vector2(0f, 190f)).preserveAspect = true;
             kit.NewText(panel, "ENGRAMA " + RarityStyle.NameOf(chosen.rarity), new Vector2(0f, 84f), 32, TextAnchor.MiddleCenter, true);
 

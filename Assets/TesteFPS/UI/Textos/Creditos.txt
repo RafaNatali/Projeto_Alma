@@ -11,3 +11,4 @@ Texturas do pátio S01: Poly Haven, polyhaven.com, e ambientCG, ambientcg.com
 Músicas, via OpenGameArt: "Cosmic Navigation", de Synth-thetic; "Fight or Flee", de Tsorthan Grove; "Cyber Runner Music", de ansimuz; "Hard Boss Battle 2" e "Heavy Boss Battle 2", de MintoDog; "Calm Ambient 1", de cynicmusic
 Sons, via OpenGameArt: rubberduck, wobbleboxx, Joth, faxcorp, BMacZero, yd, aquinn, SRG774, TAD, Robin Lamb, LEGIT Audio, zeroisnotnull, StarNinjas, artisticdude e Spring Spring
 Texturas de efeitos: CodeManu, Thomas Iché (Unity Labs), RPicster, Kenney e Brackeys
+Fotos dos planetas e pinturas da colônia no mapa de contratos: NASA, NASA/JPL, USGS e NASA Ames. Recortadas e recoloridas

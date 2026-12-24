@@ -48,16 +48,21 @@ namespace TesteFPS
 
         private float shift;
         private Action onClose;
-        private Action<GameMode> onPlay;
+        private Action<Action> openContracts;
+        private int openedFrame; // o mesmo Esc que fecha a tela de contratos não pode fechar a base
+        [Tooltip("Interior da nave que aparece atrás da aba OFICINA.")]
+        [SerializeField] private ShipInterior ship;
+        public ShipInterior Ship => ship;
+        public bool ShowsShip => ship.IsShown;
         private GameObject lastSelected;
         private float shownWallet, shownDebt; // os números correm até o valor certo
         private bool enterAnimated;
         private bool saidPilot; // a fala da aba PILOTO sai uma vez por visita
 
-        public void Open(RectTransform canvas, Action whenClosed, Action<GameMode> play)
+        public void Open(RectTransform canvas, Action whenClosed, Action<Action> contracts)
         {
             onClose = whenClosed;
-            onPlay = play;
+            openContracts = contracts;
             Kit = MenuKit.Instance;
             if (root == null) Build(canvas);
             root.gameObject.SetActive(true);
@@ -123,6 +128,8 @@ namespace TesteFPS
             page = index;
             mecha.Show();
             for (int i = 0; i < tabs.Length; i++) tabs[i].GetComponentInChildren<Text>().color = i == page ? Kit.Style.Attention : Kit.Style.Neutral;
+            ship.Show(pages[page] is WorkshopTab);
+            Kit.PlaceToast(ship.IsShown ? MenuToast.Normal : MenuToast.OverMecha);
             pages[page].Enter();
             if (pages[page] is PilotTab && !saidPilot)
             {
@@ -177,12 +184,12 @@ namespace TesteFPS
         private void Update()
         {
             float target = IsOpen ? mechaShift : 0f;
-            if (!Mathf.Approximately(shift, target))
+            if (!ship.IsShown && !Mathf.Approximately(shift, target)) // na nave quem põe o mecha no lugar é o ShipInterior
             {
                 shift = Mathf.MoveTowards(shift, target, Time.deltaTime * 4f);
                 mecha.transform.localPosition = Vector3.right * shift;
             }
-            if (!IsOpen || GameSession.IsLoading) return;
+            if (!IsOpen || GameSession.IsLoading || openedFrame == Time.frameCount) return;
             CountMoney();
             int step = MenuKit.TabStep;
             if (step != 0)
@@ -206,7 +213,21 @@ namespace TesteFPS
         public void SelectTab() => MenuKit.Select(tabs[page]);
         public void PlayDecode() => source.PlayOneShot(decodeSound, soundVolume);
         public void PlayEquip() => source.PlayOneShot(equipSound, soundVolume);
-        public void StartContract(GameMode mode) => onPlay(mode);
+        
+        // Vai para a seleção de contrato. Voltar de lá cai na base de novo.
+        public void ChooseContract()
+        {
+            root.gameObject.SetActive(false);
+            Kit.PlaceToast(MenuToast.Normal);
+            openContracts(() =>
+            {
+                openedFrame = Time.frameCount;
+                Kit.PlaceToast(MenuToast.OverMecha);
+                root.gameObject.SetActive(true);
+                Redraw();
+            });
+        }
+
 
         private void Close()
         {
@@ -217,6 +238,7 @@ namespace TesteFPS
             }
             Kit.PlayBack();
             SaveSystem.Save();
+            ship.Show(false);
             mecha.Show();
             root.gameObject.SetActive(false);
             Kit.PlaceToast(MenuToast.Normal);

@@ -268,16 +268,17 @@ namespace TesteFPS
             return slider;
         }
 
-        public MenuChoice NewChoice(Transform parent, string label, Vector2 position, float width, string[] options, int index, Action<int> onChange)
+        public MenuChoice NewChoice(Transform parent, string label, Vector2 position, float width, string[] options, int index, Action<int> onChange, float area = 400f)
         {
             Image row = NewPlate(parent, label, position, new Vector2(width, 54f));
             NewText(row.transform, label, new Vector2(-width * 0.5f + 24f, 0f), 24, TextAnchor.MiddleLeft);
-            Text value = NewText(row.transform, "", new Vector2(width * 0.5f - 230f, 0f), 24, TextAnchor.MiddleCenter, true);
-            NewText(row.transform, "<", new Vector2(width * 0.5f - 430f, 0f), 26, TextAnchor.MiddleCenter, true);
-            NewText(row.transform, ">", new Vector2(width * 0.5f - 30f, 0f), 26, TextAnchor.MiddleCenter, true);
+            float center = width * 0.5f - 30f - area * 0.5f; // area: largura das opções, de "<" até ">"
+            Text value = NewText(row.transform, "", new Vector2(center, 0f), 24, TextAnchor.MiddleCenter, true);
+            NewText(row.transform, "<", new Vector2(center - area * 0.5f, 0f), 26, TextAnchor.MiddleCenter, true);
+            NewText(row.transform, ">", new Vector2(center + area * 0.5f, 0f), 26, TextAnchor.MiddleCenter, true);
             MenuChoice choice = row.gameObject.AddComponent<MenuChoice>();
             Setup(choice, row, row.gameObject);
-            choice.Init(options, index, value, width * 0.5f - 230f, onChange);
+            choice.Init(options, index, value, center, onChange);
             return choice;
         }
 

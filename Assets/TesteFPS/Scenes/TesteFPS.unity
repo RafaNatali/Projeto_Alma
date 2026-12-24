@@ -10863,6 +10863,7 @@ GameObject:
   - component: {fileID: 295343043}
   - component: {fileID: 295343042}
   - component: {fileID: 295343041}
+  - component: {fileID: 295343045}
   m_Layer: 0
   m_Name: Menus
   m_TagString: Untagged
@@ -10900,6 +10901,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a0b1a6aaa983964aa6f7769c25520b9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PauseMenu
+  map: {fileID: 295343045}
 --- !u!114 &295343043
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10937,6 +10939,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &295343045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 295343040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 226d8fe119ab7214db0479c1c4e99a69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PauseMap
+  arena: {fileID: 21300000, guid: 7c46bff1930cef445ac708bbb27c7802, type: 3}
+  arenaHalf: 204
+  training: {fileID: 21300000, guid: e8162d4f7fb3b7443a416c6bf1e4cf61, type: 3}
+  trainingHalf: 125
+  arrow: {fileID: 21300000, guid: 3b6452ed4287ab64788952ec5cfdec7b, type: 3}
+  boss: {fileID: 21300000, guid: 2746347ab20076c4d98d9fb5a1c9b3a6, type: 3}
+  extraction: {fileID: 21300000, guid: 67ebf3358b4cb284e85cd89f05bac31f, type: 3}
+  deposit: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
+  collector: {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
+  terminal: {fileID: 21300000, guid: 097977e84016a444487807f07854f39a, type: 3}
+  crate: {fileID: 21300000, guid: 6e7b8312690459446b87eed753a8d8a8, type: 3}
+  engram: {fileID: 21300000, guid: 4e43e0a52bd238545bd45334754008c4, type: 3}
 --- !u!1 &296540825
 GameObject:
   m_ObjectHideFlags: 0
