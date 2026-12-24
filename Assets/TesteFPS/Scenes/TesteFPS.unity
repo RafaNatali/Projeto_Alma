@@ -534,6 +534,7 @@ Transform:
   - {fileID: 1588376100}
   - {fileID: 434772565}
   - {fileID: 885801028}
+  - {fileID: 1280168903}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &29089971
@@ -18109,6 +18110,72 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 20, y: 24, z: 4}
   m_Center: {x: 0, y: 12, z: -2}
+--- !u!1 &1280168902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1280168903}
+  - component: {fileID: 1280168904}
+  m_Layer: 0
+  m_Name: Reflexo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1280168903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280168902}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 22693315}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!215 &1280168904
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280168902}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 1
+  m_RefreshMode: 0
+  m_TimeSlicingMode: 0
+  m_Resolution: 128
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 200, y: 120, z: 200}
+  m_BoxOffset: {x: 0, y: 40, z: 0}
+  m_NearClip: 0.3
+  m_FarClip: 1000
+  m_ShadowDistance: 100
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 64
+  m_IntensityMultiplier: 1
+  m_ExposureValue: 0
+  m_BlendDistance: 1
+  m_HDR: 1
+  m_BoxProjection: 0
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 1
+  m_CustomBakedTexture: {fileID: 0}
 --- !u!1 &1281613208
 GameObject:
   m_ObjectHideFlags: 0
@@ -21092,7 +21159,7 @@ MonoBehaviour:
   silhouetteTime: 5
   sun: {fileID: 410087040}
   darkSun: {r: 0.62, g: 0.5, b: 0.85, a: 1}
-  darkIntensity: 0.55
+  darkIntensity: 0.7
   darkenTime: 12
 --- !u!114 &1447898722
 MonoBehaviour:
@@ -21250,7 +21317,7 @@ MonoBehaviour:
   sun: {fileID: 410087040}
   sunColor: {r: 0.86, g: 0.97, b: 1, a: 1}
   sunIntensity: 3.6
-  ambient: 1.7
+  ambient: 2.4
   fogColor: {r: 0.16, g: 0.36, b: 0.4, a: 1}
   fogDensity: 0.003
 --- !u!1 &1449646665

@@ -250,7 +250,9 @@ namespace TesteFPS
             bool moved = false;
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (!enemy.CanRecycle || Flat(enemy.transform.position - player).sqrMagnitude < limit) continue;
+                Vector3 place = enemy.transform.position;
+                bool lost = Mathf.Abs(place.x) > arena.extents.x + 6f || Mathf.Abs(place.z) > arena.extents.z + 6f; // passou para trás da parede
+                if (!enemy.CanRecycle || (!lost && Flat(enemy.transform.position - player).sqrMagnitude < limit)) continue;
                 Vector3 point = FindPoint(enemy);
                 point.y = enemy.transform.position.y;
                 enemy.transform.position = point;

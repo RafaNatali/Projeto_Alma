@@ -13,8 +13,9 @@ namespace TesteFPS
         private MenuKit kit;
         private RectTransform canvas, panel;
         private SettingsPanel settings;
-        private Button first, settingsButton;
+        private Button first, settingsButton, leaveButton;
         private bool leaving;
+        private bool confirmLeave; // abandonar pede dois cliques: quem pausa correndo pode cair no botão sem querer
 
         private void Awake() => IsPaused = false;
         private void OnDestroy() => IsPaused = false;
@@ -34,7 +35,7 @@ namespace TesteFPS
             kit.NewText(panel, "PAUSADO", new Vector2(0f, 230f), 64, TextAnchor.MiddleCenter, true);
             first = Item("CONTINUAR", 100f, () => SetPaused(false));
             settingsButton = Item("CONFIGURAÇÕES", 14f, OpenSettings);
-            Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
+            leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
             if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(0f, -136f), 20, TextAnchor.MiddleCenter);
             settings = SettingsPanel.Create(canvas);
             canvas.gameObject.SetActive(false);
@@ -66,7 +67,10 @@ namespace TesteFPS
             AudioListener.pause = value;
             CameraFeel.Instance.StopRumble();
             canvas.gameObject.SetActive(value);
-            if (value) MenuKit.Select(first);
+            if (!value) return;
+            MenuKit.Select(first);
+            confirmLeave = false;
+            if (RunController.IsRunning) leaveButton.GetComponentInChildren<Text>().text = "ABANDONAR CONTRATO";
         }
 
         private int settingsClosedFrame = -1; // o mesmo Esc que fecha as configurações não pode despausar
@@ -84,6 +88,12 @@ namespace TesteFPS
 
         private void BackToMenu()
         {
+            if (RunController.IsRunning && !confirmLeave)
+            {
+                confirmLeave = true;
+                leaveButton.GetComponentInChildren<Text>().text = "CONFIRMAR: ABANDONAR";
+                return;
+            }
             leaving = true;
             IsPaused = false;
             if (RunController.IsRunning) RunController.Instance.Leave();
