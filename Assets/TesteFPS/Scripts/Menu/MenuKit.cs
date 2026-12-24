@@ -43,6 +43,7 @@ namespace TesteFPS
 
         public HudStyle Style => style;
         public GameInput Input => gameInput;
+        public AudioMixerGroup InterfaceGroup => interfaceGroup;
         public float DefaultFovTps => cameraDefaults.TpsFov;
         public float DefaultFovFps => cameraDefaults.FpsFov;
 

@@ -71,6 +71,7 @@ namespace TesteFPS
         public static float FrozenUntil { get; set; } // powerup Interferência
         protected bool IsRetreating => retreatTimer > 0f;
         public bool IsBoss => boss;
+        public virtual bool CanRecycle => !boss; // longe demais, pode reaparecer perto do jogador
         public virtual float Radius => 1.2f; // tamanho para explosões e lâminas (m)
         public bool IsAboutToShoot => charge > 0f;
         public GameObject SourcePrefab => prefab;
@@ -259,7 +260,7 @@ namespace TesteFPS
             flash -= dt / 0.12f;
             if (block == null) block = new MaterialPropertyBlock();
             float amount = Mathf.Clamp01(flash);
-            block.SetColor(EmissionColor, Color.white * (amount * 2.5f) + new Color(2.6f, 0.5f, 3f) * (boss ? charge * 0.18f : charge)); // chefe é grande: brilho cheio esconde o modelo
+            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + new Color(3f, 0.6f, 0.15f) * (boss ? charge * 0.18f : charge)); // chefe é grande: brilho cheio esconde o modelo
             if (IsElite)
             {
                 block.SetFloat(RimStrength, 1f);
@@ -367,7 +368,7 @@ namespace TesteFPS
             if (!IsAlive || IsInvulnerable) return false;
             bool fromMissile = source == DamageSource.Missil;
             bool critical = source == DamageSource.Rifle && criticalMultiplier > 1f && IsCritical(point);
-            if (critical) amount *= criticalMultiplier;
+            if (critical) amount *= Mathf.Max(criticalMultiplier, PlayerWeapons.Headshot);
             amount = Protocols.ModifyDamage(this, amount, source, ref critical) * DamageTaken(point);
             HealthBeforeHit = HealthNormalized;
             health -= amount;

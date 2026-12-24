@@ -146,6 +146,7 @@ namespace TesteFPS
             bar.enemy = enemy;
             bar.shown = Time.time - enemy.LastDamageTime < 0.1f ? enemy.HealthBeforeHit : enemy.HealthNormalized;
             bar.iconImage.sprite = enemy.Icon;
+            bar.iconImage.enabled = enemy.Icon != null;
             bar.nameText.text = enemy.DisplayName;
             bar.nameWidth = 0f;
             bar.root.gameObject.SetActive(true);

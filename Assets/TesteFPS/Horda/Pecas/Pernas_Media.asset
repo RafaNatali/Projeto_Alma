@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4757cecd9e17d498983ea53ecc115f, type: 3}
+  m_Name: Pernas_Media
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PartData
+  id: pernas_media
+  title: "PERNAS PIV\xD4"
+  slot: 3
+  line: 1
+  model: {fileID: 919132149155446097, guid: b1ac1978f25950348a980f275114ec6c, type: 3}
+  icon: {fileID: 21300000, guid: 9edef4d957496894bb00d619a6734da6, type: 3}

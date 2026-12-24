@@ -317,7 +317,7 @@ namespace TesteFPS
             for (int x = 0; x < size; x++)
             {
                 Vector2 p = new Vector2(x, y) / (size - 1f) * 2f - Vector2.one;
-                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (p.magnitude - 0.6f) / 0.8f)));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (p.magnitude - 0.85f) / 0.55f)));
             }
             texture.Apply();
             return Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f);

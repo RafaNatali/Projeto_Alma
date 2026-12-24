@@ -6,9 +6,12 @@ Shader "TesteFPS/HordaVertice"
     {
         _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
         [HDR] _EmissionColor ("Brilho extra (piscada e aviso)", Color) = (0, 0, 0, 1)
+        _GlowTint ("Cor da luz (alfa 0 = a do modelo)", Color) = (0, 0, 0, 0)
         _GlowStrength ("Força do olho", Range(0, 8)) = 2.6
         _RimColor ("Borda de luz", Color) = (0.55, 0.72, 0.8, 1)
         _RimStrength ("Força da borda", Range(0, 1)) = 0.35
+        _RimStart ("Onde a borda começa (maior = mais fina)", Range(0, 0.92)) = 0.62
+        _RimTop ("Borda nas faces viradas para cima", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -22,8 +25,11 @@ Shader "TesteFPS/HordaVertice"
             half4 _BaseColor;
             half4 _EmissionColor;
             half4 _RimColor;
+            half4 _GlowTint;
             half _GlowStrength;
             half _RimStrength;
+            half _RimStart;
+            half _RimTop;
         CBUFFER_END
 
         struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -67,8 +73,8 @@ Shader "TesteFPS/HordaVertice"
                 half3 base = input.color.rgb * _BaseColor.rgb;
                 half3 color = base * (SampleSH(normal) + light.color * band);
 
-                half rim = smoothstep(0.62, 0.7, 1 - saturate(dot(normal, view)));
-                color = lerp(color, base * _GlowStrength, input.color.a);
+                half rim = smoothstep(_RimStart, _RimStart + 0.08, 1 - saturate(dot(normal, view))) * lerp(1, _RimTop, smoothstep(0.7, 0.95, normal.y));
+                color = lerp(color, lerp(base, _GlowTint.rgb, _GlowTint.a) * _GlowStrength, input.color.a);
                 color += _RimColor.rgb * (rim * _RimStrength);
                 color += _EmissionColor.rgb;
                 return half4(MixFog(color, input.fog), 1);

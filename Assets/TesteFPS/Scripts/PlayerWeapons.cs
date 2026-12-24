@@ -58,10 +58,33 @@ namespace TesteFPS
         [SerializeField] private float recoilPitch = 0.55f;
         [SerializeField] private float recoilYaw = 0.16f;
 
+        // Arma fabricada que está na mão. O rifle padrão multiplica tudo por 1.
+        private WeaponData profile;
+        private float profilePower = 1f;
+        private static PlayerWeapons instance;
+        public static float Headshot => instance == null || instance.profile == null ? 1f : instance.profile.headshot;
+        public static bool PullsSouls => instance != null && instance.profile != null && instance.profile.pullsSouls;
+
+        private void Awake()
+        {
+            instance = this;
+            Loadout loadout = Loadout.Equipped;
+            profile = loadout.WeaponData;
+            profilePower = loadout.WeaponPower;
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+
+        // Peça lendária de Asas: planando, a cadência sobe 15%.
+        private static float GlideScale => LoadoutPerks.Has(Perk.PlaneioDeAssalto) && Player.Instance.IsHovering ? 1f / 1.15f : 1f;
+
         public float BulletSpeed => bulletSpeed;
-        public float Damage => damage * RunStats.Damage * RunStats.RifleDamage;
-        public float FireInterval => Mathf.Max(0.06f, fireInterval * RunStats.FireInterval * Protocols.IntervalScale);
-        public float HeatPerShot => heatPerShot * RunStats.HeatPerShot;
+        public float Damage => damage * profile.damage * profilePower * RunStats.Damage * RunStats.RifleDamage;
+        public float FireInterval => Mathf.Max(0.06f, fireInterval * profile.interval * GlideScale * RunStats.FireInterval * Protocols.IntervalScale);
+        public float HeatPerShot => heatPerShot * profile.heat * RunStats.HeatPerShot;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
         public float Temperature { get; private set; } // 0 a 1. Em 1 superaquece
         public bool IsOverheated { get; private set; }
@@ -176,20 +199,25 @@ namespace TesteFPS
 
             float spread = aim.IsAiming ? aimSpread : hipSpread + spreadBloom * Heat;
             if (aim.AutoTarget != null && !aim.IsLocked) spread *= preLockSpread;
-            Vector2 offset = UnityEngine.Random.insideUnitCircle * spread;
-            Quaternion rotation = Quaternion.LookRotation(point - origin) * Quaternion.Euler(offset.y, offset.x, 0f);
+            Quaternion direction = Quaternion.LookRotation(point - origin), rotation = direction;
 
             TesteAssets assets = TesteAssets.Instance;
-            Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
-            bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce);
-            if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 : 0, IsFurnace ? furnaceRadius * RunStats.BlastRadius : 0f);
+            for (int i = 0; i < profile.pellets; i++)
+            {
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * (spread * profile.spread + profile.cone);
+                rotation = direction * Quaternion.Euler(offset.y, offset.x, 0f);
+                Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
+                bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce + profile.pierce);
+                if (profile.range > 0f) bullet.SetRange(profile.range);
+                if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 : 0, IsFurnace ? furnaceRadius * RunStats.BlastRadius : 0f);
+            }
 
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
             // Quente, o som sobe um pouco de tom.
-            assets.Play2D(assets.shot, 0.44f, 0.05f, 1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature));
+            assets.Play2D(assets.shot, 0.44f, 0.05f, profile.pitch * (1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature)));
 
-            float steady = aim.IsAiming ? 0.6f : 1f;
+            float steady = (aim.IsAiming ? 0.6f : 1f) * profile.recoil;
             look.AddRecoil(recoilPitch * steady, UnityEngine.Random.Range(-recoilYaw, recoilYaw) * steady);
             CameraFeel.Instance.Shake(0.06f, -(rotation * Vector3.forward));
             CameraFeel.Instance.Rumble(0.08f, 0.25f, 0.05f);

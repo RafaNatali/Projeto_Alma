@@ -60,12 +60,25 @@ namespace TesteFPS
         private int extraModuleSlots;
         private float bonusDamage, bonusHealth, bonusLuck; // jazidas
         private UpgradeRoller roller;
+        private Loadout loadout;
 
         private void Awake()
         {
             roller = new UpgradeRoller(seed);
+            loadout = Loadout.Equipped;
             foreach (UpgradeData weapon in startingWeapons) owned.Add(new Owned { data = weapon, level = 1 });
         }
+
+        // As peças do mecha valem desde o primeiro segundo.
+        private void Start()
+        {
+            ApplyAll();
+            PlayerHealth.Instance.Heal(9999f);
+            PlayerEnergy.Instance.Refill();
+        }
+
+        // Neferium que não vem de alma: conta no pagamento, não na experiência.
+        public void AddCargo(int value) => Neferium += value;
 
         private void OnEnable() => souls.OnCollected += AddNeferium;
         private void OnDisable() => souls.OnCollected -= AddNeferium;
@@ -258,6 +271,7 @@ namespace TesteFPS
             RunStats.Damage = damage;
             RunStats.ExtraHealth += bonusHealth;
             RunStats.Luck += bonusLuck;
+            loadout.Apply();
             if (PowerupEffects.Instance != null) PowerupEffects.Instance.ModifyStats();
             Player.Instance.SpeedScale = RunStats.Speed;
             Player.Instance.FuelScale = RunStats.Fuel;
@@ -296,7 +310,7 @@ namespace TesteFPS
             }
         }
 
-        public static string Change(string label, string before, string after) => before == after || before == "0" ? label + "  " + after : label + "  " + before + " > " + after;
+        public static string Change(string label, string before, string after) => before == after || before == "0" || before == "0%" || before == "+0" ? label + "  " + after : label + "  " + before + " > " + after;
         public static string Number(float value) => Mathf.RoundToInt(value).ToString();
         private static string Percent(float value) => (value > 0f ? "+" : "") + Mathf.RoundToInt(value * 100f) + "%";
     }

@@ -81,13 +81,17 @@ namespace TesteFPS
         // Silhueta solta, com contorno claro que a separa da arma 3D atrás. Igual em 1ª e 3ª pessoa.
         private void BuildWeapon()
         {
-            Vector2 size = new Vector2(weaponWidth, weaponWidth * weaponIcon.rect.height / weaponIcon.rect.width);
+            // Arma da Oficina: o ícone dela é quadrado, então fica um pouco menor para ocupar o mesmo lugar.
+            ItemInstance equipped = SaveSystem.Current.Weapon;
+            Sprite icon = equipped != null ? ItemCatalog.Instance.IconOf(equipped) : weaponIcon;
+            float width = equipped != null ? weaponWidth * 0.7f : weaponWidth;
+            Vector2 size = new Vector2(width, width * icon.rect.height / icon.rect.width);
             gun = HudUI.NewRect("Calor da arma", glass);
-            Image silhouette = HudUI.NewImage("Silhueta", gun, weaponIcon, HudStyle.Fade(style.Plate, 0.92f), size);
+            Image silhouette = HudUI.NewImage("Silhueta", gun, icon, HudStyle.Fade(style.Plate, 0.92f), size);
             Outline edge = silhouette.gameObject.AddComponent<Outline>();
             edge.effectColor = HudStyle.Fade(style.Neutral, 0.9f);
             edge.effectDistance = new Vector2(1.5f, 1.5f);
-            weaponFill = HudUI.NewImage("Calor", gun, weaponIcon, style.Neutral, size);
+            weaponFill = HudUI.NewImage("Calor", gun, icon, style.Neutral, size);
             weaponFill.type = Image.Type.Filled;
             weaponFill.fillMethod = Image.FillMethod.Horizontal;
             heatText = HudUI.NewText(gun, style.Bold, "", new Vector2(0f, size.y * 0.5f + 14f), style.NumberText, TextAnchor.MiddleCenter, style.Neutral);

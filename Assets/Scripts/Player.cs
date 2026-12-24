@@ -19,6 +19,8 @@
         // Bônus da partida de hordas. 1 = valores do Inspector.
         public float SpeedScale { get; set; } = 1f;
         public float FuelScale { get; set; } = 1f;
+        // Pulos a mais no ar, dados por uma peça.
+        public int ExtraAirJumps { get; set; }
 
         public Vector3 Velocity => velocity;
         public float MaxSpeed => maxSpeed * SpeedScale;
@@ -241,7 +243,7 @@
                 if (velocity.y <= 0f)
                 {
                     isJumping = false;
-                    airJumpsLeft = airJumps;
+                    airJumpsLeft = airJumps + ExtraAirJumps;
                     velocity.y = -groundStickSpeed;
                 }
             }

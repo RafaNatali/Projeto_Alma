@@ -68,8 +68,8 @@ namespace TesteFPS
             bossTrail = HudUI.NewFill(slot, style.Neutral);
             bossFill = HudUI.NewFill(slot, style.EnemyHealth);
 
-            for (int i = 0; i < chips.Length; i++) chips[i] = NewChip(root, new Vector2(130f, 120f - i * 52f));
-            placeRoot = HudUI.NewImage("Lugar", root, null, style.Plate, new Vector2(360f, 46f), new Vector2(0f, -250f)).rectTransform;
+            for (int i = 0; i < chips.Length; i++) chips[i] = NewChip(root, new Vector2(150f, 120f - i * 52f));
+            placeRoot = HudUI.NewImage("Lugar", root, null, style.Plate, new Vector2(360f, 46f), new Vector2(0f, -340f)).rectTransform;
             placeName = HudUI.NewText(placeRoot, style.Bold, "", new Vector2(0f, 8f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
             RectTransform placeSlot = HudUI.NewImage("Progresso", placeRoot, null, style.Track, new Vector2(336f, 8f), new Vector2(0f, -14f)).rectTransform;
             placeFill = HudUI.NewFill(placeSlot, style.Neutral);
@@ -86,13 +86,13 @@ namespace TesteFPS
 
         private Chip NewChip(RectTransform root, Vector2 position)
         {
-            Chip chip = new Chip { root = HudUI.NewImage("Powerup", root, null, style.Plate, new Vector2(210f, 44f), position).rectTransform };
+            Chip chip = new Chip { root = HudUI.NewImage("Powerup", root, null, style.Plate, new Vector2(250f, 44f), position).rectTransform };
             chip.root.anchorMin = chip.root.anchorMax = new Vector2(0f, 0.5f); // preso na borda esquerda, em qualquer proporção de tela
             chip.root.anchoredPosition = position;
-            chip.icon = HudUI.NewImage("Ícone", chip.root, null, style.Neutral, Vector2.one * 30f, new Vector2(-84f, 0f));
+            chip.icon = HudUI.NewImage("Ícone", chip.root, null, style.Neutral, Vector2.one * 30f, new Vector2(-104f, 0f));
             chip.icon.preserveAspect = true;
-            chip.title = HudUI.NewText(chip.root, style.Bold, "", new Vector2(-62f, 6f), style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
-            RectTransform slot = HudUI.NewImage("Tempo", chip.root, null, style.Track, new Vector2(156f, 5f), new Vector2(17f, -14f)).rectTransform;
+            chip.title = HudUI.NewText(chip.root, style.Bold, "", new Vector2(-82f, 6f), style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
+            RectTransform slot = HudUI.NewImage("Tempo", chip.root, null, style.Track, new Vector2(196f, 5f), new Vector2(16f, -14f)).rectTransform;
             chip.fill = HudUI.NewFill(slot, style.Neutral);
             chip.root.gameObject.SetActive(false);
             return chip;
@@ -112,8 +112,9 @@ namespace TesteFPS
             }
 
             ArenaPlace place = ArenaDirector.Instance.Inside;
-            if (placeRoot.gameObject.activeSelf != (place != null)) placeRoot.gameObject.SetActive(place != null);
-            if (place == null) return;
+            bool showPlace = place != null && !GameClock.IsStopped;
+            if (placeRoot.gameObject.activeSelf != showPlace) placeRoot.gameObject.SetActive(showPlace);
+            if (!showPlace) return;
             placeName.text = place.Title;
             placeFill.rectTransform.anchorMax = new Vector2(place.Progress, 1f);
         }

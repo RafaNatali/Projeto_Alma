@@ -14,6 +14,7 @@ namespace TesteFPS
             public Button button;
             public Image icon, edge;
             public Image[] marks;
+            public Outline border;
             public Text title, level, description, values;
         }
 
@@ -58,6 +59,7 @@ namespace TesteFPS
             Card card = new Card { button = kit.NewCard(canvas, "Carta " + (index + 1), new Vector2((index - 1) * (CardSize.x + 36f), 0f), CardSize, () => Choose(index)) };
             // Travada nos primeiros instantes, a carta continua legível.
             ColorBlock colors = card.button.colors;
+            colors.highlightedColor = colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f); // escuro o bastante para o azul do raro aparecer
             colors.disabledColor = colors.normalColor;
             card.button.colors = colors;
             Transform parent = card.button.transform;
@@ -75,10 +77,13 @@ namespace TesteFPS
             card.values.lineSpacing = 1.25f;
 
             // Raridade: faixa de cor no topo e de uma a quatro marcas embaixo.
-            card.edge = HudUI.NewImage("Raridade", parent, null, style.Neutral, new Vector2(CardSize.x, 6f), new Vector2(0f, CardSize.y * 0.5f - 3f));
+            card.edge = HudUI.NewImage("Raridade", parent, null, style.Neutral, new Vector2(CardSize.x, 10f), new Vector2(0f, CardSize.y * 0.5f - 5f));
+            card.border = card.button.gameObject.AddComponent<Outline>(); // só a lendária tem
+            card.border.effectColor = RarityStyle.ColorOf(Rarity.Lendario);
+            card.border.effectDistance = new Vector2(3f, -3f);
             card.marks = new Image[4];
             for (int i = 0; i < card.marks.Length; i++)
-                card.marks[i] = HudUI.NewImage("Marca", parent, null, style.Neutral, new Vector2(22f, 6f), new Vector2((i - 1.5f) * 30f, -CardSize.y * 0.5f + 22f));
+                card.marks[i] = HudUI.NewImage("Marca", parent, null, style.Neutral, new Vector2(28f, 8f), new Vector2((i - 1.5f) * 36f, -CardSize.y * 0.5f + 22f));
             return card;
         }
 
@@ -164,7 +169,7 @@ namespace TesteFPS
                 Card card = cards[i];
                 card.button.gameObject.SetActive(true);
                 Place(card, i, cards.Length);
-                SetRarity(card, kit.Style.Label, 0);
+                SetRarity(card, kit.Style.Track, 0);
                 card.icon.sprite = depositIcons[i];
                 card.level.text = "";
                 card.title.text = i == 0 ? "FORÇA" : i == 1 ? "ESTRUTURA" : "SORTE";
@@ -213,6 +218,7 @@ namespace TesteFPS
         private static void SetRarity(Card card, Color color, int count)
         {
             card.edge.color = color;
+            card.border.enabled = count == RarityStyle.MarksOf(Rarity.Lendario);
             for (int i = 0; i < card.marks.Length; i++)
             {
                 card.marks[i].enabled = i < count;
@@ -223,7 +229,7 @@ namespace TesteFPS
         // Tudo no máximo: reparo ou Neferium.
         private void FillSpare(Card card, int index)
         {
-            SetRarity(card, kit.Style.Label, 0);
+            SetRarity(card, kit.Style.Track, 0);
             card.icon.sprite = index == 0 ? repairIcon : neferiumIcon;
             card.title.text = index == 0 ? "REPARO" : "SOBRECARGA";
             card.level.text = "";

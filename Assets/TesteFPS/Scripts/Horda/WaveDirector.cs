@@ -187,6 +187,9 @@ namespace TesteFPS
             }
         }
 
+        // O chefe que acabou de chegar é a Sombra? A tripulação comenta na volta.
+        public bool CurrentIsShadow => bosses.Count > 0 && bosses[bosses.Count - 1].info.shadow;
+
         // Se o morto era um chefe, tira da lista e devolve os dados dele. Senão, null.
         public RunDefinition.Boss BossKilled(Enemy enemy)
         {
@@ -247,7 +250,7 @@ namespace TesteFPS
             bool moved = false;
             foreach (Enemy enemy in Enemy.Active)
             {
-                if (enemy.IsBoss || Flat(enemy.transform.position - player).sqrMagnitude < limit) continue;
+                if (!enemy.CanRecycle || Flat(enemy.transform.position - player).sqrMagnitude < limit) continue;
                 Vector3 point = FindPoint(enemy);
                 point.y = enemy.transform.position.y;
                 enemy.transform.position = point;

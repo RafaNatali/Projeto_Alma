@@ -73,7 +73,7 @@ namespace TesteFPS
             }
             if (enemy.HealthNormalized >= 0.999f && build.Has(UpgradeKind.PrimeiroGolpe)) amount *= 1.4f;
             if (PlayerEnergy.Instance.Normalized > 0.8f && build.Has(UpgradeKind.Reserva)) amount *= 1.1f;
-            return amount;
+            return LoadoutPerks.ModifyDamage(enemy, amount);
         }
 
         private void Enemy_Damaged(EnemyHit hit)
@@ -123,7 +123,7 @@ namespace TesteFPS
             Burst(dashRadius, dashDamage, 0.9f);
         }
 
-        private static void Burst(float radius, float damage, float size)
+        public static void Burst(float radius, float damage, float size)
         {
             Vector3 center = Player.Instance.transform.position + Vector3.up;
             HordeVfx.Play(HordeVfx.Instance.pulse, center + Vector3.down * 0.7f, radius, 0.6f);

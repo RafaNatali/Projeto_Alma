@@ -1,14 +1,18 @@
 # Créditos dos ícones
 
-Os 34 ícones usam desenhos do **Game-icons.net** (https://game-icons.net), baixados em 23/12/2026 do repositório oficial (https://github.com/game-icons/icons).
+Dos 49 ícones, 44 usam desenhos do **Game-icons.net** (https://game-icons.net), baixados em 23/12/2026 do repositório oficial (https://github.com/game-icons/icons).
 
 - **Licença:** Creative Commons Atribuição 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/. Permite uso comercial e alteração, com crédito aos autores. Conferida em https://game-icons.net/about.html e no `license.txt` do repositório.
 - **Alterações:** fundo preto removido, desenho em branco sobre transparente, margem e tamanho ajustados para 256 x 256.
 - **Evoluções:** o ícone da arma de origem dentro de uma moldura com seta. A moldura é a única parte própria do Projeto Alma.
+- **Armas (5 ícones):** silhueta lateral dos modelos 3D do projeto (`Assets/TesteFPS/Modelos/Armas`), montados com peças de Kenney e Quaternius (CC0) e de Zsky (CC BY 3.0). Origem das peças em `Modelos/Armas/CREDITOS.md`.
+- **Calibrar:** além do ajuste de tamanho, traço engrossado para leitura em 40 px.
 
 **Texto que precisa aparecer nos créditos do jogo:**
 
 > Ícones por Lorc, Delapouite, sbed e Skoll, de https://game-icons.net, sob licença CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Modificados.
+>
+> Ícones da Metralhadora e do Canhão de Precisão feitos a partir de "Gatelng Gun Turret", de Zsky (https://poly.pizza/m/T8ofhRSenf), licença CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Modificado.
 
 | Arquivo | Ícone original | Autor | Link |
 | --- | --- | --- | --- |
@@ -46,3 +50,18 @@ Os 34 ícones usam desenhos do **Game-icons.net** (https://game-icons.net), baix
 | Egide (com moldura) | circular-saw | sbed | https://game-icons.net/1x1/sbed/circular-saw.html |
 | Reentrada (com moldura) | fire-dash | Lorc | https://game-icons.net/1x1/lorc/fire-dash.html |
 | Colapso (com moldura) | fire-ring | Lorc | https://game-icons.net/1x1/lorc/fire-ring.html |
+| Sensores | robot-helmet | Delapouite | https://game-icons.net/1x1/delapouite/robot-helmet.html |
+| Nucleo | reactor | sbed | https://game-icons.net/1x1/sbed/reactor.html |
+| Asas | steelwing-emblem | Lorc | https://game-icons.net/1x1/lorc/steelwing-emblem.html |
+| Pernas | leg-armor | Delapouite | https://game-icons.net/1x1/delapouite/leg-armor.html |
+| Peso | weight | Delapouite | https://game-icons.net/1x1/delapouite/weight.html |
+| Bloqueado | padlock | Lorc | https://game-icons.net/1x1/lorc/padlock.html |
+| Favorito | round-star | Delapouite | https://game-icons.net/1x1/delapouite/round-star.html |
+| Desmontar | recycle | Lorc | https://game-icons.net/1x1/lorc/recycle.html |
+| Calibrar | settings-knobs | Delapouite | https://game-icons.net/1x1/delapouite/settings-knobs.html |
+| Divida | two-coins | Delapouite | https://game-icons.net/1x1/delapouite/two-coins.html |
+| Rifle_Padrao | modelo 3D do projeto (Rifle_Padrao.fbx) | Kenney (CC0) | https://kenney.nl |
+| Metralhadora | modelo 3D do projeto (Metralhadora.fbx) | Zsky (CC BY 3.0), Kenney e Quaternius (CC0) | https://poly.pizza/m/T8ofhRSenf |
+| Escopeta | modelo 3D do projeto (Escopeta.fbx) | Quaternius e Kenney (CC0) | https://poly.pizza/m/RGtBoJNn3N |
+| Canhao_Precisao | modelo 3D do projeto (Canhao_Precisao.fbx) | Zsky (CC BY 3.0), Quaternius (CC0) | https://poly.pizza/m/T8ofhRSenf |
+| Fuzil_NFS | modelo 3D do projeto (Fuzil_NFS.fbx) | Quaternius (CC0) | https://poly.pizza/m/Nl8qWErOw2 |

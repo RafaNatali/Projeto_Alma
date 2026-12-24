@@ -44,10 +44,13 @@ Shader "TesteFPS/Aviso"
             {
                 float2 meters = (input.uv - 0.5) * _Size.xy;
                 float alpha;
+                float dark = 0; // filete escuro por dentro da borda: é ele que aparece no piso claro
                 if (_Shape > 0.5 && _Shape < 1.5)
                 {
                     float2 edge = _Size.xy * 0.5 - abs(meters);
-                    float border = step(min(edge.x, edge.y), 0.22);
+                    float inside = min(edge.x, edge.y);
+                    float border = step(inside, 0.22);
+                    dark = step(inside, 0.44) - border;
                     // Setas que mostram o lado da investida.
                     float arrows = step(0.5, frac((meters.y - abs(meters.x)) / 3.0));
                     alpha = max(border, step(input.uv.y, _Fill) * (0.3 + arrows * 0.25) + 0.1);
@@ -57,10 +60,19 @@ Shader "TesteFPS/Aviso"
                     float radius = _Size.x * 0.5;
                     float distance = length(meters);
                     if (distance > radius) discard;
-                    if (_Shape > 1.5) alpha = smoothstep(radius - 2.2, radius - 0.2, distance);
-                    else alpha = max(step(radius - 0.22, distance), step(distance, radius * _Fill) * 0.45 + 0.12);
+                    if (_Shape > 1.5)
+                    {
+                        alpha = smoothstep(radius - 2.2, radius - 0.2, distance);
+                        dark = step(radius - 0.25, distance);
+                    }
+                    else
+                    {
+                        float inside = radius - distance;
+                        alpha = max(step(inside, 0.22), step(distance, radius * _Fill) * 0.45 + 0.2);
+                        dark = step(inside, 0.44) - step(inside, 0.22);
+                    }
                 }
-                return half4(_Color.rgb, saturate(alpha) * _Color.a);
+                return half4(lerp(_Color.rgb, half3(0.02, 0.01, 0.01), dark), saturate(max(alpha, dark * 0.9)) * _Color.a);
             }
             ENDHLSL
         }

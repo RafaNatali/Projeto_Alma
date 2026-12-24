@@ -97,6 +97,7 @@ namespace TesteFPS
         private void ApplyVisuals()
         {
             ShowsCockpit = IsFirstPerson;
+            body.GetComponentsInChildren(true, bodyRenderers); // as peças e a arma podem ter mudado
             foreach (Renderer r in bodyRenderers)
             {
                 if (r is ParticleSystemRenderer) r.enabled = !IsFirstPerson;
@@ -107,7 +108,7 @@ namespace TesteFPS
 
         private static void HandleCursor()
         {
-            if (PauseMenu.IsPaused) return;
+            if (PauseMenu.IsPaused || GameClock.IsStopped) return; // cartas e tela final usam o cursor
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) SetCursor(true);
         }
 

@@ -21,6 +21,9 @@ namespace TesteFPS
 
         private bool IsActive => ViewModeController.Instance.ShowsCockpit == firstPerson;
 
+        // A arma foi trocada: o calor passa a brilhar no modelo novo.
+        public void SetRenderers(Renderer[] value) => renderers = value;
+
         private void Awake() => block = new MaterialPropertyBlock();
         private void OnEnable() => weapons.OnFired += Weapons_Fired;
         private void OnDisable() => weapons.OnFired -= Weapons_Fired;

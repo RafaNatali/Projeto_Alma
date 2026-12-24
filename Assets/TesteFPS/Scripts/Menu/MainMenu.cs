@@ -13,13 +13,15 @@ namespace TesteFPS
         [SerializeField] private float turnSpeed = 8f;
 
         [SerializeField] private TextAsset creditsText;
+        [SerializeField] private BaseScreen baseScreen;
 
         private MenuKit kit;
         private RectTransform buttons;
         private Text loading;
         private SettingsPanel settings;
         private CreditsPanel credits;
-        private Button first, settingsButton, creditsButton;
+        private Button first, baseButton, settingsButton, creditsButton;
+        private RectTransform canvas;
 
         private void Start()
         {
@@ -29,31 +31,34 @@ namespace TesteFPS
             Cursor.visible = true;
             mecha.SetBool("Grounded", true);
 
-            RectTransform canvas = kit.NewCanvas("Menu", 10);
+            canvas = kit.NewCanvas("Menu", 10);
             buttons = HudUI.NewRect("Botões", canvas, new Vector2(-560f, 0f));
             Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 360f), 150, TextAnchor.MiddleLeft, true);
             HudUI.AddEdge(title, 2f);
             HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 266f), 26, TextAnchor.MiddleLeft), 1f);
             first = Item("CONTRATO", 160f, () => Play(GameMode.Contrato, false));
-            Item("CONTRATO CURTO", 80f, () => Play(GameMode.ContratoCurto, false));
-            Item("TREINO", 0f, () => Play(GameMode.Treino, false));
-            Item("TUTORIAL", -80f, () => Play(GameMode.Treino, true));
-            settingsButton = Item("CONFIGURAÇÕES", -160f, OpenSettings);
-            creditsButton = Item("CRÉDITOS", -240f, OpenCredits);
-            Item("SAIR", -320f, Quit);
+            baseButton = Item("BASE", 80f, OpenBase);
+            Item("CONTRATO CURTO", 0f, () => Play(GameMode.ContratoCurto, false));
+            Item("TREINO", -80f, () => Play(GameMode.Treino, false));
+            Item("TUTORIAL", -160f, () => Play(GameMode.Treino, true));
+            settingsButton = Item("CONFIGURAÇÕES", -240f, OpenSettings);
+            creditsButton = Item("CRÉDITOS", -320f, OpenCredits);
+            Item("SAIR", -400f, Quit);
             loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
             loading.gameObject.SetActive(false);
             settings = SettingsPanel.Create(canvas);
             credits = CreditsPanel.Create(canvas, creditsText.text);
             MenuKit.Select(first);
             music.Play();
+            if (GameSession.OpenBase) OpenBase();
+            GameSession.OpenBase = false;
         }
 
         private Button Item(string label, float y, System.Action onClick) => kit.NewButton(buttons, label, new Vector2(0f, y), new Vector2(440f, 74f), onClick, TextAnchor.MiddleLeft);
 
         private void Update()
         {
-            mecha.transform.parent.Rotate(0f, turnSpeed * Time.deltaTime, 0f);
+            mecha.transform.parent.Rotate(0f, turnSpeed * (baseScreen.IsOpen ? 2.5f : 1f) * Time.deltaTime, 0f);
             // Clicar no vazio tira a seleção; sem isto o teclado e o controle parariam de funcionar.
             if (!settings.IsOpen && EventSystem.current.currentSelectedGameObject == null && buttons.gameObject.activeSelf) MenuKit.Select(first);
         }
@@ -63,6 +68,16 @@ namespace TesteFPS
             buttons.gameObject.SetActive(false);
             loading.gameObject.SetActive(true);
             GameSession.Load(GameSession.GameScene, mode, tutorial);
+        }
+
+        private void OpenBase()
+        {
+            buttons.gameObject.SetActive(false);
+            baseScreen.Open(canvas, () =>
+            {
+                buttons.gameObject.SetActive(true);
+                MenuKit.Select(baseButton);
+            }, mode => Play(mode, false));
         }
 
         private void OpenSettings()

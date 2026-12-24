@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4757cecd9e17d498983ea53ecc115f, type: 3}
+  m_Name: Asas_Leve
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PartData
+  id: asas_leve
+  title: ASAS ANDORINHA
+  slot: 2
+  line: 0
+  model: {fileID: 919132149155446097, guid: 60d48454e707f2944946b3e440b83bcb, type: 3}
+  icon: {fileID: 21300000, guid: 6a32d5e6e97a2704abecafb3565b30d5, type: 3}

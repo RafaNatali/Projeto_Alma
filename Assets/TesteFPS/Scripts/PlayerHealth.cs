@@ -28,6 +28,7 @@ namespace TesteFPS
 
         private const float ContactGap = 0.35f; // s
         private float health;
+        private float protectedUntil = float.NegativeInfinity;
         private float lastContactTime = float.NegativeInfinity;
         private float lastHitTime = float.NegativeInfinity;
 
@@ -69,10 +70,19 @@ namespace TesteFPS
 
         public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
-            if (IsDead || IsPhased || RunController.IsSafe) return;
+            if (IsDead || IsPhased || Time.time < protectedUntil || RunController.IsSafe) return;
             float absorbed = Mathf.Min(Shield, amount);
             Shield -= absorbed;
             health -= amount - absorbed;
+            if (health <= 0f)
+            {
+                float grace = LoadoutPerks.TryReturn(); // peça lendária de Núcleo
+                if (grace > 0f)
+                {
+                    health = 1f;
+                    protectedUntil = Time.time + grace;
+                }
+            }
             lastHitTime = Time.time;
             TesteAssets.Instance.PlayImportant(TesteAssets.Instance.playerHurt, 0.6f);
             CameraFeel.Instance.Shake(0.6f);

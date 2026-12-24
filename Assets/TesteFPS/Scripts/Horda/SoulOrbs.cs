@@ -54,6 +54,13 @@ namespace TesteFPS
             // Na luta final só o chefe dá alma: demorar não rende nada.
             if (RunController.Instance.IsFinalBoss && !hit.enemy.IsBoss) return;
             Add(hit.enemy.Center, hit.enemy.Neferium);
+            // Fuzil NFS: a alma já sai puxada.
+            if (hit.source == DamageSource.Rifle && PlayerWeapons.PullsSouls && orbs.Count > 0)
+            {
+                Orb orb = orbs[orbs.Count - 1];
+                orb.speed = 4f;
+                orbs[orbs.Count - 1] = orb;
+            }
         }
 
         // Fim do contrato: tudo o que ficou no chão vem para o mecha.

@@ -77,7 +77,7 @@ namespace TesteFPS
             IsAiming = aiming;
             CameraFeel.Instance.SetAiming(IsAiming);
             FirstPersonBlend = Mathf.MoveTowards(FirstPersonBlend, ViewModeController.Instance.IsFirstPerson ? 1f : 0f, Time.deltaTime / 0.35f);
-            float hip = Mathf.Lerp(hipRadius, hipRadiusFps, FirstPersonBlend);
+            float hip = Mathf.Lerp(hipRadius, hipRadiusFps, FirstPersonBlend) * RunStats.AimCircle;
             RadiusFraction = Mathf.Lerp(hip, aimRadius, Mathf.SmoothStep(0f, 1f, CameraFeel.Instance.AimBlend));
 
             if (IsAiming)

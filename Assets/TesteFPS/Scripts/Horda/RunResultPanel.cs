@@ -8,8 +8,7 @@ namespace TesteFPS
     // Fim do contrato: relatório de extração ou fatura de óbito.
     public class RunResultPanel : MonoBehaviour
     {
-        // Valores da seção 8 do plano. Nesta etapa a fatura só é mostrada.
-        private const int BodyCost = 2750, FrameCost = 6270, MemoryCost = 480;
+        public static readonly System.Globalization.CultureInfo Culture = new System.Globalization.CultureInfo("pt-BR");
 
         private MenuKit kit;
         private RectTransform canvas;
@@ -30,15 +29,21 @@ namespace TesteFPS
             float y = 270f;
             if (died)
             {
-                Row("Reimpressão corporal", Money(BodyCost), ref y);
-                Row("Soul Frame de reposição", Money(FrameCost), ref y);
-                Row("Reindexação de memória", Money(MemoryCost), ref y);
-                Row("SOMADO À DÍVIDA", Money(BodyCost + FrameCost + MemoryCost), ref y, kit.Style.DangerText);
+                Row("Reimpressão corporal", Money(Economy.BodyCost), ref y);
+                Row("Soul Frame de reposição", Money(Economy.FrameCost), ref y);
+                Row("Reindexação de memória", Money(Economy.MemoryCost), ref y);
+                Row("SOMADO À DÍVIDA", Money(Economy.DeathCost), ref y, kit.Style.DangerText);
                 y -= 24f;
                 Row("CARGA NÃO EXTRAÍDA: PERDIDA", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
             }
-            else Row("NEFERIUM EXTRAÍDO", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
-            if (!died && run.Pay < 1f) Row("Pagamento do contrato", Mathf.RoundToInt(run.Pay * 100f) + "%", ref y);
+            else
+            {
+                Row("Contrato" + (run.Pay < 1f ? " (" + Mathf.RoundToInt(run.Pay * 100f) + "%)" : ""), Money(Mathf.RoundToInt(run.Definition.payment * run.Pay)), ref y);
+                Row("Neferium extraído", Money(run.Progress.Neferium), ref y);
+                Row("NA CARTEIRA", "+" + Money(run.Earned), ref y, kit.Style.Attention);
+            }
+            int engrams = EngramBag.Instance.Items.Count;
+            if (engrams > 0) Row(died ? "Engramas perdidos" : "Engramas para a Oficina", engrams.ToString(), ref y, died ? kit.Style.DangerText : kit.Style.Neutral);
             Row("Tempo em operação", Clock(Mathf.Min(run.Elapsed, run.Definition.duration)), ref y);
             if (run.IsFinalBoss) Row("Luta final", Clock(run.BossTime), ref y);
             Row("Abates", run.Kills.ToString(), ref y);
@@ -50,8 +55,13 @@ namespace TesteFPS
             list.rectTransform.sizeDelta = new Vector2(1000f, 120f);
             list.color = kit.Style.Label;
 
-            first = kit.NewButton(canvas, "NOVO CONTRATO", new Vector2(-240f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.GameScene));
-            kit.NewButton(canvas, "MENU", new Vector2(240f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.MenuScene));
+            first = kit.NewButton(canvas, "IR PARA A BASE", new Vector2(-460f, -430f), new Vector2(440f, 74f), () =>
+            {
+                GameSession.OpenBase = true;
+                Leave(GameSession.MenuScene);
+            });
+            kit.NewButton(canvas, "NOVO CONTRATO", new Vector2(0f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.GameScene));
+            kit.NewButton(canvas, "MENU", new Vector2(460f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.MenuScene));
             MenuKit.Select(first);
         }
 
@@ -87,7 +97,7 @@ namespace TesteFPS
             GameSession.Load(scene, GameSession.Mode);
         }
 
-        private static string Money(int value) => value.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) + " NFS-0";
+        public static string Money(int value) => value.ToString("N0", Culture) + " NFS-0";
         public static string Clock(float seconds) => Mathf.FloorToInt(seconds / 60f) + ":" + Mathf.FloorToInt(seconds % 60f).ToString("00");
     }
 }

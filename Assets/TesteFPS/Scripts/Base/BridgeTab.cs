@@ -1,0 +1,59 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TesteFPS
+{
+    // Ponte: dívida, abatimento e histórico das últimas partidas.
+    public class BridgeTab : BaseTab
+    {
+        protected override void DrawContent()
+        {
+            MenuKit kit = screen.Kit;
+            SaveData save = SaveSystem.Current;
+            RectTransform panel = screen.Panel("Dívida", new Vector2(-560f, 230f), new Vector2(720f, 330f));
+            kit.NewText(panel, "SALDO DEVEDOR", new Vector2(-335f, 130f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            kit.NewText(panel, RunResultPanel.Money(save.debt), new Vector2(-335f, 90f), 44, TextAnchor.MiddleLeft, true).color = save.debt > Economy.TotalDebt ? kit.Style.DangerText : kit.Style.Neutral;
+            float paid = Economy.PaidFraction;
+            kit.NewText(panel, (paid * 100f).ToString("0.0", RunResultPanel.Culture) + "% PAGO", new Vector2(335f, 90f), 26, TextAnchor.MiddleRight, true).color = kit.Style.Attention;
+            Image fill = HudUI.NewBar("Dívida", panel, kit.Style.Track, kit.Style.Attention, new Vector2(670f, 14f), new Vector2(0f, 40f));
+            fill.rectTransform.anchorMax = new Vector2(paid, 1f);
+            HudUI.Divide(fill.transform.parent, 670f, 22f, 4, kit.Style.Plate); // marcos de 25%, 50% e 75%
+
+            kit.NewText(panel, "ABATER COM O QUE ESTÁ NA CARTEIRA", new Vector2(-335f, -12f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            PayButton(panel, "25%", -228f, save.wallet / 4);
+            PayButton(panel, "50%", 0f, save.wallet / 2);
+            PayButton(panel, "TUDO", 228f, save.wallet);
+
+            RectTransform history = screen.Panel("Histórico", new Vector2(-560f, -165f), new Vector2(720f, 430f));
+            kit.NewText(history, save.runs + " contratos   " + save.wins + " cumpridos   " + save.deaths + " óbitos   " + save.kills.ToString("N0", RunResultPanel.Culture) + " abates", new Vector2(-335f, 184f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            string[] heads = { "RESULTADO", "TEMPO", "ABATES", "NFS-0" };
+            float[] columns = { -335f, -60f, 110f, 335f };
+            for (int c = 0; c < heads.Length; c++) kit.NewText(history, heads[c], new Vector2(columns[c], 144f), 18, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, true).color = kit.Style.Label;
+            for (int i = 0; i < save.history.Count; i++)
+            {
+                string[] fields = save.history[i].Split('|');
+                bool died = fields[0] == "ÓBITO";
+                for (int c = 0; c < fields.Length; c++)
+                {
+                    string value = c == 3 ? int.Parse(fields[c]).ToString("N0", RunResultPanel.Culture) : fields[c];
+                    kit.NewText(history, value, new Vector2(columns[c], 108f - i * 38f), 20, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, c == 3).color = died ? kit.Style.DangerText : kit.Style.Neutral;
+                }
+            }
+            if (save.history.Count == 0) kit.NewText(history, "Nenhum contrato ainda.", new Vector2(-335f, 104f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
+        }
+
+        private void PayButton(Transform panel, string label, float x, int amount)
+        {
+            amount = Mathf.Min(amount, SaveSystem.Current.debt);
+            Button button = screen.Kit.NewButton(panel, label + "  " + amount.ToString("N0", RunResultPanel.Culture), new Vector2(x, -78f), new Vector2(216f, 66f), () =>
+            {
+                Economy.PayDebt(amount);
+                if (CrewLines.CrossedMilestone(SaveSystem.Current)) screen.SayKey("MARCO");
+                SaveSystem.Save();
+                screen.Redraw();
+            });
+            button.interactable = amount > 0;
+            if (First == null && button.interactable) First = button;
+        }
+    }
+}

@@ -184,11 +184,22 @@ namespace TesteFPS
                 // Recarrega parado e depois corre: a hora de bater é logo depois do ataque.
                 if (timer < fleeTime && distance < 45f) wanted = (Quaternion.Euler(0f, strafe * 35f, 0f) * -forward) * speed;
             }
-            else if (distance > keepDistance) wanted = forward * speed;
+            else if (distance > keepDistance) wanted = AroundWalls(forward) * speed;
             Turn(wanted.sqrMagnitude > 0.1f ? wanted.normalized : forward, dt);
             Walk(wanted, dt);
             if (timer <= 0f) StartAttack(forward);
         }
+
+        public override bool CanRecycle => step == Step.Descanso;
+
+        // Parede no caminho: anda ao longo dela até abrir. O Walk troca o lado se ficar preso num canto.
+        private Vector3 AroundWalls(Vector3 forward)
+        {
+            if (!Physics.SphereCast(transform.position + Vector3.up * 2f, 1f, forward, out RaycastHit wall, 6f, WorldMask, QueryTriggerInteraction.Ignore) || wall.normal.y > 0.5f) return forward;
+            return Vector3.Cross(Vector3.up, new Vector3(wall.normal.x, 0f, wall.normal.z).normalized) * (strafe >= 0f ? 1f : -1f);
+        }
+
+        private const int WorldMask = 65; // Default + Ground
 
         private void StartAttack(Vector3 forward)
         {

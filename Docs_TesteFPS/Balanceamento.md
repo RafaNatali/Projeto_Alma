@@ -1,6 +1,84 @@
-# Balanceamento do contrato curto (5 minutos), rodada 1
+# Balanceamento do contrato curto (5 minutos)
 
-**Veredito: não aprovado.** Aplicar as quatro mudanças da seção 5 e repetir as 27 partidas.
+**Veredito da rodada 2: aprovado, com um ajuste pequeno** (`healOnLevel` de 20 para 15).
+
+- As quatro mudanças da rodada 1 ficam. O começo e os chefes chegaram aonde deviam, ou bem perto.
+- O Médio venceu 7 de 9, uma partida acima da meta. Por isso o ajuste.
+- **Falta investigar um problema que não é de valor:** às vezes o chefe parece ficar preso e a luta se arrasta por minutos (seção 2).
+
+*Mediana* é o valor do meio quando se põe tudo em ordem. Ela engana menos que a média quando há um resultado muito fora do normal.
+
+# Rodada 2
+
+27 partidas completas, com 3 perfis, 3 builds e 3 sementes, na build do commit `6dc7e65`. Nenhum erro registrado.
+
+**Cuidado ao comparar:** entre as rodadas mudaram duas coisas ao mesmo tempo, os meus valores e as armas da etapa 2 (módulos, raridades, protocolos). Não dá para saber quanto da melhora veio de cada uma.
+
+## 1. Alvo, medido e ajuste
+
+| Medida | Alvo | Rodada 1 | Rodada 2 | Ajuste |
+| --- | --- | --- | --- | --- |
+| Vitórias do Iniciante | 0 a 20% | 0 de 9 | 0 de 9 | nenhum |
+| Vitórias do Médio | 40 a 70% | 3 de 9 (33%) | **7 de 9 (78%)** | `healOnLevel` 20 → 15 |
+| Vitórias do Bom | 85 a 100% | 9 de 9 | 9 de 9 | nenhum |
+| Morte do Iniciante (mediana) | 105 a 195 s | 72 s | 135 s (89 a 189) | nenhum |
+| Vida do Iniciante aos 60 s | 100 ou mais | 53 | 148 | nenhum |
+| Primeiro nível até 20 s | todas | 26 de 27 | 26 de 27; a pior levou 23 s | nenhum |
+| Nível no fim, em partida vencida | 10 a 18 | 13 a 20 | 14 a 17 | nenhum |
+| Abates por minuto (Iniciante, Médio, Bom) | 100 a 200 | 100, 145, 194 | 137, 174, 179 | nenhum |
+| Queda da VANGUARDA, Bom | 15 a 30 s | 89 s | 36 s (29 a 67) | nenhum por agora |
+| Queda da VANGUARDA, Médio | 15 a 30 s | 5 de 7 não derrubaram | 41,5 s (32 a 122); 1 de 9 não derrubou | nenhum por agora |
+| Queda do COMANDANTE, Bom | 45 a 90 s | 140 s | 65 s (51 a 358) | nenhum |
+| Queda do COMANDANTE, Médio | 45 a 90 s | 175 s | 72 s (47 a 113) | nenhum |
+| Uma arma no dano total | até 50% | até 82% | até 38% no Médio e no Bom; 3 de 9 Iniciantes passaram, o pior com 70% de míssil | nenhum |
+
+- As metas de vitória, de morte do Iniciante, de vida aos 60 s e do COMANDANTE são minhas, definidas depois da rodada 1 e antes da 2. A VANGUARDA e o limite por arma vêm do plano.
+- **VANGUARDA:** passou um pouco da meta. Não mexo na vida dela agora, para mudar uma coisa por vez, e porque o tempo do piloto é exagerado: ele não foca o chefe.
+- Pela meta do plano para 20 minutos (Médio 20 a 40%, Bom 60 a 80%), o contrato curto estaria fácil. Mantenho a régua mais leve porque ele é a porta de entrada.
+
+## 2. O chefe que não cai
+
+Na partida `p2b2s1` (Bom), o COMANDANTE levou **358 s**. Não foi falta de força:
+
+- Ele perdeu 82% da vida nos primeiros 50 s. Era o ritmo de uma luta de cerca de 1 minuto.
+- De 6:00 a 7:10 a vida dele ficou parada em 16%.
+- Nesse tempo o piloto matou quase 3 drones por segundo e ficou com a vida cheia. Ou seja, **o chefe também não acertava o jogador**.
+
+Aconteceu parecido em `p1b0s3` (Médio): a VANGUARDA ficou com 100% da vida por cerca de 70 s e depois caiu em uns 50 s. É o caso de 122 s. Na rodada 1, `p2b2s3` e `p2b1s3` também tiveram trechos longos assim.
+
+**Causa provável:** o chefe fica preso atrás de um prédio. No código, ele anda em linha reta até o jogador (`BossEnemy.UpdateRest`). Quando bate numa parede, `TrainingDummy.Walk` só troca o lado do passo lateral, e a caminhada dele não usa esse lado. Além disso, `WaveDirector.Recycle` traz de volta os inimigos comuns distantes, mas pula os chefes. O piloto também não contorna paredes, o que piora.
+
+**Não está provado:** o registro não guarda a posição do chefe. Para confirmar, o piloto precisa gravar a distância até ele e se há parede no meio.
+
+**Baixar a vida do chefe não resolve isso.** É um conserto de código, para quem implementa e o `qa`.
+
+## 3. Mudança para aplicar
+
+| Arquivo | Campo | De | Para |
+| --- | --- | --- | --- |
+| `Assets/TesteFPS/Horda/Contrato_S01_5min.asset` | `healOnLevel` | 20 | **15** |
+
+- **Por que este campo:** era o ajuste já combinado na rodada 1 para o Médio acima de 70%. Não toca em arma, movimento nem câmera.
+- **Por que 15, e não os 12 que eu tinha escrito:** o excesso é de uma partida só, e 12 tiraria mais do Iniciante.
+- **Efeito esperado (conta de papel):** o Iniciante sobe uns 8 níveis e perde 40 de cura no total, perto de 14 s de vida. A mediana iria de 135 para cerca de 120 s, ainda dentro da meta. O Médio perde até 75 de cura na partida e deve ficar entre 5 e 7 vitórias em 9.
+- **Folga:** com 9 partidas, uma vitória muda 11 pontos. 7 de 9 ainda pode ser sorte. Se não der para repetir o lote, 20 também é jogável.
+
+**Próximos passos, só se precisar, um por vez:**
+1. Médio ainda acima de 70%: `healOnLevel` de 15 para **12**.
+2. Iniciante abaixo de 105 s: voltar `healOnLevel` para **20**.
+3. VANGUARDA acima de 40 s no Bom, já sem chefe preso: `bosses[0].health` de 0 (usa 1170 do prefab) para **900**.
+
+## 4. Observações
+
+- **Nenhuma evolução em 27 partidas.** Ela pede arma no nível 5, o sistema par e uma caixa, e o contrato curto só tem a caixa da VANGUARDA. É normal aqui, mas este lote não testa evoluções.
+- Este lote aprova o contrato curto. **Não aprova o de 20 minutos**, que tem análise própria.
+- Os limites do piloto (seção 4 da rodada 1) continuam valendo. FPS e TPS ainda não podem ser comparados.
+
+---
+
+# Rodada 1 (histórico)
+
+**Veredito na época: não aprovado.** As quatro mudanças da seção 5 já foram aplicadas.
 
 - **Começo:** duro demais para o Iniciante. Ele morre com 72 s na mediana e nunca vê o miniboss.
 - **Miniboss e chefe:** lentos. O motivo principal não é a vida deles, é a quantidade de drones em volta.
@@ -93,7 +171,7 @@ Cada golpe nosso já é leve. Baixar o dano do drone seria o remédio errado: o 
 
 São 9 partidas por perfil: uma partida a mais ou a menos muda 11 pontos. Os problemas 1 e 3 são grandes demais para ser só sorte, mas os tempos exatos têm folga.
 
-## 5. Mudanças para aplicar
+## 5. Mudanças da rodada 1 (já aplicadas)
 
 Tudo no contrato curto. Nenhum prefab muda, então o contrato de 20 minutos não é afetado.
 

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c187f42f7e8444498ea3319b640aee5, type: 3}
   m_Name: Contrato_S01_5min
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunDefinition
+  payment: 1250
   title: CONTRATO S01 / COURTYARD
   duration: 300
   spawnEnd: 280
@@ -59,6 +60,7 @@ MonoBehaviour:
     health: 0
     bigCrate: 0
     opensModuleSlot: 0
+    shadow: 0
   - time: 300
     prefab: {fileID: 8118037966554719528, guid: c0e31763b0e05134e927d9b2812ce043, type: 3}
     final: 1
@@ -66,6 +68,14 @@ MonoBehaviour:
     health: 0
     bigCrate: 0
     opensModuleSlot: 0
+    shadow: 0
+  containers: 0
+  depositTimes: []
+  magnetTimes: []
+  terminalTimes: []
+  extractions: []
+  silhouetteTime: 0
+  darkenTime: 0
   maxAlive: 300
   minAliveByMinute:
     serializedVersion: 2
@@ -150,7 +160,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  healOnLevel: 20
+  healOnLevel: 15
   costPerLevel: 8
   extraAbove12: 4
   extraAbove20: 8

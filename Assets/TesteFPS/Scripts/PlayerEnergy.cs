@@ -23,7 +23,7 @@ namespace TesteFPS
 
         public float MaxEnergy => maxEnergy + RunStats.ExtraEnergy;
         public float Normalized => energy / MaxEnergy;
-        public float DashFraction => dashCost / MaxEnergy;
+        public float DashFraction => Mathf.Max(0.01f, DashCost) / MaxEnergy;
         private float DashCost => dashCost * RunStats.DashCost;
         public bool CanDash => energy >= DashCost;
         public int AffordableMissiles => Mathf.FloorToInt(energy / MissileCost + 0.001f);

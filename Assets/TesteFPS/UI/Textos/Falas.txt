@@ -1,0 +1,80 @@
+# Falas da base. Formato: CHAVE|QUEM FALA|texto
+# Só camada pública da lore. Protagonista sem gênero marcado. Máximo de 150 caracteres por fala.
+
+# Chegada à base pela primeira vez
+PRIMEIRA_VEZ|CHEFIA DE OFICINA|Então é você quem vai pilotar o Frame do berço três. Se cair um engrama lá fora, traz pra mim. O resto a gente aprende no caminho.
+PRIMEIRA_VEZ|OFICIALATO DE OPERAÇÕES|Seu contrato de recuperação está ativo. Corpo, Soul Frame e saldo devedor constam em seu nome. Confira a dívida na Ponte.
+
+# Primeira Sombra vista. Servem também para quem morreu e não lembra
+SOMBRA|CHEFIA DE OFICINA|Eu vi a gravação do seu Frame. Desliguei antes do fim. Senta um pouco, a Oficina pode esperar.
+SOMBRA|CHEFIA DE OFICINA|Aqui embaixo cada um tem uma teoria sobre as Sombras. Eu parei de colecionar. Come alguma coisa antes de dormir.
+SOMBRA|CHEFIA DE OFICINA|O rádio ficou mudo quando aquilo apareceu. Ninguém na Oficina falou nada. Ainda bem que tem alguém nesse berço de novo.
+SOMBRA|OFICIALATO DE OPERAÇÕES|Avistamento de Sombra confirmado no seu setor. O formulário tem um campo para descrição. Quase todos deixam em branco.
+SOMBRA|OFICIALATO DE OPERAÇÕES|Classificação do contato: sem bandeira. É o termo que temos. O relatório segue para arquivo e o contrato segue em vigor.
+SOMBRA|OFICIALATO DE OPERAÇÕES|O registro da Sombra foi anexado à sua ficha. Se o sono falhar hoje, a Ponte fica acesa. Isso não é cobrado.
+
+# Volta depois de morrer. A tripulação lembra, o protagonista não
+MORTE|CHEFIA DE OFICINA|Frame novo no berço três. O antigo não voltou. Você também não, mas disso você não lembra.
+MORTE|CHEFIA DE OFICINA|Você pediu pelo rádio pra eu guardar um café. Guardei. Esfriou, mas é seu.
+MORTE|CHEFIA DE OFICINA|Não precisa fingir que lembra. A gente ouviu o rádio até o sinal cair. Que bom te ver de pé.
+MORTE|CHEFIA DE OFICINA|O que você juntou ficou lá fora com o Frame. Paciência. Metal a gente refaz. Vai com calma nesses primeiros passos.
+MORTE|CHEFIA DE OFICINA|Mãos dormentes? Passa em uma hora. Fica por aqui até passar, eu finjo que preciso de ajuda.
+MORTE|OFICIALATO DE OPERAÇÕES|Corpo reimpresso, Soul Frame substituído, memória restaurada ao último backup. Os três itens já constam na sua fatura.
+MORTE|OFICIALATO DE OPERAÇÕES|Sua última saída foi encerrada sem extração. Você não vai se lembrar dela. A cobrança, sim, ficou registrada.
+MORTE|OFICIALATO DE OPERAÇÕES|Engramas não extraídos entram como sinistro sem seguro. Não há a quem recorrer. Eu já procurei.
+MORTE|OFICIALATO DE OPERAÇÕES|Eu estava no canal quando o sinal caiu. O protocolo pede que eu informe só o valor. O valor está no terminal.
+MORTE|OFICIALATO DE OPERAÇÕES|Assine aqui confirmando o recebimento do corpo. Leia com calma. O prazo para contestar venceu durante a impressão.
+
+# Marco da dívida: 25%, 50% ou 75% paga
+MARCO|CHEFIA DE OFICINA|A Ponte avisou do seu saldo. Não temos bolo. Temos uma bandeja cinza com uma vela de solda em cima.
+MARCO|CHEFIA DE OFICINA|Tem gente aqui que nunca viu a própria dívida descer tanto. Não esfrega na cara deles, mas pode sorrir.
+MARCO|CHEFIA DE OFICINA|Já pensou no que vai fazer quando quitar tudo? Não responde agora. Só guarda a pergunta.
+MARCO|OFICIALATO DE OPERAÇÕES|Marco de quitação atingido. O sistema emite um certificado. Não tem valor legal, mas a impressão é boa.
+MARCO|OFICIALATO DE OPERAÇÕES|Sua amortização passou para a faixa seguinte. Revisei a conta duas vezes. Está certa. Parabéns, piloto.
+MARCO|OFICIALATO DE OPERAÇÕES|O percentual de titularidade subiu. Uma parte maior de você agora consta em seu próprio nome.
+
+# Trouxe engramas para decodificar
+ENGRAMA|CHEFIA DE OFICINA|Isso no compartimento é engrama? Põe na bancada, devagar. A última pessoa que jogou ainda me deve uma lente.
+ENGRAMA|CHEFIA DE OFICINA|Engrama fechado é a única surpresa boa desta nave. Escolhe se quer arma ou peça e eu ligo o decodificador.
+ENGRAMA|CHEFIA DE OFICINA|Pedi peça nova faz meses. Chegou um formulário. Ainda bem que você trouxe engrama.
+ENGRAMA|CHEFIA DE OFICINA|O decodificador está quente e eu também não ia dormir. Vamos ver o que você achou.
+ENGRAMA|CHEFIA DE OFICINA|Se sair coisa repetida, não joga fora. Dá pra desmontar ou usar na calibragem. Aqui nada sobra.
+ENGRAMA|OFICIALATO DE OPERAÇÕES|Carga criptografada registrada na entrada. Entregue à Oficina. A decodificação é cobrada em Neferium, como de costume.
+ENGRAMA|OFICIALATO DE OPERAÇÕES|O que você gastar na Oficina deixa de abater a dívida. É meu dever avisar. Não é meu dever insistir.
+ENGRAMA|OFICIALATO DE OPERAÇÕES|Engrama declarado, lacre intacto, nenhuma pendência. A Oficina já ligou duas vezes perguntando por você.
+
+# Saiu mais cedo do contrato
+EXTRACAO|CHEFIA DE OFICINA|Voltou cedo, e o Frame veio inteiro. Por mim, todo contrato terminava assim.
+EXTRACAO|CHEFIA DE OFICINA|Saber a hora de sair também é pilotar. Quem discorda não costuma ficar pra discutir.
+EXTRACAO|CHEFIA DE OFICINA|Dessa você lembra, né? Então valeu a carona. Me conta como foi enquanto eu olho os propulsores.
+EXTRACAO|OFICIALATO DE OPERAÇÕES|Extração antecipada registrada. O pagamento é proporcional. A carga e as memórias desta saída foram preservadas.
+EXTRACAO|OFICIALATO DE OPERAÇÕES|Contrato encerrado antes do prazo. A planilha chama de rendimento parcial. Eu chamo de uma reimpressão a menos.
+EXTRACAO|OFICIALATO DE OPERAÇÕES|O Comando vai perguntar por que você saiu antes. Já respondi: decisão operacional. Descanse.
+
+# Cumpriu o contrato
+VITORIA|CHEFIA DE OFICINA|A Oficina inteira parou pra ouvir o rádio. Quando você confirmou a volta, alguém derrubou uma chave no meu pé.
+VITORIA|CHEFIA DE OFICINA|Contrato cumprido e o Frame ainda anda. Deixa ele comigo. Vai comer antes que fechem o refeitório.
+VITORIA|CHEFIA DE OFICINA|Tem marca nessa blindagem que eu nem sei nomear. E mesmo assim você trouxe tudo de volta. Bom trabalho.
+VITORIA|CHEFIA DE OFICINA|Hoje o café é por minha conta. É o mesmo café ruim, mas é por minha conta.
+VITORIA|OFICIALATO DE OPERAÇÕES|Contrato cumprido. Pagamento integral na sua carteira. Quanto vai para a dívida é decisão sua.
+VITORIA|OFICIALATO DE OPERAÇÕES|Objetivo eliminado, setor liberado, piloto a bordo. Gosto quando preencho os três campos no mesmo dia.
+VITORIA|OFICIALATO DE OPERAÇÕES|O Comando classificou sua saída como satisfatória. É a nota mais alta que eles usam.
+VITORIA|OFICIALATO DE OPERAÇÕES|Sem fatura de óbito nesta rodada. Fechei o relatório mais cedo e fiquei olhando a vigia. Obrigação cumprida, piloto.
+
+# Sem novidade
+COMUM|CHEFIA DE OFICINA|Troquei o filtro de ar do hangar. Agora cheira só a metal queimado. Melhorou bastante.
+COMUM|CHEFIA DE OFICINA|O refeitório jura que hoje tem sabor laranja. Ninguém na fila soube dizer se está certo.
+COMUM|CHEFIA DE OFICINA|Se ouvir batida no berço três, sou eu. Se eu estiver aqui na sua frente, aí a gente se preocupa com o guindaste.
+COMUM|CHEFIA DE OFICINA|Prometeram propulsor novo pra semana que vem. Prometeram isso na semana passada também.
+COMUM|CHEFIA DE OFICINA|Senta aí, se quiser. Não precisa de motivo pra vir à Oficina. Só não encosta na bancada quente.
+COMUM|OFICIALATO DE OPERAÇÕES|Nenhuma alteração no seu contrato. Nesta nave, isso conta como boa notícia.
+COMUM|OFICIALATO DE OPERAÇÕES|O comboio de mantimentos atrasou de novo. A ração desta semana foi reclassificada como suficiente.
+COMUM|OFICIALATO DE OPERAÇÕES|Há um contrato disponível na colônia. Há sempre um contrato disponível. Saia quando o Frame estiver pronto.
+COMUM|OFICIALATO DE OPERAÇÕES|Recebi um memorando sobre o excesso de memorandos. Pediram três cópias assinadas.
+COMUM|OFICIALATO DE OPERAÇÕES|Da vigia da Ponte dá para ver as luzes da colônia. Se quiser olhar um pouco, não registro como atraso.
+
+# Decodificou um item lendário
+DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Espera. Preto assim, com essa borda clara? É lendário. Me dá um minuto, quero olhar antes de você sair atirando.
+DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Anos nesta bancada e conto nos dedos quantos desses eu abri. Cuida bem dele. E de você também.
+DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Neferium puro no núcleo. A lâmpada da bancada até parece mais fraca. Leva logo, antes que a Ponte peça um formulário.
+DECODIFICOU_LENDARIO|CHEFIA DE OFICINA|Chamei o pessoal pra ver. Ninguém disse nada por um tempo. Aqui, isso é aplauso. É todo seu.

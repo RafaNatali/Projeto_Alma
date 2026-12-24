@@ -128,13 +128,15 @@ namespace TesteFPS
                 Crates.Add(crate);
                 HordeSounds.Instance.crateAppears.Play(hit.enemy.transform.position);
             }
+            EngramBag.Instance.BossKilled(hit.enemy, boss);
             if (boss.opensModuleSlot) progress.OpenModuleSlot();
-            Notify(hit.enemy.DisplayName + (boss.opensModuleSlot ? " DESTRUÍDO: QUARTO MÓDULO LIBERADO" : " DESTRUÍDO"));
+            Notify("ALVO ABATIDO: " + hit.enemy.DisplayName + (boss.opensModuleSlot ? ". QUARTO MÓDULO LIBERADO" : ""));
         }
 
         public void BossArrived(Enemy boss)
         {
             Notify("ALVO PRIORITÁRIO: " + boss.DisplayName);
+            if (waves.CurrentIsShadow) SaveSystem.Current.sawShadow = true;
             HordeSounds.Instance.bossArrives.Play();
             HordeVfx.Play(HordeVfx.Instance.bossArrives, boss.transform.position + Vector3.up * 0.1f, 1f, 2f);
         }
@@ -165,9 +167,48 @@ namespace TesteFPS
             TesteAssets.Instance.InCombat = false;
         }
 
+        public int Earned { get; private set; }  // foi para a carteira
+        public int Balance => SaveSystem.Current.debt;
+
+        // Acerto de contas. Acontece uma vez só, antes da tela final, e já grava no disco.
+        private void Settle()
+        {
+            SaveData save = SaveSystem.Current;
+            save.runs++;
+            save.kills += Kills;
+            save.bestTime = Mathf.Max(save.bestTime, Mathf.FloorToInt(Elapsed));
+            save.pendingWelcome = true;
+            save.lastEngrams = 0;
+            if (died)
+            {
+                save.deaths++;
+                save.debt += Economy.DeathCost;
+                save.lastRun = LastRun.Morte;
+            }
+            else
+            {
+                Earned = Mathf.RoundToInt(definition.payment * Pay) + progress.Neferium;
+                save.wallet += Earned;
+                save.engrams.AddRange(EngramBag.Instance.Items);
+                save.lastEngrams = EngramBag.Instance.Items.Count;
+                bool legendary = save.engrams.Exists(item => item.rarity == Rarity.Lendario);
+                save.runsWithoutLegendary = legendary ? 0 : save.runsWithoutLegendary + 1;
+                if (Pay >= 1f) save.wins++;
+                save.lastRun = Pay >= 1f ? LastRun.Vitoria : LastRun.Extracao;
+            }
+            save.history.Insert(0, (died ? "ÓBITO" : Pay >= 1f ? "CUMPRIDO" : "EXTRAÇÃO") + "|" + RunResultPanel.Clock(Elapsed) + "|" + Kills + "|" + (died ? -Economy.DeathCost : Earned));
+            if (save.history.Count > 8) save.history.RemoveAt(8);
+            SaveSystem.Save();
+        }
+
         private void ShowResult()
         {
-            if (!died) souls.CollectAll(); // o que ainda vinha de longe também conta
+            if (!died)
+            {
+                souls.CollectAll(); // o que ainda vinha de longe também conta
+                EngramBag.Instance.CollectAll();
+            }
+            Settle();
             log.Finish(this, died);
             Current = State.Fim;
             hud.enabled = false;

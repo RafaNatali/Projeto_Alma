@@ -66,7 +66,10 @@ namespace TesteFPS
                 dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 5f : 3.5f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f));
             }
             if (RunController.IsRunning) foreach (RunCrate crate in RunController.Instance.Crates) AddSpot(crate.transform.position, yaw, range, 8f, style.Attention);
-            if (ArenaDirector.Instance != null) foreach (ArenaPlace place in ArenaDirector.Instance.Places) AddSpot(place.transform.position, yaw, range, 9f, place.Color);
+            if (ArenaDirector.Instance != null) foreach (ArenaPlace place in ArenaDirector.Instance.Places) AddSpot(place.transform.position, yaw, range, 11f, place.Color, 4);
+            // Engrama no chão. A peça lendária de Sensores também mostra as elites, de qualquer distância.
+            if (EngramBag.Instance != null) foreach (EngramPickup item in EngramBag.Instance.OnGround) AddSpot(item.transform.position, yaw, range, 9f, RarityStyle.ColorOf(item.Engram.rarity), 4);
+            if (LoadoutPerks.Has(Perk.OlhoDeAuditoria)) foreach (Enemy enemy in Enemy.Active) if (enemy.IsElite) AddSpot(enemy.Center, yaw, range, 9f, style.Attention, 3);
             // Powerup raro ou melhor.
             if (PowerupEffects.Instance != null)
                 foreach (Powerup item in PowerupEffects.Instance.OnGround)
@@ -84,10 +87,10 @@ namespace TesteFPS
         }
 
         // Lugar da arena: se estiver longe, fica na borda, do lado certo.
-        private void AddSpot(Vector3 position, float yaw, float range, float size, Color color)
+        private void AddSpot(Vector3 position, float yaw, float range, float size, Color color, int sides = 8)
         {
             Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (position - Player.Instance.transform.position);
-            dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), size, color);
+            dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), size, color, sides);
         }
     }
 }

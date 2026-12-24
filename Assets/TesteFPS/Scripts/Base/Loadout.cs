@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TesteFPS
+{
+    public enum WeightClass { Agil, Equilibrada, Pesada }
+
+    // Soma do que está equipado. A tela do Hangar usa para comparar e a partida usa para aplicar.
+    public class Loadout
+    {
+        private const int StandardWeight = 2; // peça padrão
+        private const float MinDashCost = 15f;
+
+        public readonly int[] points = new int[5];
+        public readonly HashSet<Perk> perks = new HashSet<Perk>(); // o mesmo perk em duas peças vale uma vez
+        public int weight;
+        public ItemInstance weapon; // null = rifle padrão
+
+        public WeaponData WeaponData => weapon == null ? ItemCatalog.Instance.starter : ItemCatalog.Instance.Weapon(weapon.id);
+        // Raridade e calibração da arma.
+        public float WeaponPower => weapon == null ? 1f : (1f + 0.04f * (int)weapon.rarity) * (1f + 0.04f * weapon.level);
+        public WeightClass Class => weight <= 6 ? WeightClass.Agil : weight <= 9 ? WeightClass.Equilibrada : WeightClass.Pesada;
+
+        public float Health => points[(int)PartStat.Blindagem] * 3f + (Class == WeightClass.Agil ? -15f : Class == WeightClass.Pesada ? 20f : 0f);
+        public float Energy => points[(int)PartStat.Energia] * 1.5f;
+        public float Speed => Mathf.Min(0.2f, points[(int)PartStat.Mobilidade] * 0.004f) - (Class == WeightClass.Pesada ? 0.06f : 0f);
+        public float Fuel => points[(int)PartStat.Propulsao] * 0.02f;
+        public float LockSpeed => points[(int)PartStat.Mira] * 0.015f;
+        public float DashCost => Mathf.Max(MinDashCost, (Class == WeightClass.Agil ? 22f : Class == WeightClass.Pesada ? 28f : 25f) - (perks.Contains(Perk.DashBarato) ? 5f : 0f));
+
+        public static Loadout Equipped => From(SaveSystem.Current);
+
+        // swap: como ficaria com este item no lugar do que está hoje.
+        public static Loadout From(SaveData save, ItemInstance swap = null)
+        {
+            Loadout result = new Loadout { weapon = swap != null && swap.weapon ? swap : save.Weapon };
+            if (result.weapon != null) result.perks.UnionWith(result.weapon.perks);
+            foreach (PartSlot slot in System.Enum.GetValues(typeof(PartSlot)))
+            {
+                ItemInstance item = save.Part(slot);
+                if (swap != null && !swap.weapon)
+                {
+                    if (ItemCatalog.Instance.Part(swap.id).slot == slot) item = swap;
+                    else if (item != null && item.rarity == Rarity.Lendario && swap.rarity == Rarity.Lendario) item = null; // só uma lendária
+                }
+                if (item == null)
+                {
+                    result.weight += StandardWeight;
+                    continue;
+                }
+                result.weight += ItemCatalog.Instance.Part(item.id).Weight;
+                for (int i = 0; i < result.points.Length; i++) result.points[i] += item.points[i];
+                result.perks.UnionWith(item.perks);
+            }
+            return result;
+        }
+
+        // Chamado pelo RunProgress depois dos upgrades. Multiplica: a peça ajuda a build, não a substitui.
+        public void Apply()
+        {
+            RunStats.ExtraHealth += Health;
+            RunStats.ExtraEnergy += Energy;
+            RunStats.Speed *= 1f + Speed;
+            RunStats.Fuel *= 1f + Fuel;
+            RunStats.LockInterval /= 1f + LockSpeed;
+            RunStats.DashCost *= DashCost / 25f;
+            if (perks.Contains(Perk.AlcanceDeAlmas)) RunStats.SoulRange *= 1.2f;
+            if (perks.Contains(Perk.Sorte)) RunStats.Luck += 0.1f;
+            if (perks.Contains(Perk.CirculoMaior)) RunStats.AimCircle = 1.1f;
+        }
+    }
+}

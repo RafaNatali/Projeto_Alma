@@ -53,6 +53,8 @@ namespace TesteFPS
             public bool bigCrate;
             [Tooltip("Ao cair, abre mais um espaço de módulo.")]
             public bool opensModuleSlot;
+            [Tooltip("É a Sombra: o engrama dela é raro ou lendário.")]
+            public bool shadow;
         }
 
         [Serializable]
@@ -64,6 +66,8 @@ namespace TesteFPS
         }
 
         [Header("Contrato")]
+        [Tooltip("Pagamento de quem cumpre até o fim (NFS-0).")]
+        public int payment = 5000;
         public string title = "CONTRATO S01 / COURTYARD";
         [Tooltip("Duração (s).")]
         public float duration = 300f;

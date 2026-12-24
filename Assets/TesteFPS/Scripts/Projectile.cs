@@ -65,6 +65,9 @@ namespace TesteFPS
             blastRadius = explosionRadius;
         }
 
+        // Escopeta: some antes do alcance normal.
+        public void SetRange(float meters) => timer = meters / velocity.magnitude;
+
         private void OnDisable() => enemyBullets.Remove(this);
 
         // Lâminas da Égide.
