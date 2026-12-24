@@ -297,6 +297,9 @@ MonoBehaviour:
   grain:
     m_OverrideState: 1
     m_Value: 0
+  tube:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &-5520245016509672950
 MonoBehaviour:
   m_ObjectHideFlags: 3
