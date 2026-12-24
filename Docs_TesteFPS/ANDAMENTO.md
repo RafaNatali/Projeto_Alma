@@ -16,12 +16,11 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 ## Etapa 2: contrato de 20 minutos
 
 **Feito**
-- 6 módulos, evoluções, 12 protocolos, raridades, banir carta, 12 powerups, contêineres, jazida, coletor, terminal de risco, extração antecipada, silhueta, céu escuro aos 15 minutos, chefes Vanguarda, Comandante, Bateria, Bastião, Eco e Sombra.
-- Rodada 3 do game designer aplicada (o contrato estava difícil demais).
+- 6 módulos, evoluções, 12 protocolos, raridades, banir carta, 12 powerups, contêineres, jazida, coletor, terminal de risco, extração antecipada, silhueta, céu escuro aos 15 minutos e os chefes.
+- Rodada 4 do game designer aplicada: Bateria, Bastião e Eco com menos vida, cerco das 9:45 menor. A Sombra foi de 58500 para 22000 por estimativa minha: ninguém chegou nela.
 
-**Falta**
-- 18 partidas automáticas com os valores novos, sem e com peças, e a aprovação.
-- Ninguém, nem o piloto automático, terminou os 20 minutos ainda. Os chefes depois de 8:30 só foram testados isolados.
+**Provisório**
+- O Rafael pediu um décimo das partidas automáticas. Duas partidas mostram se algo quebrou, não se o contrato está equilibrado. Os valores precisam de gente jogando.
 
 ## Etapa 3: base, engramas, dívida e peças
 
@@ -34,9 +33,25 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 **Falta**
 - Conferir no controle, só com o direcional, todos os botões do Hangar.
 
-## Etapas 4 e 5, adiantadas
-- Pátio S01 em produção (modelos e layout).
-- Quatro dicas do primeiro contrato e três opções: tamanho dos números, efeitos reduzidos, avisos em magenta. Escritas; as opções ainda não foram testadas.
+## Etapa 4: arte e som
+
+**Feito**
+- Pátio S01: 16 modelos, 94 peças, 65 mil triângulos, céu da colônia, 5 materiais. Aparece só nos contratos. O treino continua no campo antigo.
+- Valores do diretor de arte aplicados: piso mais escuro, sombras mais claras, 15 minutos menos escuro.
+- Mixagem medida em 6 trechos: menu a -24 LUFS, combate entre -15 e -13, sem estouro. A tela final ganhou música.
+
+**Falta**
+- Alguém ouvir os sons. Ninguém ouviu, só medimos.
+
+## Etapa 5: ajuste fino
+
+**Feito**
+- Três contratos seguidos só no controle, com base, cartas e pause: 0 erros, memória estável.
+- Abandonar contrato pede dois cliques. Quem pausava com o analógico para a frente caía nesse botão.
+- Quatro dicas do primeiro contrato e três opções de leitura.
+
+**Falta**
+- Testar em jogo as três opções novas.
 
 ## Decisões
 | Data | Decisão | Motivo |
@@ -59,9 +74,5 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 - **Partida automática acelerada:** usar até 2x. Em 3x, o passo de cada frame fica grande demais e o resultado muda.
 - **Lote no contrato errado:** o piloto automático joga o contrato curto se faltar `-longo` na linha de comando.
 - **Recompilar pela linha de comando:** a saída do `unity recompile` não mostra o erro de compilação. Conferir no Console.
-
-## Onde parou (23/12, limite de uso atingido)
-- **Pátio S01:** artista interrompido no meio. Há texturas em `Assets/TesteFPS/Texturas/Patio` e fontes em `Docs_TesteFPS/Fontes3D/patio`, fora do commit por estarem incompletas. Ainda não há nenhum modelo em `Modelos/Patio`.
-- **Partidas de 20 minutos:** 18 na fila, rodando sozinhas. Resultados em `C:/Users/rafan/AppData/Local/Temp/claude/s/974945628514/scratchpad/longo3` (sem peças) e `longo3p` (com peças raras). Falta entregar ao game designer.
-- **Som:** 6 gravações do jogo em `C:/Users/rafan/AppData/Local/Temp/claude/s/974945628514/scratchpad/f15`, sem estouro (pico máximo de -1,2 dB). Falta analisar o equilíbrio entre os sons.
-- **Depois:** montar o pátio na cena, polimento de arte, três partidas seguidas, partida só no controle, build final sem `_AutoTeste`.
+- **Primeira build com o pátio:** levou uns 13 minutos, por causa dos shaders novos. As seguintes são rápidas.
+- **Partida parada nas cartas:** uma partida automática parou na tela de nível aos 10 s, sem erro no registro. Aconteceu 1 vez e a causa não foi achada.

@@ -6,7 +6,8 @@ Licença CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 
 DOMÍNIO PÚBLICO (CC0), COM AGRADECIMENTO
 Modelos, sons e interface: Kenney, kenney.nl
-Modelos: Quaternius e CreativeTrio, via Poly Pizza
+Modelos: Quaternius (inclui o Modular Sci-Fi MegaKit, no pátio S01) e CreativeTrio, via Poly Pizza
+Texturas do pátio S01: Poly Haven, polyhaven.com, e ambientCG, ambientcg.com
 Músicas, via OpenGameArt: "Cosmic Navigation", de Synth-thetic; "Fight or Flee", de Tsorthan Grove; "Cyber Runner Music", de ansimuz; "Hard Boss Battle 2" e "Heavy Boss Battle 2", de MintoDog; "Calm Ambient 1", de cynicmusic
 Sons, via OpenGameArt: rubberduck, wobbleboxx, Joth, faxcorp, BMacZero, yd, aquinn, SRG774, TAD, Robin Lamb, LEGIT Audio, zeroisnotnull, StarNinjas, artisticdude e Spring Spring
 Texturas de efeitos: CodeManu, Thomas Iché (Unity Labs), RPicster, Kenney e Brackeys
