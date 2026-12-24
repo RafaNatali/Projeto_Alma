@@ -48,10 +48,10 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 **Feito**
 - Três contratos seguidos só no controle, com base, cartas e pause: 0 erros, memória estável.
 - Abandonar contrato pede dois cliques. Quem pausava com o analógico para a frente caía nesse botão.
-- Quatro dicas do primeiro contrato e três opções de leitura.
+- Quatro dicas do primeiro contrato e três opções de leitura, testadas em jogo.
 
 **Falta**
-- Testar em jogo as três opções novas.
+- Gente jogando o contrato de 20 minutos até o fim. Build em `E:\GameProjects\Projeto_Alma\Builds\Alma_VerticalSlice.zip`.
 
 ## Decisões
 | Data | Decisão | Motivo |
