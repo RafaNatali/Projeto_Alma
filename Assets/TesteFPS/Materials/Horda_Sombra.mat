@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _Bands: 1
     - _Gloss: 0.35
+    - _NearFade: 13
     - _GlowStrength: 0
     - _RimStart: 0.8
     - _RimStrength: 1

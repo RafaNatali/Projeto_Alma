@@ -19,9 +19,13 @@ namespace TesteFPS
         [SerializeField] private float tpsAimDistance = 9.5f;
         [SerializeField] private float tpsAimShoulder = 2.4f;
 
+        private static readonly int PlayerDistanceId = Shader.PropertyToID("_PlayerDistance");
         private Vector3 baseShoulder;
+        private Transform view;
 
         private void Awake() => baseShoulder = tpsFollow.ShoulderOffset;
+
+        private void Start() => view = Camera.main.transform;
 
         private void Update()
         {
@@ -34,6 +38,9 @@ namespace TesteFPS
             float aim = Mathf.SmoothStep(0f, 1f, CameraFeel.Instance.AimBlend);
             tpsFollow.CameraDistance = Mathf.Lerp(tpsDistance, tpsAimDistance, aim);
             tpsFollow.ShoulderOffset = baseShoulder + Vector3.right * (tpsAimShoulder * aim) + Vector3.down * CameraFeel.Instance.LandingDip;
+
+            // O shader da horda usa essa distância para sumir só com quem está entre a câmera e o mecha.
+            Shader.SetGlobalFloat(PlayerDistanceId, Vector3.Distance(view.position, tpsFollow.FollowTarget.position));
         }
 
         public static void SetCursor(bool locked)

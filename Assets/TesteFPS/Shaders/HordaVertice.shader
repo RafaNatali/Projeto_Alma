@@ -15,6 +15,7 @@ Shader "TesteFPS/HordaVertice"
         _RimTop ("Borda nas faces viradas para cima", Range(0, 1)) = 1
         _Bands ("Luz em faixas de anime (0 = luz suave)", Range(0, 1)) = 1
         _Gloss ("Reflexo do metal na luz suave", Range(0, 1)) = 0.35
+        _NearFade ("Some perto da câmera, em metros (0 = nunca)", Float) = 0
     }
     SubShader
     {
@@ -36,7 +37,21 @@ Shader "TesteFPS/HordaVertice"
             half _RimTop;
             half _Bands;
             half _Gloss;
+            float _NearFade;
         CBUFFER_END
+
+        float _PlayerDistance; // da câmera até o mecha, enviada pelo ViewModeController
+
+        // Tira pontos do modelo, cada vez mais, conforme ele chega perto da câmera. Assim ele não tapa a visão do jogador.
+        void FadeNearCamera(float4 screen)
+        {
+            const float pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            uint2 pixel = uint2(screen.xy) % 4;
+            float distance = LinearEyeDepth(screen.z, _ZBufferParams);
+            float fade = min(_NearFade, max(_PlayerDistance - 2, 0));
+            float visible = fade > 0 ? smoothstep(fade * 0.6, fade, distance) : 1;
+            clip(visible - (pattern[pixel.y * 4 + pixel.x] + 0.5) / 16);
+        }
 
         struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
@@ -69,6 +84,7 @@ Shader "TesteFPS/HordaVertice"
 
             half4 frag(Varyings input) : SV_Target
             {
+                FadeNearCamera(input.position);
                 float3 normal = normalize(input.normal);
                 float3 view = normalize(GetWorldSpaceViewDir(input.world));
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.world));
@@ -130,7 +146,7 @@ Shader "TesteFPS/HordaVertice"
                 UNITY_SETUP_INSTANCE_ID(input);
                 return TransformObjectToHClip(input.position.xyz);
             }
-            half frag(float4 position : SV_POSITION) : SV_Target { return position.z; }
+            half frag(float4 position : SV_POSITION) : SV_Target { FadeNearCamera(position); return position.z; }
             ENDHLSL
         }
 
@@ -151,7 +167,7 @@ Shader "TesteFPS/HordaVertice"
                 output.normal = TransformObjectToWorldNormal(input.normal);
                 return output;
             }
-            half4 frag(Varyings input) : SV_Target { return half4(NormalizeNormalPerPixel(input.normal), 0); }
+            half4 frag(Varyings input) : SV_Target { FadeNearCamera(input.position); return half4(NormalizeNormalPerPixel(input.normal), 0); }
             ENDHLSL
         }
     }

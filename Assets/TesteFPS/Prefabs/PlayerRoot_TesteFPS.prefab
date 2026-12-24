@@ -25910,7 +25910,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 146737882725582794, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: AvoidObstacles.DampingIntoCollision
-      value: 0.1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 146737882725582794, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: AvoidObstacles.CollisionFilter.m_Bits
