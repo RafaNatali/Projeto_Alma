@@ -114,6 +114,15 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - Todos os números acima. Medição com o jogador automático Médio, a 2x: sem equipamento, na ameaça 0, morreu aos 11:02, no BASTIÃO; com peças e arma raras e PILOTO no nível 2, na ameaça III, morreu aos 6:30, no COMANDANTE. Uma partida de cada. As ameaças I, II, IV e V e a luta nova da Sombra não foram medidas.
 - Nomes COZINHA e ALA DOS PILOTOS, e as falas de dívida quitada.
 
+## Arena maior, perseguição e mísseis (24/12)
+- **Arena:** de 160 x 160 m para 400 x 400 m, 6,25 vezes a área. O pátio antigo virou o centro. Em volta: portais ao norte, pilhas de contêineres a leste, blocos em degraus ao sul, ruínas de muros a oeste e uma torre em cada canto, com alturas diferentes para servir de referência. O pátio do menu e o treino não mudaram.
+- **Lugares:** jazidas, coletores e terminais aparecem a até 100 m do jogador. Contêineres de suprimento: 28 no contrato longo e 14 no curto.
+- **Sem teletransporte:** inimigo longe corre até o jogador (de 32 m em diante acelera, até 30 m/s). Chefe também. Comum a mais de 120 m e fora da tela sai da partida sem efeito, e outro entra pela regra normal.
+- **Entrada dos inimigos:** nascem fora da vista. Os que nascem à vista (cercos, reforços de chefe e grupos à frente de quem corre) caem do céu.
+- **Mísseis:** recarga de 0,8 s para 6 s, energia de 10 para 20 por míssil, dano de 45 para 110 no alvo e 70% disso em quem está a até 9 m (antes, 50% a 5 m). A salva com a energia cheia tem 5 mísseis. Os segundos que faltam aparecem no lugar do número de mísseis. SALVA LIVRE também corta a recarga em 85%.
+- **Medido no Editor:** atravessar metade da arena leva uns 10 s, com 72 a 77 quadros por segundo. Nenhum inimigo mudou de lugar de repente em 99 nascimentos. Um chefe a 202 m chegou em 11,5 s. Uma salva de 5 derrubou de 9 a 12 inimigos agrupados.
+- **Provisório:** todos estes números. Jogador automático Médio, a 2x, sem equipamento, na ameaça 0: morreu aos 12:11, no BASTIÃO (antes, 11:02 no mesmo chefe). Os mísseis fizeram 43% do dano. Foi uma partida só.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
@@ -127,6 +136,9 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 23/12 | O pátio fica na mesma cena do treino e aparece só nos contratos | Uma cena própria duplicaria toda a ligação do jogador, HUD e contrato |
 | 24/12 | Itens e engramas são vendidos por dinheiro, e a calibragem virou aprimoramento pago | Pedido do Rafael; com engramas raros, faltaria item para gastar |
 | 24/12 | Cadência acima do limite de 0,06 s por tiro vira dano | Nenhuma melhoria pode ser jogada fora |
+| 24/12 | "6 vezes maior" vale para a área total, não para cada lado | Leitura mais provável do pedido; 960 m de lado deixaria a arena vazia |
+| 24/12 | Quem fica longe corre atrás em vez de ser removido e recriado perto | Pedido do Rafael: inimigos não podem se teletransportar |
+| 24/12 | Míssil de recarga longa, caro e com explosão em área | Pedido do Rafael |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.

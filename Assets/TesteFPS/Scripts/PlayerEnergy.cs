@@ -15,7 +15,7 @@ namespace TesteFPS
         [Tooltip("Gasto por dash.")]
         [SerializeField] private float dashCost = 25f;
         [Tooltip("Gasto por míssil disparado.")]
-        [SerializeField] private float missileCost = 10f;
+        [SerializeField] private float missileCost = 20f;
         [Tooltip("Recarga por segundo.")]
         [SerializeField] private float regenPerSecond = 18f;
         [Tooltip("Espera depois do último gasto para começar a recarregar (s).")]

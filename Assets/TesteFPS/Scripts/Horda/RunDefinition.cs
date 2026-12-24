@@ -163,7 +163,7 @@ namespace TesteFPS
         [Header("Onde nascem (m do jogador)")]
         public float spawnNear = 32f;
         public float spawnFar = 50f;
-        [Tooltip("Quem fica mais longe que isto volta para perto.")]
-        public float recycleDistance = 80f;
+        [Tooltip("Comum mais longe que isto e fora da tela sai da partida, e outro entra no lugar.")]
+        public float leaveDistance = 120f;
     }
 }

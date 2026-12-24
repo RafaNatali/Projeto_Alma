@@ -236,6 +236,7 @@ namespace TesteFPS
                         break;
                     case PowerupKind.SalvaLivre:
                         RunStats.MissileCost *= 0.05f; // quase nada: com zero, a conta de quantos mísseis cabem na energia não fecha
+                        RunStats.MissileCooldown *= 0.15f; // salva atrás de salva
                         RunStats.LockInterval *= 0.35f;
                         break;
                     case PowerupKind.DrenoVital: RunStats.HealOnKill += item.info.amount; break;

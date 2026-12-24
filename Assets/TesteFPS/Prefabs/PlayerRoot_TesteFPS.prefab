@@ -5032,8 +5032,8 @@ MonoBehaviour:
   lockRadiusFps: 0.24
   maxLocksPerEnemy: 2
   launchInterval: 0.07
-  cooldown: 0.8
-  damage: 45
+  cooldown: 6
+  damage: 110
 --- !u!1 &2902680860460800142
 GameObject:
   m_ObjectHideFlags: 0
@@ -22765,6 +22765,9 @@ MonoBehaviour:
   weaponReady: {fileID: 8300000, guid: 4a93952f9a1c60c41b1bc799fc350f8c, type: 3}
   hitConfirm: {fileID: 8300000, guid: 92537d153808d1a48a7ef9025dc09ca4, type: 3}
   killConfirm: {fileID: 8300000, guid: 4a93952f9a1c60c41b1bc799fc350f8c, type: 3}
+  killBlast: []
+  killConfirmVolume: 0.2
+  killBlastVolume: 0.2
   aimIn: {fileID: 8300000, guid: 5a1988b0e54c4554684b2134c465f7a8, type: 3}
   switchView: {fileID: 8300000, guid: c841f43fccd0ce44c990acb2caf3ffc8, type: 3}
   playerHurt: {fileID: 8300000, guid: 0d852eca4525bb041a38c827188a2297, type: 3}
@@ -26440,7 +26443,7 @@ MonoBehaviour:
   player: {fileID: 863483386145153496}
   maxEnergy: 100
   dashCost: 25
-  missileCost: 10
+  missileCost: 20
   regenPerSecond: 18
   regenDelay: 0.7
 --- !u!114 &2583646138735833374

@@ -100,7 +100,7 @@ namespace TesteFPS
             float distance = flat.magnitude;
             Vector3 wanted = Vector3.zero;
 
-            if (combat && distance < sightRange && distance > 0.1f)
+            if (combat && (distance < sightRange || RunController.IsRunning) && distance > 0.1f)
             {
                 Vector3 forward = flat / distance;
                 seeTimer -= dt;
@@ -117,11 +117,11 @@ namespace TesteFPS
                 }
 
                 // Longe ou sem visão: corre até o jogador. Na distância certa: anda de lado.
-                if (distance > keepDistance || !sees) wanted = forward * speed;
+                if (distance > keepDistance || !sees) wanted = forward * Pace(distance);
                 else if (distance < keepDistance * 0.5f) wanted = -forward * (speed * 0.5f);
                 wanted += Vector3.Cross(Vector3.up, forward) * (strafe * speed * (sees ? 0.45f : 0.8f));
                 wanted += Separation() * (speed * 1.5f); // não se amontoam
-                wanted = Vector3.ClampMagnitude(wanted, speed);
+                wanted = Vector3.ClampMagnitude(wanted, Pace(distance));
                 Turn(forward, dt);
 
                 bool turn = Time.time >= nextGroupShot || IsCharging;

@@ -33,6 +33,8 @@ namespace TesteFPS
         [SerializeField] private float extractionOpen = 60f;
         [Tooltip("Distância do jogador em que a extração abre: mínima e máxima (m).")]
         [SerializeField] private Vector2 extractionDistance = new Vector2(30f, 70f);
+        [Tooltip("Até que distância do jogador aparecem jazidas, coletores, terminais e contêineres novos (m).")]
+        [SerializeField] private float placeDistance = 100f;
         [SerializeField] private float silhouetteTime = 5f;
 
         [Header("Céu da Sombra")]
@@ -65,7 +67,7 @@ namespace TesteFPS
         {
             run = RunController.Instance;
             contract = run.Definition;
-            for (int i = 0; i < contract.containers; i++) SpawnContainer(12f);
+            for (int i = 0; i < contract.containers; i++) SpawnContainer(12f, i % 3 == 0 ? placeDistance : 999f); // parte sempre fica perto do começo
         }
 
         private void Update()
@@ -112,12 +114,12 @@ namespace TesteFPS
         private IEnumerator ReturnContainer()
         {
             yield return new WaitForSeconds(containerReturn);
-            if (!run.IsFinalBoss) SpawnContainer(35f);
+            if (!run.IsFinalBoss) SpawnContainer(35f, placeDistance);
         }
 
-        private void SpawnContainer(float awayFromPlayer)
+        private void SpawnContainer(float awayFromPlayer, float farthest)
         {
-            if (FindSpot(awayFromPlayer, 2f, out Vector3 point)) Instantiate(containerPrefab, point, Quaternion.Euler(0f, Random.value * 360f, 0f));
+            if (FindSpot(awayFromPlayer, 2f, out Vector3 point, farthest)) Instantiate(containerPrefab, point, Quaternion.Euler(0f, Random.value * 360f, 0f));
         }
 
         // Socorro: na luta final o mapa se esvazia e só vem um contêiner de tempos em tempos.
@@ -141,13 +143,14 @@ namespace TesteFPS
             finalTimer += Time.deltaTime;
             if (finalTimer < finalContainerEvery) return;
             finalTimer = 0f;
-            SpawnContainer(15f);
+            SpawnContainer(15f, 60f);
         }
 
         // ---- Lugares ----
 
-        private ArenaPlace AddPlace(ArenaPlace prefab, string notice, float nearest = 25f, float farthest = 999f)
+        private ArenaPlace AddPlace(ArenaPlace prefab, string notice, float nearest = 25f, float farthest = 0f)
         {
+            if (farthest <= 0f) farthest = placeDistance;
             if (!FindSpot(nearest, 5f, out Vector3 point, farthest) && !FindSpot(12f, 3f, out point)) return null;
             ArenaPlace place = Instantiate(prefab, point, Quaternion.identity);
             place.OnFilled += Place_Filled;
@@ -287,9 +290,12 @@ namespace TesteFPS
         private bool FindSpot(float awayFromPlayer, float clearRadius, out Vector3 point, float farthest = 999f)
         {
             Vector3 player = Player.Instance.transform.position;
+            // Só sorteia perto o bastante: a arena é grande e quase tudo cairia longe demais.
+            float left = Mathf.Max(-halfSize, player.x - farthest), right = Mathf.Min(halfSize, player.x + farthest);
+            float back = Mathf.Max(-halfSize, player.z - farthest), front = Mathf.Min(halfSize, player.z + farthest);
             for (int i = 0; i < 200; i++)
             {
-                point = new Vector3(Random.Range(-halfSize, halfSize), 0f, Random.Range(-halfSize, halfSize));
+                point = new Vector3(Random.Range(left, right), 0f, Random.Range(back, front));
                 float distance = Vector3.Distance(point, new Vector3(player.x, 0f, player.z));
                 if (distance < awayFromPlayer || distance > farthest) continue;
                 if (Physics.CheckSphere(point + Vector3.up * (clearRadius + 0.5f), clearRadius, worldMask, QueryTriggerInteraction.Ignore)) continue;

@@ -48,7 +48,8 @@ namespace TesteFPS
             fuel.color = Player.Instance.FuelNormalized < 0.2f ? style.Attention : style.Neutral;
 
             int count = missiles.IsLocking ? missiles.Locks.Count : Mathf.Min(missiles.MaxLocks, reserve.AffordableMissiles);
-            string shown = count.ToString();
+            // Recarregando: mostra quantos segundos faltam.
+            string shown = missiles.CooldownLeft > 0f ? Mathf.CeilToInt(missiles.CooldownLeft) + "s" : count.ToString();
             if (missileText.text != shown) missileText.text = shown;
             missileText.color = missiles.IsLocking || count == 0 ? style.Attention : missiles.Ready >= 1f ? style.Neutral : HudStyle.Fade(style.Neutral, 0.55f);
         }

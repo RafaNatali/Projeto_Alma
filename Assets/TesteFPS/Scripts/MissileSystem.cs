@@ -29,8 +29,10 @@ namespace TesteFPS
 
         [Header("Disparo")]
         [SerializeField] private float launchInterval = 0.07f;
-        [SerializeField] private float cooldown = 0.8f;
-        [SerializeField] private float damage = 45f;
+        [Tooltip("Espera entre uma salva e outra (s).")]
+        [SerializeField] private float cooldown = 6f;
+        [Tooltip("Dano no alvo marcado. Quem está em volta leva parte dele.")]
+        [SerializeField] private float damage = 110f;
 
         public readonly List<Enemy> Locks = new List<Enemy>();
         public bool IsLocking { get; private set; }
@@ -40,6 +42,7 @@ namespace TesteFPS
         public int MaxLocks => maxLocks + RunStats.ExtraLocks;
         public float LockRadius => Mathf.Lerp(lockRadius, lockRadiusFps, aim.FirstPersonBlend);
         public float Ready => 1f - Mathf.Clamp01(cooldownTimer / cooldown);
+        public float CooldownLeft => cooldownTimer; // s
 
         private float cooldownTimer;
         private float lockTimer;
@@ -81,7 +84,11 @@ namespace TesteFPS
 
         private void LateUpdate()
         {
-            cooldownTimer = Mathf.Max(0f, cooldownTimer - Time.deltaTime);
+            if (cooldownTimer > 0f)
+            {
+                cooldownTimer = Mathf.Max(0f, cooldownTimer - Time.deltaTime);
+                if (cooldownTimer <= 0f) TesteAssets.Instance.Play2D(TesteAssets.Instance.weaponReady, 0.35f, 0f, 0.85f); // salva pronta
+            }
             if (!IsLocking || GameClock.IsStopped) return;
             if (!gameInput.MissileHeld) // soltou enquanto o tempo estava parado
             {
@@ -143,7 +150,7 @@ namespace TesteFPS
 
         private IEnumerator LaunchAll(Enemy[] targets)
         {
-            cooldownTimer = cooldown;
+            cooldownTimer = cooldown * RunStats.MissileCooldown;
             OnLaunched?.Invoke();
             TesteAssets assets = TesteAssets.Instance;
             for (int i = 0; i < targets.Length; i++)
@@ -160,7 +167,7 @@ namespace TesteFPS
                 {
                     Vector3 spread = n == 0 ? dir : (dir + UnityEngine.Random.insideUnitSphere * 0.7f).normalized;
                     HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(spread));
-                    missile.Launch(targets[i], spread, power);
+                    missile.Launch(targets[i], spread, power, RunStats.Swarm ? 0.65f : 1f);
                 }
                 assets.Play2D(assets.missileLaunch, 0.7f, 0.03f, 1f + 0.03f * i);
                 CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.08f);

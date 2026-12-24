@@ -72,7 +72,6 @@ namespace TesteFPS
         public static float FrozenUntil { get; set; } // powerup Interferência
         protected bool IsRetreating => retreatTimer > 0f;
         public bool IsBoss => boss;
-        public virtual bool CanRecycle => !boss; // longe demais, pode reaparecer perto do jogador
         public virtual float Radius => 1.2f; // tamanho para explosões e lâminas (m)
         public bool IsAboutToShoot => charge > 0f;
         public GameObject SourcePrefab => prefab;
@@ -188,6 +187,13 @@ namespace TesteFPS
             Remove();
         }
 
+        // Ficou para trás, longe e fora da tela: sai sem efeito nenhum, e outro entra pela regra normal.
+        public void Leave()
+        {
+            Active.Remove(this);
+            Remove();
+        }
+
         private void Remove()
         {
             IsAlive = false;
@@ -229,7 +235,7 @@ namespace TesteFPS
             Vector3 forward = distance > 0.1f ? flat / distance : transform.forward;
 
             retreatTimer -= dt;
-            Vector3 wanted = forward * (distance > keepDistance ? speed : -speed * 0.4f);
+            Vector3 wanted = forward * (distance > keepDistance ? Pace(distance) : -speed * 0.4f);
             if (retreatTimer > 0f || PlayerHealth.IsDead) wanted = distance < 16f ? forward * -speed : Vector3.zero;
             if (keepDistance > 0f && distance < keepDistance * 1.3f) wanted += Vector3.Cross(Vector3.up, forward) * (strafe * speed * 0.7f);
             wanted += Separation() * speed;
@@ -255,6 +261,15 @@ namespace TesteFPS
             punch = Mathf.MoveTowards(punch, 0f, dt / 0.15f);
             visual.localRotation = Quaternion.Euler(-punch * 14f, 0f, 0f);
             visual.localScale = Vector3.one * (1f + punch * 0.18f);
+        }
+
+        // Longe do jogador, corre para alcançar. É o que substitui trazer o inimigo de volta de repente.
+        private const float ChaseNear = 32f, ChaseFar = 55f; // onde a corrida começa e onde chega ao máximo (m)
+        private const float ChaseSpeed = 30f;                // m/s, mais que o mecha correndo
+        protected float Pace(float distance)
+        {
+            if (!RunController.IsRunning) return speed;
+            return Mathf.Lerp(speed, Mathf.Max(speed, ChaseSpeed), Mathf.InverseLerp(ChaseNear, ChaseFar, distance));
         }
 
         protected Vector3 Separation() => EnemyGrid.Separation(transform.position);

@@ -235,7 +235,8 @@ MonoBehaviour:
   topSpeed: 75
   accel: 70
   turnRate: 420
-  blastRadius: 5
+  blastRadius: 9
+  splashDamage: 0.7
   life: 5
   worldMask:
     serializedVersion: 2

@@ -72,7 +72,7 @@ MonoBehaviour:
     opensModuleSlot: 0
     shadow: 0
     bounty: 0
-  containers: 4
+  containers: 14
   depositTimes:
   - 120
   magnetTimes:
@@ -198,4 +198,4 @@ MonoBehaviour:
     - 7
   spawnNear: 32
   spawnFar: 50
-  recycleDistance: 80
+  leaveDistance: 120

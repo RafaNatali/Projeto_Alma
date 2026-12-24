@@ -7,7 +7,7 @@ namespace TesteFPS
     public static class RunStats
     {
         // Multiplicam
-        public static float Damage, RifleDamage, MissileDamage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange, MissileCost, DashCost, AimCircle;
+        public static float Damage, RifleDamage, MissileDamage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange, MissileCost, MissileCooldown, DashCost, AimCircle;
         public static float ModuleReach, ModuleInterval; // alcance e intervalo dos módulos
         public static float DamageTaken; // dano que o jogador recebe
         // Somam
@@ -24,7 +24,7 @@ namespace TesteFPS
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset()
         {
-            Damage = RifleDamage = MissileDamage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = MissileCost = DashCost = AimCircle = 1f;
+            Damage = RifleDamage = MissileDamage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = MissileCost = MissileCooldown = DashCost = AimCircle = 1f;
             ModuleReach = ModuleInterval = DamageTaken = 1f;
             ExtraEnergy = ExtraHealth = CritChance = Luck = HealOnKill = HealPerSecond = 0f;
             Pierce = ExtraLocks = Bounces = 0;

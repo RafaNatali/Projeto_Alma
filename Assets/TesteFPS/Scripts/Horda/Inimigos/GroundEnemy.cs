@@ -45,8 +45,8 @@ namespace TesteFPS
             Vector3 wanted = Wanted(forward, distance) + Separation() * (speed * 1.2f);
             Probe(wanted, dt);
             if (wallNormal != Vector3.zero && Vector3.Dot(wanted, wallNormal) < 0f)
-                wanted = Vector3.ProjectOnPlane(wanted, wallNormal).normalized * speed; // desliza pela parede
-            Velocity = Vector3.Lerp(Velocity, Vector3.ClampMagnitude(wanted, speed), 1f - Mathf.Exp(-5f * dt));
+                wanted = Vector3.ProjectOnPlane(wanted, wallNormal).normalized * Pace(distance); // desliza pela parede
+            Velocity = Vector3.Lerp(Velocity, Vector3.ClampMagnitude(wanted, Pace(distance)), 1f - Mathf.Exp(-5f * dt));
 
             Vector3 position = transform.position + Velocity * dt;
             position.y = Mathf.MoveTowards(position.y, groundY, 14f * dt);
@@ -61,7 +61,7 @@ namespace TesteFPS
         protected virtual Vector3 Wanted(Vector3 forward, float distance)
         {
             if (PlayerHealth.IsDead || IsRetreating) return distance < 14f ? forward * -speed : Vector3.zero;
-            return distance > keepDistance ? forward * speed : Vector3.zero;
+            return distance > keepDistance ? forward * Pace(distance) : Vector3.zero;
         }
 
         protected virtual void Attack(float distance, float dt) { }
@@ -75,7 +75,7 @@ namespace TesteFPS
             Vector3 origin = transform.position + Vector3.up * 2f;
             if (Physics.Raycast(origin, Vector3.down, out RaycastHit ground, 40f, worldMask, QueryTriggerInteraction.Ignore)) groundY = ground.point.y;
             wallNormal = Vector3.zero;
-            if (wanted.sqrMagnitude > 0.1f && Physics.Raycast(transform.position + Vector3.up, wanted.normalized, out RaycastHit wall, radius + 1.6f, worldMask, QueryTriggerInteraction.Ignore) && wall.normal.y < 0.5f)
+            if (wanted.sqrMagnitude > 0.1f && Physics.Raycast(transform.position + Vector3.up, wanted.normalized, out RaycastHit wall, radius + 1.6f + Velocity.magnitude * 0.16f, worldMask, QueryTriggerInteraction.Ignore) && wall.normal.y < 0.5f)
                 wallNormal = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
         }
 

@@ -27,7 +27,7 @@ namespace TesteFPS
         private EnemySpawner spawner;
         private float[] pending;      // inimigos acumulados de cada linha, com fração
         private int nextSiege, nextBoss;
-        private float fillTimer, recycleTimer, eliteTimer, restTimer;
+        private float fillTimer, cleanTimer, eliteTimer, restTimer;
         private float healthNow = 1f;
         private bool cleared;
         public float RateScale { get; set; } = 1f; // terminal de risco
@@ -78,7 +78,7 @@ namespace TesteFPS
             }
             TickElites(elapsed, dt, health);
             TickEvents(elapsed, health);
-            Recycle(dt, player);
+            CleanUp(dt, player);
         }
 
         private void TickLine(int index, float elapsed, float dt, float health)
@@ -137,7 +137,7 @@ namespace TesteFPS
             for (int i = 0; i < count; i++)
             {
                 Vector3 point = center + Quaternion.Euler(0f, i * 360f / count, 0f) * Vector3.forward * radius;
-                if (arena.Contains(new Vector3(point.x, 0f, point.z)) && !Physics.CheckSphere(point + Vector3.up * 3f, 1f, worldMask, QueryTriggerInteraction.Ignore)) Spawn(prefab, point, healthNow);
+                if (arena.Contains(new Vector3(point.x, 0f, point.z)) && !Physics.CheckSphere(point + Vector3.up * 3f, 1f, worldMask, QueryTriggerInteraction.Ignore)) Spawn(prefab, point, healthNow, true);
             }
         }
 
@@ -179,7 +179,7 @@ namespace TesteFPS
                     if (siege.sides == 2) angle = (i % 2 == 0 ? 0f : 180f) + Mathf.Lerp(-45f, 45f, i / (siege.count - 1f)) + Player.Instance.transform.eulerAngles.y + 90f;
                     Vector3 point = center + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * siege.radius;
                     if (!arena.Contains(new Vector3(point.x, 0f, point.z))) continue;
-                    Enemy enemy = Spawn(siege.prefab, point, health);
+                    Enemy enemy = Spawn(siege.prefab, point, health, true);
                     if (i < siege.elites) enemy.MakeElite();
                 }
             }
@@ -207,63 +207,84 @@ namespace TesteFPS
 
         private void SpawnGroup(Enemy prefab, int count, float health)
         {
-            Vector3 point = FindPoint(prefab);
+            // Jogador correndo: parte dos grupos cai do céu lá na frente. Fugir em linha reta não esvazia a horda.
+            bool ahead = FindAhead(out Vector3 point);
+            if (!ahead) point = FindPoint(prefab);
             for (int i = 0; i < count; i++)
             {
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle.normalized * 3f;
-                Spawn(prefab, point + new Vector3(offset.x, 0f, offset.y), health);
+                Spawn(prefab, point + new Vector3(offset.x, 0f, offset.y), health, ahead);
             }
         }
 
-        private Enemy Spawn(Enemy prefab, Vector3 point, float health)
+        private bool FindAhead(out Vector3 point)
+        {
+            point = Vector3.zero;
+            if (walkDirection.sqrMagnitude < 64f || Random.value > 0.5f) return false; // menos de 8 m/s é andar lutando
+            for (int i = 0; i < 8; i++)
+            {
+                point = Player.Instance.transform.position + Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * walkDirection.normalized * Random.Range(55f, 75f);
+                point.y = 0f;
+                if (arena.Contains(point) && !Physics.CheckSphere(point + Vector3.up * 3f, 2f, worldMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
+        }
+
+        // fromSky: quem nasce à vista cai do céu, em vez de surgir do nada.
+        private const float DropHeight = 20f;
+        private Enemy Spawn(Enemy prefab, Vector3 point, float health, bool fromSky = false)
         {
             point.y = prefab.IsGrounded ? 0f : Player.Instance.transform.position.y + 3f;
+            if (fromSky) point.y += DropHeight;
             Quaternion facing = Quaternion.LookRotation(Flat(Player.Instance.transform.position - point));
             Enemy enemy = TesteAssets.Instance.Get(prefab, point, facing);
             enemy.Spawn(prefab.gameObject, -1, health);
             return enemy;
         }
 
-        // Perto do jogador, dentro da arena, fora das paredes e, se der, fora da tela.
+        // Perto do jogador, dentro da arena, fora das paredes e fora da vista.
         private Vector3 FindPoint(Enemy prefab)
         {
             Vector3 player = Player.Instance.transform.position;
-            Vector3 fallback = -player.normalized * 20f;
-            for (int i = 0; i < 16; i++)
+            Vector3 fallback = player - Flat(Camera.main.transform.forward).normalized * run.spawnNear;
+            fallback.x = Mathf.Clamp(fallback.x, arena.min.x, arena.max.x);
+            fallback.z = Mathf.Clamp(fallback.z, arena.min.z, arena.max.z);
+            fallback.y = 0f;
+            for (int i = 0; i < 40; i++)
             {
                 float angle = Random.value * 360f;
-                // Andando, parte nasce à frente: fugir em linha reta não esvazia a horda.
-                if (walkDirection.sqrMagnitude > 9f && Random.value < 0.4f)
-                    angle = Quaternion.LookRotation(walkDirection).eulerAngles.y + Random.Range(-40f, 40f);
                 Vector3 point = player + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * Random.Range(run.spawnNear, run.spawnFar);
                 point.y = 0f;
                 if (!arena.Contains(point) || Physics.CheckSphere(point + Vector3.up * 3f, 2f, worldMask, QueryTriggerInteraction.Ignore)) continue;
-                fallback = point;
-                Vector3 view = Camera.main.WorldToViewportPoint(point + Vector3.up * 3f);
-                bool onScreen = view.z > 0f && view.x > 0f && view.x < 1f;
-                if (!onScreen || i >= 8) return point;
+                if (!InSight(point + Vector3.up * 3f)) return point;
             }
             return fallback;
         }
 
-        private void Recycle(float dt, Vector3 player)
+        // Na tela e sem nada na frente.
+        private bool InSight(Vector3 point)
         {
-            recycleTimer -= dt;
-            if (recycleTimer > 0f) return;
-            recycleTimer = 0.5f;
-            float limit = run.recycleDistance * run.recycleDistance;
-            bool moved = false;
-            foreach (Enemy enemy in Enemy.Active)
+            Transform camera = Camera.main.transform;
+            Vector3 view = Camera.main.WorldToViewportPoint(point);
+            bool onScreen = view.z > 0f && view.x > -0.15f && view.x < 1.15f;
+            return onScreen && !Physics.Linecast(camera.position, point, worldMask, QueryTriggerInteraction.Ignore);
+        }
+
+        // Ninguém muda de lugar: quem fica longe corre atrás. Só o comum que se perdeu, sem ninguém ver, sai da conta.
+        private void CleanUp(float dt, Vector3 player)
+        {
+            cleanTimer -= dt;
+            if (cleanTimer > 0f) return;
+            cleanTimer = 0.5f;
+            float limit = run.leaveDistance * run.leaveDistance;
+            for (int i = Enemy.Active.Count - 1; i >= 0; i--)
             {
+                Enemy enemy = Enemy.Active[i];
+                if (enemy.IsBoss || enemy.IsElite || enemy.IsOnScreen()) continue;
                 Vector3 place = enemy.transform.position;
-                bool lost = Mathf.Abs(place.x) > arena.extents.x + 6f || Mathf.Abs(place.z) > arena.extents.z + 6f; // passou para trás da parede
-                if (!enemy.CanRecycle || (!lost && Flat(enemy.transform.position - player).sqrMagnitude < limit)) continue;
-                Vector3 point = FindPoint(enemy);
-                point.y = enemy.transform.position.y;
-                enemy.transform.position = point;
-                moved = true;
+                bool outside = Mathf.Abs(place.x) > arena.extents.x + 6f || Mathf.Abs(place.z) > arena.extents.z + 6f; // passou para trás da parede
+                if (outside || Flat(place - player).sqrMagnitude > limit) enemy.Leave();
             }
-            if (moved) Physics.SyncTransforms(); // sem isto o CharacterController volta para o lugar antigo
         }
 
         private static int CountAlive(Enemy prefab)
