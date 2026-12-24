@@ -306,8 +306,7 @@ namespace TesteFPS
         {
             if (shootInterval <= 0f || PlayerHealth.IsDead) return;
             shootTimer -= dt;
-            // Em 1ª pessoa, quem está fora da tela espera: nenhum tiro chega sem aviso.
-            if (shootTimer > 0f || toPlayer.magnitude > 60f || (ViewModeController.Instance.IsFirstPerson && !IsOnScreen()))
+            if (shootTimer > 0f || toPlayer.magnitude > 60f)
             {
                 if (charge <= 0f) return;
                 charge = 0f;

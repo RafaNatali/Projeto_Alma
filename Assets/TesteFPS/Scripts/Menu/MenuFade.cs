@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TesteFPS
 {
-    // Entrada curta de uma tela ou carta: aparece e sobe alguns pixels. Funciona com o jogo pausado.
+    // Entrada curta de uma tela ou carta: aparece, sobe alguns pixels e os títulos se decifram. Funciona com o jogo pausado.
     public class MenuFade : MonoBehaviour
     {
         private const float Duration = 0.16f; // s
@@ -29,6 +29,9 @@ namespace TesteFPS
             fade.time = -delay;
             fade.enabled = true;
             fade.Apply();
+            HudStyle style = MenuKit.Instance.Style;
+            foreach (UnityEngine.UI.Text text in target.GetComponentsInChildren<UnityEngine.UI.Text>())
+                if ((text.font == style.Bold && text.fontSize >= 28) || text.font == style.Mono) TextDecode.Play(text, delay);
         }
 
         private void OnDisable()

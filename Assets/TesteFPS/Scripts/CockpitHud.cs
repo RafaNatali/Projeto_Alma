@@ -5,14 +5,12 @@ namespace TesteFPS
 {
     // Estado do mecha nas bordas da tela, com o mesmo lugar para cada coisa nos dois modos:
     // lugar e abates em cima à esquerda, vida em cima no meio, dash embaixo à esquerda, calor da arma embaixo à direita.
-    // Só o mapa muda de lado: em cima à direita no cockpit, embaixo da placa do lugar em 3ª pessoa.
     // Em 1ª pessoa fica projetado no vidro (balança com a cabine) e a fileira de baixo está no painel físico.
     [DefaultExecutionOrder(192)]
     public class CockpitHud : MonoBehaviour
     {
         [Header("Componentes")]
         [SerializeField] private HudStyle style;
-        [SerializeField] private CockpitView cockpit;
         [SerializeField] private PlayerWeapons weapons;
         [SerializeField] private MissileSystem missiles;
         [Tooltip("Silhueta branca da arma. Enche conforme o calor.")]
@@ -23,13 +21,9 @@ namespace TesteFPS
 
         [Header("Lugar de cada peça, a partir do centro (pixels em 1080p)")]
         [SerializeField] private Vector2 sectorPlace = new Vector2(-762f, 453f);
-        [SerializeField] private Vector2 mapPlaceTps = new Vector2(-800f, 276f);
-        [SerializeField] private Vector2 dashPlaceTps = new Vector2(-852f, -440f);
-        [SerializeField] private Vector2 weaponPlaceTps = new Vector2(742f, -450f);
-        [Tooltip("1ª pessoa: por dentro das divisórias do cockpit.")]
-        [SerializeField] private Vector2 mapPlaceFps = new Vector2(690f, 312f);
-        [SerializeField] private Vector2 dashPlaceFps = new Vector2(-640f, -330f);
-        [SerializeField] private Vector2 weaponPlaceFps = new Vector2(540f, -340f);
+        [SerializeField] private Vector2 mapPlace = new Vector2(-800f, 276f);
+        [SerializeField] private Vector2 dashPlace = new Vector2(-852f, -440f);
+        [SerializeField] private Vector2 weaponPlace = new Vector2(742f, -450f);
         [Tooltip("Abaixo desta fração a blindagem fica vermelha.")]
         [SerializeField, Range(0f, 1f)] private float criticalArmor = 0.3f;
 
@@ -38,7 +32,6 @@ namespace TesteFPS
 
         private const float DashRadius = 56f;
         private RectTransform glass, dash, gun, strip;
-        private CanvasGroup group;
         private Image healthImage, weaponFill;
         private Text healthText, shieldText, dashText, heatText;
         private UIArc dashArc;
@@ -48,7 +41,6 @@ namespace TesteFPS
         private void Awake()
         {
             glass = HudUI.NewRect("Estado do mecha", transform);
-            group = glass.gameObject.AddComponent<CanvasGroup>();
             RadarSlot = HudUI.NewRect("Lugar do radar", glass);
             SectorSlot = HudUI.NewPlate("Lugar", glass, style, new Vector2(308f, 94f)).rectTransform;
             BuildArmor();
@@ -87,7 +79,7 @@ namespace TesteFPS
             dashText = HudUI.NewText(dash, style.Bold, "DASH", Vector2.zero, 28, TextAnchor.MiddleCenter, style.Neutral);
         }
 
-        // Silhueta que enche conforme o calor, com o número ao lado. Igual em 1ª e 3ª pessoa.
+        // Silhueta que enche conforme o calor, com o número ao lado.
         private void BuildWeapon()
         {
             // Arma da Oficina: o ícone dela é quadrado, então fica um pouco menor para ocupar o mesmo lugar.
@@ -110,17 +102,13 @@ namespace TesteFPS
 
         private void LateUpdate()
         {
-            bool firstPerson = ViewModeController.Instance.ShowsCockpit;
-            group.alpha = firstPerson ? cockpit.Appear : 1f;
-            glass.anchoredPosition = firstPerson ? cockpit.GlassOffset : Vector2.zero;
             // Em telas menos largas que 16:9 os cantos chegam para dentro, senão ficam cortados.
             float side = (Mathf.Min(960f, HudUI.ScreenHeight * 0.5f * Screen.width / Screen.height) - 960f);
             Place(SectorSlot, sectorPlace, side);
-            Place(RadarSlot, firstPerson ? mapPlaceFps : mapPlaceTps, side);
-            Place(dash, firstPerson ? dashPlaceFps : dashPlaceTps, side);
-            Place(gun, firstPerson ? weaponPlaceFps : weaponPlaceTps, side);
-            if (strip.gameObject.activeSelf == firstPerson) strip.gameObject.SetActive(!firstPerson);
-            if (!firstPerson) row.Refresh(missiles);
+            Place(RadarSlot, mapPlace, side);
+            Place(dash, dashPlace, side);
+            Place(gun, weaponPlace, side);
+            row.Refresh(missiles);
 
             shownHealth = Mathf.Lerp(shownHealth, PlayerHealth.Instance.Normalized, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
             healthImage.rectTransform.anchorMax = new Vector2(shownHealth, 1f);

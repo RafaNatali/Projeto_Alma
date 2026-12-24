@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TesteFPS
 {
-    // Troca o modelo da arma na mão do mecha ou no cockpit. O rifle padrão é o que já estava na cena.
+    // Troca o modelo da arma na mão do mecha. O rifle padrão é o que já estava na cena.
     public class WeaponModel : MonoBehaviour
     {
         [SerializeField] private GameObject standard;
@@ -13,7 +13,6 @@ namespace TesteFPS
         [SerializeField] private Material[] rarityMaterials;
         [Tooltip("Tamanho e lugar da arma nova em relação a este objeto.")]
         [SerializeField] private float size = 1f;
-        [SerializeField] private bool cockpit;
         [SerializeField] private Vector3 offset = new Vector3(0f, -0.105f, -0.255f);
 
         private GameObject current;
@@ -22,7 +21,7 @@ namespace TesteFPS
 
         private void Start()
         {
-            // No cockpit ninguém manda: ele mesmo veste a arma equipada.
+            // Se ninguém mandou antes, veste a arma equipada.
             if (!ready) Show(GameSession.InTraining ? null : SaveSystem.Current.Weapon);
         }
 
@@ -42,17 +41,16 @@ namespace TesteFPS
             }
 
             WeaponData weapon = ItemCatalog.Instance.Weapon(item.id);
-            float scale = cockpit ? size * weapon.cockpitScale : size;
             current = Instantiate(weapon.model, transform);
-            current.transform.localPosition = offset * scale;
+            current.transform.localPosition = offset * size;
             current.transform.localRotation = Quaternion.identity;
-            current.transform.localScale = Vector3.one * scale;
+            current.transform.localScale = Vector3.one * size;
             Renderer[] renderers = current.GetComponentsInChildren<Renderer>();
             foreach (Renderer r in renderers)
             {
                 r.sharedMaterial = rarityMaterials[(int)item.rarity];
                 r.gameObject.layer = gameObject.layer;
-                if (!cockpit) r.renderingLayerMask |= FilmFeature.ActorLayer; // ganha o contorno
+                r.renderingLayerMask |= FilmFeature.ActorLayer; // ganha o contorno
                 r.shadowCastingMode = standard.GetComponentInChildren<Renderer>(true).shadowCastingMode;
             }
             if (muzzle != null)

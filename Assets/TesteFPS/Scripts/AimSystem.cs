@@ -12,10 +12,8 @@ namespace TesteFPS
         [SerializeField] private ThirdPersonCameraController look;
 
         [Header("Círculo (fração da altura da tela)")]
-        [Tooltip("Área da mira automática em 3ª pessoa.")]
+        [Tooltip("Área da mira automática.")]
         [SerializeField] private float hipRadius = 0.2f;
-        [Tooltip("Em 1ª pessoa o FOV é maior: o mesmo círculo pegaria um ângulo quase duas vezes mais largo.")]
-        [SerializeField] private float hipRadiusFps = 0.125f;
         [SerializeField] private float aimRadius = 0.045f;
 
         [Header("Alvo")]
@@ -55,7 +53,6 @@ namespace TesteFPS
         public float LockProgress => Mathf.Clamp01(lockTimer / lockTime);
         public bool IsLocked => AutoTarget != null && lockTimer >= lockTime;
         public Vector3 LeadPoint { get; private set; } // onde o alvo vai estar quando a bala chegar
-        public float FirstPersonBlend { get; private set; } // 0 = 3ª pessoa, 1 = 1ª pessoa
 
         private Camera cam;
         private PlayerWeapons weapons;
@@ -76,8 +73,7 @@ namespace TesteFPS
             if (aiming && !IsAiming) TesteAssets.Instance.Play2D(TesteAssets.Instance.aimIn, 0.4f);
             IsAiming = aiming;
             CameraFeel.Instance.SetAiming(IsAiming);
-            FirstPersonBlend = Mathf.MoveTowards(FirstPersonBlend, ViewModeController.Instance.IsFirstPerson ? 1f : 0f, Time.deltaTime / 0.35f);
-            float hip = Mathf.Lerp(hipRadius, hipRadiusFps, FirstPersonBlend) * RunStats.AimCircle;
+            float hip = hipRadius * RunStats.AimCircle;
             RadiusFraction = Mathf.Lerp(hip, aimRadius, Mathf.SmoothStep(0f, 1f, CameraFeel.Instance.AimBlend));
 
             if (IsAiming)

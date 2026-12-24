@@ -245,6 +245,49 @@ MonoBehaviour:
   texture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
+--- !u!114 &-5583225378959258936
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a36006ee1442b9141b56900759dbc53d, type: 3}
+  m_Name: FilmLook
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.FilmLook
+  active: 1
+  outline:
+    m_OverrideState: 1
+    m_Value: 0
+  outlineWidth:
+    m_OverrideState: 1
+    m_Value: 1.4
+  outlineColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.02, g: 0.03, b: 0.04, a: 1}
+  outlineDistance:
+    m_OverrideState: 1
+    m_Value: 110
+  halation:
+    m_OverrideState: 1
+    m_Value: 0
+  halationThreshold:
+    m_OverrideState: 1
+    m_Value: 1.1
+  halationTint:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.32, b: 0.12, a: 1}
+  aberration:
+    m_OverrideState: 1
+    m_Value: 0
+  defocus:
+    m_OverrideState: 1
+    m_Value: 0
+  grain:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &-5520245016509672950
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -639,6 +682,7 @@ MonoBehaviour:
   - {fileID: 1943031531058876722}
   - {fileID: -1187353077298445937}
   - {fileID: -7384349720537534196}
+  - {fileID: -5583225378959258936}
 --- !u!114 &853819529557874667
 MonoBehaviour:
   m_ObjectHideFlags: 3

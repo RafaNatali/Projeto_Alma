@@ -26,8 +26,8 @@ namespace TesteFPS
             foreach (string hint in hints)
             {
                 string[] parts = hint.Split('|');
-                if (parts[0] != "") keyboard += (keyboard == "" ? "" : "      ") + "<color=#FF8A4C>" + parts[0] + "</color>  " + parts[2];
-                if (parts[1] != "") gamepad += (gamepad == "" ? "" : "      ") + "<color=#FF8A4C>" + parts[1] + "</color>  " + parts[2];
+                if (parts[0] != "") keyboard += (keyboard == "" ? "" : "      ") + "<color=#B4FFEE>" + parts[0] + "</color>  " + parts[2];
+                if (parts[1] != "") gamepad += (gamepad == "" ? "" : "      ") + "<color=#B4FFEE>" + parts[1] + "</color>  " + parts[2];
             }
             usingPad = CameraFeel.UsingGamepad();
             Show();

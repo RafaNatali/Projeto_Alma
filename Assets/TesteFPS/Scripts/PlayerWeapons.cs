@@ -15,10 +15,6 @@ namespace TesteFPS
         [SerializeField] private ThirdPersonCameraController look;
         [Tooltip("Ponta da arma na mão direita do mecha.")]
         [SerializeField] private Transform tpsMuzzle;
-        [Tooltip("Ponta da arma vista do cockpit.")]
-        [SerializeField] private Transform fpsMuzzle;
-        [Tooltip("Câmera do cockpit. Tem outro FOV, então a ponta da arma precisa ser convertida para a câmera do cenário.")]
-        [SerializeField] private Camera cockpitCamera;
 
         [Header("Arma")]
         // Versão anterior, para comparar: 0.09 s, calor 0.029, dispersão em 0.8 s.
@@ -189,18 +185,10 @@ namespace TesteFPS
             OnOverheated?.Invoke();
         }
 
-        // Mesmo ponto da tela, visto pela câmera do cenário, 1 m à frente dela.
-        private Vector3 CockpitMuzzleInWorld()
-        {
-            Vector3 screen = cockpitCamera.WorldToViewportPoint(fpsMuzzle.position);
-            return Camera.main.ViewportToWorldPoint(new Vector3(screen.x, screen.y, 1f));
-        }
-
         private void Fire()
         {
-            bool firstPerson = ViewModeController.Instance.ShowsCockpit;
-            Transform muzzle = firstPerson ? fpsMuzzle : tpsMuzzle;
-            Vector3 origin = firstPerson ? CockpitMuzzleInWorld() : muzzle.position;
+            Transform muzzle = tpsMuzzle;
+            Vector3 origin = muzzle.position;
 
             // Antecipação: mira onde o inimigo vai estar quando a bala chegar.
             Vector3 point = aim.AimPoint;
@@ -226,7 +214,7 @@ namespace TesteFPS
                 if (RunController.IsRunning) bullet.SetSpecial(rebound ? 1 + RunStats.Bounces : RunStats.Bounces, IsFurnace ? furnaceRadius * RunStats.BlastRadius : explosive && i == 0 ? 3f * RunStats.BlastRadius : 0f);
             }
 
-            GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f * Mathf.Min(1.25f, profile.flashScale) : 0.9f * profile.flashScale) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
+            GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, 0.9f * profile.flashScale * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;
             // Quente, o som sobe um pouco de tom.
             assets.Play2D(profile.shots.Length > 0 ? profile.shots : assets.shot, profile.shotVolume, 0.05f, profile.pitch * (1f + 0.08f * Mathf.InverseLerp(0.7f, 1f, Temperature)));

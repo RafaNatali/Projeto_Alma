@@ -164,7 +164,7 @@ namespace TesteFPS
             lastSelected = null;
         }
 
-        private static string Badge(int count) => count == 0 ? "" : "  <size=22><color=#FF8A4C>" + count + "</color></size>";
+        private static string Badge(int count) => count == 0 ? "" : "  <size=22><color=#B4FFEE>" + count + "</color></size>";
 
         private void ShowMoney()
         {

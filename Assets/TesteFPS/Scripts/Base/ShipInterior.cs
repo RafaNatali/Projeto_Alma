@@ -60,6 +60,7 @@ namespace TesteFPS
         private CameraClearFlags homeClear;
         private bool homeFog;
         private AmbientMode homeAmbient;
+        private Color homeAmbientLight;
         private float homeReflection;
 
         private void Awake() => ship.SetActive(false);
@@ -84,6 +85,7 @@ namespace TesteFPS
             mechaHomeTurn = mecha.rotation;
             homeFog = RenderSettings.fog;
             homeAmbient = RenderSettings.ambientMode;
+            homeAmbientLight = RenderSettings.ambientLight;
             homeReflection = RenderSettings.reflectionIntensity;
 
             RenderSettings.fog = false;
@@ -109,6 +111,7 @@ namespace TesteFPS
         {
             RenderSettings.fog = homeFog;
             RenderSettings.ambientMode = homeAmbient;
+            RenderSettings.ambientLight = homeAmbientLight;
             RenderSettings.reflectionIntensity = homeReflection;
             view.clearFlags = homeClear;
             view.fieldOfView = homeFov;

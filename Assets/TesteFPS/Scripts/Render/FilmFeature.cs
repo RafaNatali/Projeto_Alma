@@ -57,7 +57,6 @@ namespace TesteFPS
             FilmLook look = VolumeManager.instance.stack.GetComponent<FilmLook>();
             if (look == null) return;
 
-            // O contorno é da câmera do mundo. O resto entra junto com o pós-processamento, que no cockpit é da câmera do cockpit.
             if (!Simple && look.outline.value > 0f && cameraData.renderType == CameraRenderType.Base)
             {
                 outline.look = look;

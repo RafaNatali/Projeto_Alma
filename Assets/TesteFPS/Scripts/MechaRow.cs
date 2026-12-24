@@ -17,7 +17,7 @@ namespace TesteFPS
         private float cursor;
         private float denied;
 
-        private readonly float scale; // 1 no painel do cockpit, maior na faixa da 3ª pessoa
+        private readonly float scale;
 
         public MechaRow(Transform parent, HudStyle style, Vector2 position, float scale = 1f, Sprite missileIcon = null)
         {

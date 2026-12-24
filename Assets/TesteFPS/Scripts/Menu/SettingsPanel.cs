@@ -210,9 +210,7 @@ namespace TesteFPS
         private void BuildGameplay()
         {
             GameSettings.Data data = GameSettings.Current;
-            Choice("Câmera ao começar", new[] { "Terceira pessoa", "Primeira pessoa" }, data.startFirstPerson ? 1 : 0, i => data.startFirstPerson = i == 1);
-            Degrees("Campo de visão em terceira pessoa", 40f, 70f, kit.DefaultFovTps + data.fovTps, v => data.fovTps = v - kit.DefaultFovTps);
-            Degrees("Campo de visão em primeira pessoa", 70f, 105f, kit.DefaultFovFps + data.fovFps, v => data.fovFps = v - kit.DefaultFovFps);
+            Degrees("Campo de visão", 40f, 70f, kit.DefaultFovTps + data.fovTps, v => data.fovTps = v - kit.DefaultFovTps);
             Percent("Tremor de tela", 0f, 2f, data.shake, v => data.shake = v);
             Percent("Efeitos de câmera (dash e clarões)", 0f, 1f, data.cameraEffects, v => data.cameraEffects = v);
             Choice("Assistência ao mirar", OnOff, data.aimAssist ? 1 : 0, i => data.aimAssist = i == 1);
@@ -236,7 +234,6 @@ namespace TesteFPS
             KeyRow("Atirar", actions["Fire"]);
             KeyRow("Mirar", actions["Aim"]);
             KeyRow("Mísseis", actions["Missile"]);
-            KeyRow("Trocar câmera", actions["SwitchView"]);
         }
 
         // ---------- Linhas ----------

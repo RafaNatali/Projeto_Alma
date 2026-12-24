@@ -73,11 +73,7 @@ namespace TesteFPS
             Vector3 dir = new Vector3(player.Velocity.x, 0f, player.Velocity.z);
             if (dir.sqrMagnitude <= 1f) return;
             speedLines.transform.rotation = Quaternion.LookRotation(dir); // só muda no próximo dash, mesmo se a câmera girar
-            // Em 1ª pessoa a onda abre à frente, na direção do dash, e o jogador passa por ela.
-            if (ViewModeController.Instance.IsFirstPerson)
-                assets.Vfx(assets.dashBurst, Camera.main.transform.position + dir.normalized * 9f, Quaternion.LookRotation(-dir), 1.6f, 1f);
-            else
-                assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 1.7f, Quaternion.LookRotation(-dir), 1f, 1f);
+            assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 1.7f, Quaternion.LookRotation(-dir), 1f, 1f);
         }
 
         private void Player_Landed(object sender, float fallSpeed)
@@ -101,7 +97,6 @@ namespace TesteFPS
         {
             boost = 1f;
             CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.1f);
-            if (ViewModeController.Instance.IsFirstPerson) return;
             TesteAssets assets = TesteAssets.Instance;
             assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 0.3f, Quaternion.LookRotation(Vector3.down), 0.8f, 1f);
         }
@@ -139,7 +134,7 @@ namespace TesteFPS
             UpdateBackThrusters();
 
             trailTimer -= Time.deltaTime;
-            bool showTrail = trailTimer > 0f && !ViewModeController.Instance.IsFirstPerson;
+            bool showTrail = trailTimer > 0f;
             foreach (TrailRenderer trail in dashTrails) trail.emitting = showTrail;
 
             RaycastHit ground = default;

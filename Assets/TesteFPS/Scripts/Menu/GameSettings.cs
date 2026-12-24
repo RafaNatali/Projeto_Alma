@@ -30,10 +30,8 @@ namespace TesteFPS
             public float effects = 1f;
             // Jogabilidade
             public float fovTps;         // graus somados ao FOV do prefab
-            public float fovFps;
             public float shake = 1f;
             public float cameraEffects = 1f; // FOV do dash e clarões
-            public bool startFirstPerson;
             public bool aimAssist = true;
             public float numberSize = 1f;     // números de dano
             public bool fewerEffects;         // corta os efeitos repetidos da horda

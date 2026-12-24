@@ -27,7 +27,7 @@ namespace TesteFPS
             return image;
         }
 
-        // Placa com os cantos cortados e contorno fino. É o fundo de quase tudo na interface.
+        // Placa reta com contorno fino. É o fundo de quase tudo na interface.
         public static CutPlate NewPlate(string label, Transform parent, HudStyle style, Vector2 size, Vector2 position = default)
         {
             CutPlate plate = NewCut(label, parent, style.Plate);
@@ -38,7 +38,7 @@ namespace TesteFPS
         }
 
         // Contorno que acompanha o tamanho da placa.
-        public static CutPlate AddLine(Transform plate, Color color, float width = 1.5f)
+        public static CutPlate AddLine(Transform plate, Color color, float width = 2f)
         {
             CutPlate line = NewCut("Contorno", plate, color);
             line.LineWidth = width;
@@ -56,7 +56,7 @@ namespace TesteFPS
             return cut;
         }
 
-        // Cabeçalho "S01 PÁTIO": código escuro num bloco laranja e o nome ao lado. left = canto esquerdo, no meio da altura.
+        // Cabeçalho "S01 PÁTIO": código escuro num bloco verde e o nome ao lado. left = canto esquerdo, no meio da altura.
         public static void NewCode(Transform parent, HudStyle style, string code, string title, Vector2 left, float height)
         {
             int size = Mathf.RoundToInt(height * 0.64f);
@@ -120,6 +120,16 @@ namespace TesteFPS
             if (anchor == TextAnchor.MiddleRight) text.rectTransform.pivot = new Vector2(1f, 0.5f);
             text.rectTransform.anchoredPosition = position;
             return text;
+        }
+
+        // Linhas de varredura por cima de uma imagem, como num monitor antigo.
+        public static void AddScan(Image picture, Texture2D lines, float width, float height)
+        {
+            RawImage scan = NewRect("Varredura", picture.transform).gameObject.AddComponent<RawImage>();
+            scan.texture = lines;
+            scan.raycastTarget = false;
+            scan.rectTransform.sizeDelta = new Vector2(width, height);
+            scan.uvRect = new Rect(0f, 0f, 1f, height / lines.height);
         }
 
         // Contorno escuro para o que fica solto na tela, sem placa atrás.

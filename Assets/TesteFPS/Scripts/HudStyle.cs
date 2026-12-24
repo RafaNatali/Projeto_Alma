@@ -59,7 +59,7 @@ namespace TesteFPS
         public int NumberText => numberText;
 
         public Color Label => label;
-        public Color Track => Fade(line, 0.5f); // parte vazia das barras
+        public Color Track => Fade(line, 0.25f); // parte vazia das barras
         // Texto vermelho puro lê mal na placa escura: nos números o vermelho é mais claro.
         public Color DangerText => Color.Lerp(danger, Color.white, 0.4f);
 

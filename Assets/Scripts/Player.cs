@@ -26,6 +26,8 @@
         public float MaxSpeed => maxSpeed * SpeedScale;
         public bool IsGrounded => isGrounded;
         public bool IsHovering => isHovering;
+        // O jogador está segurando alguma direção.
+        public bool IsMoveHeld => gameInput.MoveInput.sqrMagnitude > 0.01f;
         public void RefillFuel() => currentFuel = maxFuel * FuelScale;
         public float FuelNormalized => maxFuel > 0f ? currentFuel / (maxFuel * FuelScale) : 0f;
 
@@ -79,6 +81,10 @@
         [SerializeField] private float hoverTargetVelocity = -1.5f;
         [Tooltip("Aceleração máxima para cima (m/s²). Precisa vencer a gravidade da queda.")]
         [SerializeField] private float thrusterMaxAccel = 75f;
+        [Tooltip("Velocidade de queda sem segurar o pulo, enquanto houver combustível (m/s). 0 = desligado: cai normal.")]
+        [SerializeField] private float slowFallSpeed = 0f;
+        [Tooltip("Gasto na queda lenta, em relação ao de segurar o pulo.")]
+        [SerializeField] [Range(0,1f)] private float slowFallDrain = 0.5f;
         [Tooltip("Tamanho do tanque.")]
         [SerializeField] private float maxFuel = 100f;
         [Tooltip("Gasto com os propulsores ligados (por segundo).")]
@@ -306,14 +312,17 @@
 
         private void HandleThrusters()
         {
-            isHovering = !isGrounded && gameInput.JumpHeld && velocity.y <= 0f && currentFuel > 0f;
+            // Com combustível, a queda já é lenta. Segurar o pulo segura ainda mais e gasta mais.
+            bool holding = gameInput.JumpHeld;
+            isHovering = !isGrounded && velocity.y <= 0f && currentFuel > 0f && (holding || slowFallSpeed > 0f);
 
             if (isHovering)
             {
                 // A gravidade deste frame já está em velocity.y.
-                float neededAccel = (hoverTargetVelocity - velocity.y) / dt;
+                float targetVelocity = holding ? hoverTargetVelocity : -slowFallSpeed;
+                float neededAccel = (targetVelocity - velocity.y) / dt;
                 velocity.y += Mathf.Clamp(neededAccel, 0f, thrusterMaxAccel) * dt;
-                currentFuel -= fuelDrainPerSecond * dt;
+                currentFuel -= fuelDrainPerSecond * (holding ? 1f : slowFallDrain) * dt;
             }
             else if (isGrounded)
             {

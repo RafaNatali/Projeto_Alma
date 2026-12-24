@@ -11,6 +11,7 @@ namespace TesteFPS
         private static readonly int MoveX = Animator.StringToHash("MoveX");
         private static readonly int MoveY = Animator.StringToHash("MoveY");
         private static readonly int Moving = Animator.StringToHash("Moving");
+        private static readonly int MoveHeld = Animator.StringToHash("MoveHeld"); // com ele ligado, o dash emenda direto no movimento, sem a freada
         private static readonly int DashX = Animator.StringToHash("DashX");
         private static readonly int DashY = Animator.StringToHash("DashY");
         private static readonly int VerticalSpeed = Animator.StringToHash("VerticalSpeed");
@@ -151,6 +152,7 @@ namespace TesteFPS
             animator.SetFloat(MoveX, local.x, 0.08f, Time.deltaTime);
             animator.SetFloat(MoveY, local.z, 0.08f, Time.deltaTime);
             animator.SetFloat(Moving, local.magnitude);
+            animator.SetBool(MoveHeld, player.IsMoveHeld);
             animator.SetFloat(VerticalSpeed, player.Velocity.y);
             animator.SetBool(Grounded, player.IsGrounded);
             animator.SetBool(Hovering, player.IsHovering);

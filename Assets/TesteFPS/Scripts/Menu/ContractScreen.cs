@@ -220,7 +220,8 @@ namespace TesteFPS
             }
             Place place = places[index];
             card = HudUI.NewPlate("Lugar", root, kit.Style, new Vector2(CardWidth, 1000f), new Vector2(CardX, 0f)).rectTransform;
-            Image picture = HudUI.NewImage("Imagem", card, place.picture, place.open ? Color.white : new Color(0.72f, 0.75f, 0.78f), new Vector2(CardWidth, 315f), new Vector2(0f, 342f));
+            Image picture = HudUI.NewImage("Imagem", card, place.picture, place.open ? new Color(0.78f, 1f, 0.92f) : new Color(0.42f, 0.6f, 0.55f), new Vector2(CardWidth, 315f), new Vector2(0f, 342f));
+            HudUI.AddScan(picture, kit.ScanLines, CardWidth, 315f);
             HudUI.NewImage("Faixa", picture.transform, null, place.open ? kit.Style.Accent : kit.Style.Label, new Vector2(CardWidth, 5f), new Vector2(0f, -157f));
             kit.NewText(card, place.title, new Vector2(CardLeft, 146f), 38, TextAnchor.MiddleLeft, true);
             kit.NewText(card, place.region, new Vector2(CardLeft, 110f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;

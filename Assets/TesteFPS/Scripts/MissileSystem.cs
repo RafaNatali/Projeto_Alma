@@ -24,7 +24,6 @@ namespace TesteFPS
         [SerializeField] private float lockInterval = 0.15f;
         [Tooltip("Área de marcação, em fração da altura da tela.")]
         [SerializeField] private float lockRadius = 0.38f;
-        [SerializeField] private float lockRadiusFps = 0.24f;
         [SerializeField] private int maxLocksPerEnemy = 2;
 
         [Header("Disparo")]
@@ -40,7 +39,7 @@ namespace TesteFPS
         public float LockInterval => lockInterval * RunStats.LockInterval;
         public float CandidateProgress => Mathf.Clamp01(lockTimer / LockInterval);
         public int MaxLocks => maxLocks + RunStats.ExtraLocks;
-        public float LockRadius => Mathf.Lerp(lockRadius, lockRadiusFps, aim.FirstPersonBlend);
+        public float LockRadius => lockRadius;
         public float Ready => 1f - Mathf.Clamp01(cooldownTimer / cooldown);
         public float CooldownLeft => cooldownTimer; // s
 

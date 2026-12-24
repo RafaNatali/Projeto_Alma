@@ -4767,16 +4767,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07ecb5f46e80c1d498c2e221dc2934bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.ViewModeController
-  gameInput: {fileID: 11400000, guid: 8b355126f5d75aa4f9327688adf199bd, type: 2}
-  look: {fileID: 1043660840445658481}
-  tpsCamera: {fileID: 3629405916455916600}
-  fpsCamera: {fileID: 3806482178425911411}
   tpsFollow: {fileID: 8004591146513740370}
-  eyeAnchor: {fileID: 6055905284466823421}
-  body: {fileID: 5496182084964262419}
-  cockpit: {fileID: 0}
-  eyeHeight: 2.75
-  swapDelay: 0.2
   tpsDistance: 15
   tpsAimDistance: 12
   tpsAimShoulder: 2.4
@@ -4958,7 +4949,6 @@ MonoBehaviour:
   gameInput: {fileID: 11400000, guid: 8b355126f5d75aa4f9327688adf199bd, type: 2}
   look: {fileID: 1043660840445658481}
   hipRadius: 0.155
-  hipRadiusFps: 0.11
   aimRadius: 0.045
   lockRange: 110
   worldMask:
@@ -4991,8 +4981,6 @@ MonoBehaviour:
   aim: {fileID: 2309524979561172546}
   look: {fileID: 1043660840445658481}
   tpsMuzzle: {fileID: 2111128288746649074}
-  fpsMuzzle: {fileID: 0}
-  cockpitCamera: {fileID: 0}
   fireInterval: 0.18
   damage: 10
   bulletSpeed: 150
@@ -5029,7 +5017,6 @@ MonoBehaviour:
   maxLocks: 8
   lockInterval: 0.15
   lockRadius: 0.38
-  lockRadiusFps: 0.24
   maxLocksPerEnemy: 2
   launchInterval: 0.07
   cooldown: 6
@@ -9781,134 +9768,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!1 &3972445558423185582
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4342462118184005767}
-  - component: {fileID: 3806482178425911411}
-  - component: {fileID: 630445614011262442}
-  - component: {fileID: 3972139901396790081}
-  - component: {fileID: 1907138602087257509}
-  m_Layer: 0
-  m_Name: FirstPersonCamera
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4342462118184005767
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3972445558423185582}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7065952922251107936}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3806482178425911411
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3972445558423185582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
-  Priority:
-    Enabled: 1
-    m_Value: 0
-  OutputChannel: 1
-  StandbyUpdate: 2
-  m_StreamingVersion: 0
-  m_LegacyPriority: 0
-  Target:
-    TrackingTarget: {fileID: 6055905284466823421}
-    LookAtTarget: {fileID: 0}
-    CustomLookAtTarget: 0
-  Lens:
-    FieldOfView: 65
-    OrthographicSize: 5
-    NearClipPlane: 0.03
-    FarClipPlane: 1000
-    Dutch: 0
-    ModeOverride: 0
-    PhysicalProperties:
-      GateFit: 2
-      SensorSize: {x: 21.946, y: 16.002}
-      LensShift: {x: 0, y: 0}
-      FocusDistance: 10
-      Iso: 200
-      ShutterSpeed: 0.005
-      Aperture: 16
-      BladeCount: 5
-      Curvature: {x: 2, y: 11}
-      BarrelClipping: 0.25
-      Anamorphism: 0
-  BlendHint: 0
---- !u!114 &630445614011262442
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3972445558423185582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36d1163fa822e8b418a0a603ec078d5c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineHardLockToTarget
-  Damping: 0
---- !u!114 &3972139901396790081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3972445558423185582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4afa82ae3200b82408d605c3dbdd1e38, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineRotateWithFollowTarget
-  Damping: 0
---- !u!114 &1907138602087257509
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3972445558423185582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00b2d199b96b516448144ab30fb26aed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseListener
-  ApplyAfter: 2
-  ChannelMask: 1
-  Gain: 1
-  Use2DDistance: 0
-  UseCameraSpace: 0
-  SignalCombinationMode: 0
-  ReactionSettings:
-    m_SecondaryNoise: {fileID: 0}
-    AmplitudeGain: 0
-    FrequencyGain: 1
-    Duration: 0.5
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!1 &4144015620214486715
 GameObject:
   m_ObjectHideFlags: 0
@@ -14894,22 +14753,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.CameraFeel
   tpsCamera: {fileID: 3629405916455916600}
-  fpsCamera: {fileID: 3806482178425911411}
   impulse: {fileID: 8178343584307777765}
   tpsFov: 48
   tpsAimFov: 40
-  fpsFov: 85
-  fpsAimFov: 56
   dashFovKick: 0.26
   shakeIntensity: 0.2
-  fpsShakeScale: 0.1
   maxShake: 1.2
-  fpsPunch: 0.4
   tpsLandingDip: 0.5
-  fpsLandingDip: 0.2
   maxRoll: 1.6
   rumbleIntensity: 0.8
-  look: {fileID: 1043660840445658481}
 --- !u!114 &8178343584307777765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17320,7 +17172,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponView
   weapons: {fileID: 296231663265930250}
-  firstPerson: 0
   renderers:
   - {fileID: 4607100069351805293}
   - {fileID: 5598199975641307351}
@@ -17349,7 +17200,6 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 5555fdebaa44f9d4490d15ffc63740d4, type: 2}
   - {fileID: 2100000, guid: 91deb32ce02ebc847b058c3a07916841, type: 2}
   size: 1
-  cockpit: 0
   offset: {x: 0, y: -0.105, z: -0.255}
 --- !u!1 &6043533781702376126
 GameObject:
@@ -22075,37 +21925,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!1 &6500098273773990974
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6055905284466823421}
-  m_Layer: 0
-  m_Name: OlhosDoMecha
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6055905284466823421
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6500098273773990974}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 7065952922251107936}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7107357405889466829
 GameObject:
   m_ObjectHideFlags: 0
@@ -26286,6 +26105,10 @@ PrefabInstance:
       value: 5.3
       objectReference: {fileID: 0}
     - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
+      propertyPath: slowFallSpeed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: groundStickSpeed
       value: 5
       objectReference: {fileID: 0}
@@ -26333,12 +26156,6 @@ PrefabInstance:
     - {fileID: 4299926589666452763, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 1085396997573880824, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6055905284466823421}
-    - targetCorrespondingSourceObject: {fileID: 1085396997573880824, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 4342462118184005767}
     - targetCorrespondingSourceObject: {fileID: 1085396997573880824, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 678389017365566978}

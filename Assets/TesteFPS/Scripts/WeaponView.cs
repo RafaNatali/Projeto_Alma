@@ -2,15 +2,13 @@ using UnityEngine;
 
 namespace TesteFPS
 {
-    // Aparência da arma: brilho do calor, cápsulas, fumaça e luz do clarão. Uma em cada modo de câmera, com o mesmo código.
+    // Aparência da arma: brilho do calor, cápsulas, fumaça e luz do clarão.
     [DefaultExecutionOrder(130)]
     public class WeaponView : MonoBehaviour
     {
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] private PlayerWeapons weapons;
-        [Tooltip("Ligado = arma do cockpit. Desligado = arma do mecha em 3ª pessoa.")]
-        [SerializeField] private bool firstPerson;
         [SerializeField] private Renderer[] renderers;
         [SerializeField] private ParticleSystem shells;
         [SerializeField] private ParticleSystem steam;
@@ -18,8 +16,6 @@ namespace TesteFPS
         [SerializeField] private float flashIntensity = 6f;
 
         private MaterialPropertyBlock block;
-
-        private bool IsActive => ViewModeController.Instance.ShowsCockpit == firstPerson;
 
         // A arma foi trocada: o calor passa a brilhar no modelo novo.
         public void SetRenderers(Renderer[] value) => renderers = value;
@@ -30,7 +26,6 @@ namespace TesteFPS
 
         private void Weapons_Fired()
         {
-            if (!IsActive) return;
             shells.Emit(1);
             flash.intensity = flashIntensity;
         }
@@ -47,7 +42,7 @@ namespace TesteFPS
             foreach (Renderer r in renderers) r.SetPropertyBlock(block);
 
             ParticleSystem.EmissionModule emission = steam.emission;
-            emission.rateOverTime = IsActive && weapons.IsOverheated ? 28f : 0f;
+            emission.rateOverTime = weapons.IsOverheated ? 28f : 0f;
         }
     }
 }

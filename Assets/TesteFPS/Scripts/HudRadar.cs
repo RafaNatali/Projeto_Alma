@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // Placa do lugar com os abates, e o mapa. Em 3ª pessoa o mapa fica grande, embaixo da placa. No cockpit fica menor, à direita.
+    // Placa do lugar com os abates, e o mapa. O mapa fica embaixo da placa.
     // Em cima = para onde a câmera olha.
     [DefaultExecutionOrder(200)]
     public class HudRadar : MonoBehaviour
@@ -14,8 +14,6 @@ namespace TesteFPS
         [SerializeField] private Sprite skull;
         [Tooltip("Alcance do radar (m). É a distância máxima em que um inimigo atira.")]
         [SerializeField] private float range = 60f;
-        [Tooltip("Tamanho do mapa no cockpit, em relação ao da 3ª pessoa.")]
-        [SerializeField, Range(0.4f, 1f)] private float cockpitScale = 0.7f;
 
         private const float Radius = 100f;
         private RadarDots dots;
@@ -47,9 +45,6 @@ namespace TesteFPS
 
         private void LateUpdate()
         {
-            float scale = ViewModeController.Instance.ShowsCockpit ? cockpitScale : 1f;
-            map.localScale = Vector3.one * scale;
-
             float yaw = Camera.main.transform.eulerAngles.y;
             Vector3 origin = Player.Instance.transform.position;
             dots.Clear();

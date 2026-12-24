@@ -18,8 +18,6 @@ namespace TesteFPS
         public Rarity minimum;
         public GameObject model;
         public Sprite icon;
-        [Tooltip("Tamanho no cockpit. Menor que 1 nas armas largas, para não tapar a tela.")]
-        public float cockpitScale = 1f;
 
         [Header("Em relação ao rifle padrão")]
         public float damage = 1f;

@@ -36,7 +36,7 @@ namespace TesteFPS
 
         // Contadores da etapa atual. Zeram a cada etapa.
         private float turned, walked, hovered;
-        private int jumps, airJumps, dashes, switches, autoHits, aimedHits, salvos;
+        private int jumps, airJumps, dashes, autoHits, aimedHits, salvos;
         private bool heated;
 
         private void Start()
@@ -52,7 +52,6 @@ namespace TesteFPS
             Player.Instance.OnJumped += Player_Jumped;
             Player.Instance.OnAirJumped += Player_AirJumped;
             Player.Instance.OnDashExecuted += Player_Dash;
-            ViewModeController.Instance.OnModeChanged += View_Changed;
             Enemy.OnAnyDamaged += Enemy_Damaged;
             missiles.OnLaunched += Missiles_Launched;
             Show(0);
@@ -68,14 +67,12 @@ namespace TesteFPS
                 Player.Instance.OnAirJumped -= Player_AirJumped;
                 Player.Instance.OnDashExecuted -= Player_Dash;
             }
-            if (ViewModeController.Instance != null) ViewModeController.Instance.OnModeChanged -= View_Changed;
             if (missiles != null) missiles.OnLaunched -= Missiles_Launched;
         }
 
         private void Player_Jumped(object sender, EventArgs e) => jumps++;
         private void Player_AirJumped(object sender, EventArgs e) => airJumps++;
         private void Player_Dash(object sender, EventArgs e) => dashes++;
-        private void View_Changed(object sender, EventArgs e) => switches++;
         private void Missiles_Launched() => salvos++;
 
         private void Enemy_Damaged(EnemyHit hit)
@@ -91,9 +88,8 @@ namespace TesteFPS
             Add("ANDAR", () => "Ande com " + BindingNames.Movement(kit.Input.Actions["Move"], Pad) + ".", () => walked / 15f);
             Add("PULAR", () => "Aperte " + Key("Jump") + " para pular.", () => jumps);
             Add("PULO DUPLO", () => "No ar, aperte " + Key("Jump") + " outra vez para subir mais.", () => airJumps);
-            Add("PLANAR", () => "Pule e continue segurando " + Key("Jump") + ". O mecha plana enquanto houver PROPULSOR, que recarrega no chão.", () => hovered / 1f);
+            Add("PLANAR", () => "Com PROPULSOR, o mecha cai devagar. No ar, segure " + Key("Jump") + " para quase parar. Gasta mais e recarrega no chão.", () => hovered / 1f);
             Add("DASH", () => "Aperte " + Key("Dash") + " para dar um dash na direção em que anda. Gasta ENERGIA, que volta sozinha. Faça 2.", () => dashes / 2f);
-            Add("TROCAR DE CÂMERA", () => "Aperte " + Key("SwitchView") + " para alternar entre primeira e terceira pessoa. Vá e volte.", () => switches / 2f);
             Add("MIRA AUTOMÁTICA", () => "Vire para um boneco. Quem entra no círculo é travado sozinho. Segure " + Key("Fire") + " e acerte 5 tiros sem mirar.", () => autoHits / 5f);
             Add("MIRA FOCADA", () => "Segure " + Key("Aim") + ": agora a mira é sua, mais precisa. Acerte 5 tiros. Na cabeça o dano é maior.", () => aimedHits / 5f);
             Add("CALOR DA ARMA", () => heated ? "Solte o tiro e espere a arma esfriar." : "Segure " + Key("Fire") + " até a arma ficar quente. Se chegar a 100%, ela trava por 2 segundos.", HeatProgress);
@@ -130,7 +126,7 @@ namespace TesteFPS
             index = step;
             doneTimer = -1f;
             turned = walked = hovered = 0f;
-            jumps = airJumps = dashes = switches = autoHits = aimedHits = salvos = 0;
+            jumps = airJumps = dashes = autoHits = aimedHits = salvos = 0;
             heated = false;
         }
 
@@ -139,7 +135,7 @@ namespace TesteFPS
             if (Time.deltaTime <= 0f) return; // pausado
             turned += look.LookDelta.magnitude;
             if (Player.Instance.IsGrounded) walked += new Vector2(Player.Instance.Velocity.x, Player.Instance.Velocity.z).magnitude * Time.deltaTime;
-            if (Player.Instance.IsHovering) hovered += Time.deltaTime;
+            if (Player.Instance.IsHovering && kit.Input.JumpHeld) hovered += Time.deltaTime;
 
             Step step = steps[index];
             bool done = doneTimer >= 0f;

@@ -25,6 +25,9 @@ namespace TesteFPS
         [Tooltip("Só na cena do jogo. No menu inicial fica vazio.")]
         [SerializeField] private ThirdPersonCameraController look;
 
+        [Tooltip("Linhas de varredura das imagens.")]
+        [SerializeField] private Texture2D scanLines;
+
         [Header("Som")]
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioMixerGroup interfaceGroup;
@@ -44,9 +47,9 @@ namespace TesteFPS
 
         public HudStyle Style => style;
         public GameInput Input => gameInput;
+        public Texture2D ScanLines => scanLines;
         public AudioMixerGroup InterfaceGroup => interfaceGroup;
         public float DefaultFovTps => cameraDefaults.TpsFov;
-        public float DefaultFovFps => cameraDefaults.FpsFov;
 
         private AudioSource source;
         private AudioSource backSource; // o mesmo clique, mais grave
@@ -212,10 +215,11 @@ namespace TesteFPS
         // Escurece a tela inteira e impede cliques no que está atrás.
         public Image NewShade(Transform parent, float alpha)
         {
-            Image shade = HudUI.NewImage("Fundo", parent, null, new Color(0.01f, 0.04f, 0.045f, alpha), Vector2.zero);
+            Image shade = HudUI.NewImage("Fundo", parent, null, new Color(0f, 0.012f, 0.012f, alpha), Vector2.zero);
             shade.rectTransform.anchorMin = Vector2.zero;
             shade.rectTransform.anchorMax = Vector2.one;
             shade.raycastTarget = true;
+            UIGrid.Create(shade.transform, HudStyle.Fade(style.Line, 0.3f));
             return shade;
         }
 
@@ -226,7 +230,7 @@ namespace TesteFPS
         public Text NewNumber(Transform parent, string content, Vector2 position, int size, TextAnchor anchor) =>
             HudUI.NewText(parent, style.Mono, content, position, size, anchor, style.Neutral);
 
-        // Ação principal da tela: a única placa laranja.
+        // Ação principal da tela: a única placa cheia.
         public void Primary(Button button)
         {
             ColorBlock colors = button.colors;

@@ -93,7 +93,6 @@ namespace TesteFPS
             lastHitTime = Time.time;
             TesteAssets.Instance.PlayImportant(TesteAssets.Instance.playerHurt, 0.6f);
             CameraFeel.Instance.Shake(0.6f);
-            CameraFeel.Instance.PunchFrom(point);
             CameraFeel.Instance.Rumble(0.6f, 0.5f, 0.18f);
             OnDamaged?.Invoke(point);
             if (IsDead) StartCoroutine(Restart());
