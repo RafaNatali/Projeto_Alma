@@ -123,6 +123,13 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - **Medido no Editor:** atravessar metade da arena leva uns 10 s, com 72 a 77 quadros por segundo. Nenhum inimigo mudou de lugar de repente em 99 nascimentos. Um chefe a 202 m chegou em 11,5 s. Uma salva de 5 derrubou de 9 a 12 inimigos agrupados.
 - **Provisório:** todos estes números. Jogador automático Médio, a 2x, sem equipamento, na ameaça 0: morreu aos 12:11, no BASTIÃO (antes, 11:02 no mesmo chefe). Os mísseis fizeram 43% do dano. Foi uma partida só.
 
+## Seleção de contrato, oficina na nave e mapa do pause (24/12)
+
+- **Seleção de contrato** (`ContractScreen`): mapa do Sistema Solar com os 11 lugares da lore. Só o Pátio S01 é jogável. Duração e ameaça são escolhidas aqui. O menu e o Hangar levam para esta tela.
+- **Oficina** (`ShipInterior`): interior da nave em 3D, como no concept `09_Base_ShipHUB_TopDown`. A câmera vai da nave inteira para a bancada e depois para o mecha.
+- **Mapa do pause** (`PauseMap`): planta da arena com jogador, inimigos, chefe, extração, jazidas e contêineres. Se a arena mudar, a planta em `UI/Mapas` precisa ser refeita.
+- **Teste:** teclado, mouse e controle (alcance dos botões) com 0 erros.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
@@ -139,6 +146,8 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 24/12 | "6 vezes maior" vale para a área total, não para cada lado | Leitura mais provável do pedido; 960 m de lado deixaria a arena vazia |
 | 24/12 | Quem fica longe corre atrás em vez de ser removido e recriado perto | Pedido do Rafael: inimigos não podem se teletransportar |
 | 24/12 | Míssil de recarga longa, caro e com explosão em área | Pedido do Rafael |
+| 24/12 | Os botões CONTRATO CURTO e AMEAÇA saíram do menu e do Hangar | Os dois agora ficam na seleção de contrato, num lugar só |
+| 24/12 | No mouse, só o clique troca o lugar mostrado no cartão | Passar por cima trocaria o cartão no caminho até o botão de aceitar |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.
