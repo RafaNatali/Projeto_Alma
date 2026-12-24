@@ -13,7 +13,7 @@ namespace TesteFPS
     {
         private const float RowWidth = 1060f;
         private const float RowStep = 62f;
-        private static readonly string[] Tabs = { "CONTROLES", "TECLAS", "GRÁFICOS", "ÁUDIO", "JOGABILIDADE" };
+        private static readonly string[] Tabs = { "CONTROLES", "TECLAS", "GRÁFICOS", "EFEITOS", "ÁUDIO", "JOGABILIDADE" };
         private static readonly int[] FpsLimits = { 0, 30, 60, 120, 144, 165, 240 };
         private static readonly string[] OnOff = { "Desligado", "Ligado" };
 
@@ -136,9 +136,17 @@ namespace TesteFPS
             if (index == 0) BuildControls();
             else if (index == 1) BuildKeys();
             else if (index == 2) BuildGraphics();
-            else if (index == 3) BuildAudio();
+            else if (index == 3) BuildEffects();
+            else if (index == 4) BuildAudio();
             else BuildGameplay();
             LinkNavigation();
+            // As linhas entram uma depois da outra.
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Transform line = rows[i][0].transform;
+                while (line.parent != page) line = line.parent;
+                MenuFade.Play((RectTransform)line, i * 0.025f, 10f);
+            }
         }
 
         // Teclado e controle: abas em cima, linhas no meio, botões embaixo. A navegação automática da Unity pulava linhas.
@@ -196,8 +204,25 @@ namespace TesteFPS
             Choice("VSync", OnOff, data.vsync ? 1 : 0, i => data.vsync = i == 1);
             string[] limits = FpsLimits.Select(f => f == 0 ? "Sem limite" : f + " fps").ToArray();
             Choice("Limite de quadros (com VSync desligado)", limits, Mathf.Max(0, Array.IndexOf(FpsLimits, data.fpsLimit)), i => data.fpsLimit = FpsLimits[i]);
+        }
+
+        // Do mais pesado para o mais leve.
+        private void BuildEffects()
+        {
+            GameSettings.Data data = GameSettings.Current;
+            Choice("Névoa com feixes de luz (pesado)", new[] { "Desligada", "Leve", "Cheia" }, data.mist, i => data.mist = i);
+            Toggle("Luz que rebate nas paredes (pesado)", data.bounceLight, on => data.bounceLight = on);
+            Toggle("Reflexos no chão molhado (pesado)", data.reflections, on => data.reflections = on);
+            Toggle("Sombras de contato", data.contactShadows, on => data.contactShadows = on);
+            Toggle("Brilho das luzes (bloom)", data.bloom, on => data.bloom = on);
+            Toggle("Halo quente de filme", data.halo, on => data.halo = on);
+            Toggle("Riscos de luz na lente", data.flare, on => data.flare = on);
+            Toggle("Desfoque de fundo na base", data.depthBlur, on => data.depthBlur = on);
+            Toggle("Desfoque de movimento", data.motionBlur, on => data.motionBlur = on);
             Percent("Efeito de filme (grão e bordas da tela)", 0f, 1f, data.film, v => data.film = v);
         }
+
+        private void Toggle(string label, bool value, Action<bool> set) => Choice(label, OnOff, value ? 1 : 0, i => set(i == 1));
 
         private void BuildAudio()
         {

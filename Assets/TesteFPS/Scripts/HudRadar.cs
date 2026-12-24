@@ -27,7 +27,7 @@ namespace TesteFPS
         {
             map = HudUI.NewRect("Mapa", cockpitHud.RadarSlot);
             HudUI.NewArc("Fundo", map, style.Plate, Radius * 0.5f, Radius, 0f, 360f);
-            HudUI.NewArc("Borda", map, HudStyle.Fade(style.Neutral, 0.9f), Radius, 2.5f, 0f, 360f);
+            HudUI.NewArc("Borda", map, HudStyle.Fade(style.Neutral, 0.3f), Radius, 1.5f, 0f, 360f);
             HudUI.NewArc("Meio", map, HudStyle.Fade(style.Neutral, 0.25f), Radius * 0.5f, 1.5f, 0f, 360f);
             HudUI.NewArc("Eu", map, style.Neutral, 2f, 4f, 0f, 360f);
 

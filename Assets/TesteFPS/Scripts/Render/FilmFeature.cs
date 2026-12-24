@@ -8,23 +8,27 @@ using UnityEngine.Rendering.Universal;
 
 namespace TesteFPS
 {
-    // Visual de anime dos anos 90, em três etapas:
-    // 1) contorno fino só nos mechas e inimigos, 2) halo quente em volta do que brilha,
-    // 3) lente e película (cores separadas e desfoque nas bordas, grão a 12 quadros por segundo).
+    // Visual de anime dos anos 90, em quatro etapas:
+    // 1) contorno fino só no mecha do jogador, 2) névoa rente ao chão com feixes de sol, 3) halo quente em volta do que brilha,
+    // 4) lente e película (cores separadas e desfoque nas bordas, grão a 12 quadros por segundo).
     // A interface é desenhada depois de tudo isto, então continua nítida.
     public class FilmFeature : ScriptableRendererFeature
     {
-        // Camada de renderização 2 = "CelActors" na bíblia de arte. Só quem está nela ganha contorno.
+        // Camada de renderização 2 = "CelActors" na bíblia de arte. Só quem está nela ganha contorno: hoje, o mecha e a arma dele.
         public const uint ActorLayer = 1u << 2;
 
         // Escolhas do jogador (o MenuKit preenche).
         public static float LensStrength = 1f;  // grão, cores separadas e desfoque
         public static bool Simple;              // qualidade Baixa: sem contorno e sem halo
 
+        public static bool Halo = true;
+        public static int MistSteps = 24;       // passos da névoa: 0 = desligada, 12 = leve, 24 = cheia
+
         [SerializeField] private Shader shader;
 
         private Material material;
         private OutlinePass outline;
+        private MistPass mist;
         private HalationPass halation;
         private LensPass lens;
 
@@ -36,7 +40,9 @@ namespace TesteFPS
         private static readonly int HaloData = Shader.PropertyToID("_HaloData");
         private static readonly int HaloTint = Shader.PropertyToID("_HaloTint");
         private static readonly int LensData = Shader.PropertyToID("_LensData");
-        private const int MaskPass = 0, OutlineShaderPass = 1, BrightPass = 2, BlurXPass = 3, BlurYPass = 4, HaloPass = 5, LensShaderPass = 6;
+        private const int MaskPass = 0, OutlineShaderPass = 1, BrightPass = 2, BlurXPass = 3, BlurYPass = 4, HaloPass = 5, LensShaderPass = 6, MistShaderPass = 7, MistBlendPass = 8;
+        private static readonly int MistData = Shader.PropertyToID("_MistData");
+        private static readonly int MistColor = Shader.PropertyToID("_MistColor");
 
         public override void Create()
         {
@@ -44,6 +50,7 @@ namespace TesteFPS
             block = new MaterialPropertyBlock();
             material = CoreUtils.CreateEngineMaterial(shader);
             outline = new OutlinePass(material) { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
+            mist = new MistPass(material) { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
             halation = new HalationPass(material) { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
             lens = new LensPass(material) { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true };
         }
@@ -64,7 +71,13 @@ namespace TesteFPS
                 renderer.EnqueuePass(outline);
             }
             if (!cameraData.postProcessEnabled) return;
-            if (!Simple && look.halation.value > 0f)
+            if (MistSteps > 0 && look.mist.value > 0f)
+            {
+                mist.look = look;
+                mist.ConfigureInput(ScriptableRenderPassInput.Depth);
+                renderer.EnqueuePass(mist);
+            }
+            if (!Simple && Halo && look.halation.value > 0f)
             {
                 halation.look = look;
                 renderer.EnqueuePass(halation);
@@ -163,6 +176,36 @@ namespace TesteFPS
                     builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
                     builder.SetRenderFunc(static (PassData d, RasterGraphContext context) => DrawScreen(d, context));
                 }
+            }
+        }
+
+        // Anda pela névoa em cada ponto da tela, em meia resolução, perguntando ao mapa de sombra se ali bate sol.
+        private class MistPass : ScriptableRenderPass
+        {
+            public FilmLook look;
+            private readonly Material material;
+            public MistPass(Material material) => this.material = material;
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
+            {
+                UniversalResourceData resources = frame.Get<UniversalResourceData>();
+                TextureHandle color = resources.activeColorTexture;
+                material.SetVector(MistData, new Vector4(look.mist.value, look.mistHeight.value, look.mistSun.value, MistSteps));
+                material.SetColor(MistColor, RenderSettings.fogColor.linear);
+
+                TextureDesc size = graph.GetTextureDesc(color);
+                TextureHandle half = graph.CreateTexture(new TextureDesc(Mathf.Max(1, size.width / 2), Mathf.Max(1, size.height / 2)) { name = "_Nevoa", format = GraphicsFormat.R16G16B16A16_SFloat, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp });
+                using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass("Filme: nevoa", out PassData data))
+                {
+                    data.material = material;
+                    data.pass = MistShaderPass;
+                    data.source = data.mask = TextureHandle.nullHandle;
+                    builder.UseTexture(resources.cameraDepthTexture);
+                    if (resources.mainShadowsTexture.IsValid()) builder.UseTexture(resources.mainShadowsTexture);
+                    builder.SetRenderAttachment(half, 0);
+                    builder.SetRenderFunc(static (PassData d, RasterGraphContext context) => DrawScreen(d, context));
+                }
+                AddScreenPass(graph, "Filme: somar a nevoa", material, MistBlendPass, half, color, AccessFlags.ReadWrite);
             }
         }
 

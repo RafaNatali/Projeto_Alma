@@ -175,7 +175,9 @@ namespace TesteFPS
         private void CountMoney()
         {
             SaveData save = SaveSystem.Current;
-            if (shownWallet == save.wallet && shownDebt == save.debt) return;
+            bool counting = shownWallet != save.wallet || shownDebt != save.debt;
+            wallet.transform.localScale = Vector3.one * Mathf.MoveTowards(wallet.transform.localScale.x, counting ? 1.1f : 1f, Time.deltaTime * 1.2f); // incha enquanto conta
+            if (!counting) return;
             float dt = Time.deltaTime;
             shownWallet = Mathf.MoveTowards(shownWallet, save.wallet, Mathf.Max(200f, Mathf.Abs(save.wallet - shownWallet) * 8f) * dt);
             shownDebt = Mathf.MoveTowards(shownDebt, save.debt, Mathf.Max(200f, Mathf.Abs(save.debt - shownDebt) * 8f) * dt);
@@ -251,7 +253,7 @@ namespace TesteFPS
             Button row = Kit.NewCard(parent, title, position, size, onClick);
             float left = -size.x * 0.5f;
             Color color = item == null ? Kit.Style.Track : RarityStyle.ColorOf(item.rarity);
-            HudUI.NewImage("Raridade", row.transform, null, color, new Vector2(8f, size.y), new Vector2(left + 4f, 0f));
+            HudUI.AddStripe("Raridade", row.transform, color, size, 8f, false);
             HudUI.NewImage("Ícone", row.transform, icon, Kit.Style.Neutral, Vector2.one * 42f, new Vector2(left + 42f, 0f)).preserveAspect = true;
             Kit.NewText(row.transform, title, new Vector2(left + 74f, 12f), 22, TextAnchor.MiddleLeft, true);
             Kit.NewText(row.transform, detail, new Vector2(left + 74f, -14f), 18, TextAnchor.MiddleLeft).color = Kit.Style.Label;

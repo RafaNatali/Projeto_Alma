@@ -37,6 +37,7 @@ namespace TesteFPS
         public override Vector3 HeadPoint => (head != null ? head.position : Center) + Vector3.up * (height * 0.16f);
 
         public override bool IsGrounded => true;
+        public override bool CanClimb => false; // luta de onde está
         public override float Radius => height * 0.35f;
         public EnemySpawner Spawner { get; set; }
         protected override Vector3 Muzzle => muzzle.position;

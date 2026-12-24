@@ -81,12 +81,22 @@ namespace TesteFPS
             Color tint = color ?? kit.Style.Neutral;
             RectTransform row = HudUI.NewRect("Linha do relatório", canvas, new Vector2(Left, y));
             kit.NewText(row, label, new Vector2(-HalfWidth, 0f), 24, TextAnchor.MiddleLeft, color.HasValue).color = tint;
-            kit.NewNumber(row, value, new Vector2(HalfWidth, 0f), 23, TextAnchor.MiddleRight).color = tint;
+            Text number = kit.NewNumber(row, value, new Vector2(HalfWidth, 0f), 23, TextAnchor.MiddleRight);
+            number.color = tint;
             HudUI.NewImage("Linha", row, null, kit.Style.Track, new Vector2(HalfWidth * 2f, 1f), new Vector2(0f, -21f));
             rowDelay += 0.13f;
+            TextCount.Play(number, rowDelay);
+            if (color.HasValue) UIFlash.Play(NewGlow(row), tint, 0.45f, 0.5f, rowDelay + 0.5f); // o total acende quando a conta termina
             MenuFade.Play(row, rowDelay);
             StartCoroutine(Tick(rowDelay));
             y -= RowStep;
+        }
+
+        private static RectTransform NewGlow(RectTransform row)
+        {
+            RectTransform glow = HudUI.NewRect("Clarão", row);
+            glow.sizeDelta = new Vector2(HalfWidth * 2f + 24f, RowStep - 4f);
+            return glow;
         }
 
         // O que causou mais dano: ensina que parte da build está funcionando.

@@ -91,6 +91,7 @@ namespace TesteFPS
             extraction = ExtractionMarker.Create(root, style, extractionIcon);
 
             bossRoot = HudUI.NewPlate("Chefe", root, style, new Vector2(700f, 66f), new Vector2(0f, 340f)).rectTransform;
+            HudUI.AddLine(bossRoot, style.Danger);
             bossName = HudUI.NewText(bossRoot, style.Bold, "", new Vector2(-326f, 13f), 30, TextAnchor.MiddleLeft, style.Neutral);
             RectTransform slot = HudUI.NewImage("Vida", bossRoot, null, style.Track, new Vector2(652f, 14f), new Vector2(0f, -17f)).rectTransform;
             bossTrail = HudUI.NewFill(slot, style.Neutral);

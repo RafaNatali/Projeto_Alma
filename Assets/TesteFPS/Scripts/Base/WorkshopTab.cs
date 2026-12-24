@@ -59,7 +59,7 @@ namespace TesteFPS
                     screen.Redraw();
                 });
                 Color color = RarityStyle.ColorOf(engram.rarity);
-                HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(188f, 8f), new Vector2(0f, 82f));
+                HudUI.AddStripe("Raridade", card.transform, color, new Vector2(188f, 172f), 8f, true);
                 HudUI.NewImage("Ícone", card.transform, screen.EngramIcon, color, Vector2.one * 76f, new Vector2(0f, 30f)).preserveAspect = true;
                 kit.NewText(card.transform, RarityStyle.NameOf(engram.rarity), new Vector2(0f, -30f), 20, TextAnchor.MiddleCenter, true);
                 kit.NewText(card.transform, free ? "1ª PEÇA GRÁTIS" : Economy.DecodeCost(engram.rarity).ToString("N0", RunResultPanel.Culture), new Vector2(0f, -58f), 18, TextAnchor.MiddleCenter).color = kit.Style.Label;
@@ -78,7 +78,7 @@ namespace TesteFPS
             MenuKit kit = screen.Kit;
             Color color = RarityStyle.ColorOf(chosen.rarity);
             RectTransform panel = screen.Panel("Escolha", new Vector2(-610f, 60f), new Vector2(620f, 660f));
-            HudUI.NewImage("Raridade", panel, null, color, new Vector2(620f, 8f), new Vector2(0f, 326f));
+            HudUI.AddStripe("Raridade", panel, color, new Vector2(620f, 660f), 8f, true);
             HudUI.NewImage("Ícone", panel, screen.EngramIcon, color, Vector2.one * 150f, new Vector2(0f, 190f)).preserveAspect = true;
             kit.NewText(panel, "ENGRAMA " + RarityStyle.NameOf(chosen.rarity), new Vector2(0f, 84f), 32, TextAnchor.MiddleCenter, true);
 
@@ -193,7 +193,7 @@ namespace TesteFPS
                 Button card = kit.NewCard(screen.Content, "Resultado", new Vector2(-745f + i * 370f, 50f), new Vector2(350f, 600f), () => Keep(item));
                 kit.KeepColors(card, kit.SoftSelection);
                 Color color = RarityStyle.ColorOf(item.rarity);
-                HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(350f, 10f), new Vector2(0f, 295f));
+                HudUI.AddStripe("Raridade", card.transform, color, new Vector2(350f, 600f), 10f, true);
                 HudUI.NewImage("Ícone", card.transform, ItemCatalog.Instance.IconOf(item), kit.Style.Neutral, Vector2.one * 110f, new Vector2(0f, 210f)).preserveAspect = true;
                 kit.NewText(card.transform, ItemCatalog.Instance.TitleOf(item), new Vector2(0f, 124f), 25, TextAnchor.MiddleCenter, true);
                 kit.NewText(card.transform, BaseScreen.Describe(item) + (AlreadyHas(item) ? "  REPETIDO" : ""), new Vector2(0f, 92f), 19, TextAnchor.MiddleCenter).color = kit.Style.Label;
@@ -204,7 +204,10 @@ namespace TesteFPS
                 if (perks != "") lines.Add((lines.Count > 0 ? "\n" : "") + perks);
                 screen.Wrapped(card.transform, string.Join("\n", lines), new Vector2(-160f, 66f), new Vector2(320f, 360f), 18);
                 cards.Add(card.gameObject, item);
-                MenuFade.Play((RectTransform)card.transform, 0.1f + i * 0.18f, 60f);
+                float delay = 0.1f + i * 0.18f;
+                MenuFade.Play((RectTransform)card.transform, delay, 60f);
+                UIFlash.Play(card.transform, color, 0.85f, 0.55f, delay + 0.08f); // a peça chega com um clarão na cor da raridade
+                if (item.rarity == Rarity.Lendario) UIFlash.Play(screen.Content, color, 0.35f, 0.7f, delay);
                 if (First == null) First = card;
             }
         }

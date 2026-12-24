@@ -25,11 +25,17 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Bands: 1
+    - _Gloss: 0.35
     - _GlowStrength: 2.6
+    - _RimStart: 0.62
     - _RimStrength: 1
+    - _RimTop: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 0.35, b: 0.25, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowTint: {r: 0, g: 0, b: 0, a: 0}
+    - _MinColor: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 2, g: 0.8, b: 0.5, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

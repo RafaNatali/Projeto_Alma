@@ -90,7 +90,7 @@ namespace TesteFPS
         private int nextImportant;
         private AudioSource trainingSource, combatSource;
         private float musicBlend; // 0 = treino, 1 = combate
-        public bool InCombat { private get; set; }
+        public bool InCombat { get; set; }
         private float lastHitTime;
         private float lastKillBlastTime, lastKillConfirmTime;
         private float lastExplosionTime;

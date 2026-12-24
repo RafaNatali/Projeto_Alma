@@ -76,6 +76,7 @@ namespace TesteFPS
         public bool IsAboutToShoot => charge > 0f;
         public GameObject SourcePrefab => prefab;
         public virtual bool IsGrounded => false; // anda no chão?
+        public virtual bool CanClimb => !boss;   // entra na fila para subir atrás do jogador?
         public float LastDamageTime { get; private set; } = float.NegativeInfinity;
         public int Spot { get; private set; } // ponto da arena; -1 = solto
         public Vector3 Velocity { get; protected set; }
@@ -106,6 +107,11 @@ namespace TesteFPS
         private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
         private static readonly int RimColor = Shader.PropertyToID("_RimColor");
         protected float strafe;
+
+        // Paredes: um raio curto, sete vezes por segundo. Quem bate contorna sempre pelo mesmo lado.
+        private const int WorldMask = 65; // Default + Ground
+        private Vector3 wallNormal;
+        private float wallTimer, wallMemory, wallSide;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -139,6 +145,9 @@ namespace TesteFPS
             IsElite = IsCopy = false;
             showsFrozen = false;
             block?.Clear(); // quem voltou do pool não herda a borda de elite
+            wallNormal = Vector3.zero;
+            wallTimer = UnityEngine.Random.value * 0.14f;
+            wallMemory = 0f;
             Active.Add(this);
             OnSpawned();
         }
@@ -165,6 +174,7 @@ namespace TesteFPS
         {
             Active.Remove(this);
             dyingNow.Remove(this);
+            ClimbQueue.Forget(this);
             OnRemoved();
         }
 
@@ -238,9 +248,12 @@ namespace TesteFPS
             Vector3 wanted = forward * (distance > keepDistance ? Pace(distance) : -speed * 0.4f);
             if (retreatTimer > 0f || PlayerHealth.IsDead) wanted = distance < 16f ? forward * -speed : Vector3.zero;
             if (keepDistance > 0f && distance < keepDistance * 1.3f) wanted += Vector3.Cross(Vector3.up, forward) * (strafe * speed * 0.7f);
+            wanted = AroundWalls(wanted, 1.4f, dt);
             wanted += Separation() * speed;
 
-            float height = Player.Instance.transform.position.y + hoverHeight + Mathf.Sin(Time.time * 1.7f + phase) * 0.6f;
+            // Só quem recebeu a vez vai para a altura do jogador. Os outros cercam por baixo, cada um na sua altura.
+            float ground = boss || ClimbQueue.Has(this) ? Player.Instance.transform.position.y : ClimbQueue.LowGround + phase * 0.25f;
+            float height = ground + hoverHeight + Mathf.Sin(Time.time * 1.7f + phase) * 0.6f;
             wanted.y = Mathf.Clamp((height - transform.position.y) * 2f, -6f, 6f);
             Velocity = Vector3.Lerp(Velocity, wanted, 1f - Mathf.Exp(-3f * dt));
             transform.position += Velocity * dt;
@@ -270,6 +283,32 @@ namespace TesteFPS
         {
             if (!RunController.IsRunning) return speed;
             return Mathf.Lerp(speed, Mathf.Max(speed, ChaseSpeed), Mathf.InverseLerp(ChaseNear, ChaseFar, distance));
+        }
+
+        // Se há uma parede no caminho, troca a direção por uma que corre ao longo dela.
+        protected Vector3 AroundWalls(Vector3 wanted, float reach, float dt)
+        {
+            wallMemory -= dt;
+            wallTimer -= dt;
+            Vector3 flat = new Vector3(wanted.x, 0f, wanted.z);
+            float pace = flat.magnitude;
+            if (pace < 0.3f) return wanted;
+            if (wallTimer <= 0f)
+            {
+                wallTimer = 0.14f;
+                wallNormal = Vector3.zero;
+                bool hitWall = Physics.Raycast(transform.position + Vector3.up, flat / pace, out RaycastHit wall, reach + 1.6f + pace * 0.2f, WorldMask, QueryTriggerInteraction.Ignore);
+                if (hitWall && wall.normal.y < 0.5f)
+                {
+                    wallNormal = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+                    float side = Vector3.Dot(Vector3.Cross(Vector3.up, wallNormal), flat);
+                    if (wallMemory <= 0f) wallSide = Mathf.Abs(side) < pace * 0.2f ? strafe : Mathf.Sign(side);
+                    wallMemory = 1.5f;
+                }
+            }
+            if (wallNormal == Vector3.zero) return wanted;
+            Vector3 along = Vector3.Cross(Vector3.up, wallNormal) * (wallSide * pace) + wallNormal * (pace * 0.15f);
+            return new Vector3(along.x, wanted.y, along.z);
         }
 
         protected Vector3 Separation() => EnemyGrid.Separation(transform.position);

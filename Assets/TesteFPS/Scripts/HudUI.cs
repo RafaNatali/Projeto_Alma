@@ -27,17 +27,25 @@ namespace TesteFPS
             return image;
         }
 
-        // Placa reta com contorno fino. É o fundo de quase tudo na interface.
+        // Placa de quinas chanfradas, sem contorno. É o fundo de quase tudo na interface.
         public static CutPlate NewPlate(string label, Transform parent, HudStyle style, Vector2 size, Vector2 position = default)
         {
             CutPlate plate = NewCut(label, parent, style.Plate);
             plate.rectTransform.sizeDelta = size;
             plate.rectTransform.anchoredPosition = position;
-            AddLine(plate.transform, style.Line);
             return plate;
         }
 
-        // Contorno que acompanha o tamanho da placa.
+        // Faixa colorida em cima da placa ou no lado esquerdo dela. Para antes da quina chanfrada.
+        public static Image AddStripe(string label, Transform plate, Color color, Vector2 plateSize, float width, bool top)
+        {
+            float cut = CutPlate.CutOf(plateSize);
+            return top
+                ? NewImage(label, plate, null, color, new Vector2(plateSize.x - cut, width), new Vector2(-cut * 0.5f, (plateSize.y - width) * 0.5f))
+                : NewImage(label, plate, null, color, new Vector2(width, plateSize.y - cut), new Vector2((width - plateSize.x) * 0.5f, cut * 0.5f));
+        }
+
+        // Contorno que acompanha o tamanho da placa. Só para o que precisa saltar aos olhos: item escolhido, chefe, extração e alarme.
         public static CutPlate AddLine(Transform plate, Color color, float width = 2f)
         {
             CutPlate line = NewCut("Contorno", plate, color);
@@ -60,7 +68,8 @@ namespace TesteFPS
         public static void NewCode(Transform parent, HudStyle style, string code, string title, Vector2 left, float height)
         {
             int size = Mathf.RoundToInt(height * 0.64f);
-            Image block = NewImage("Código", parent, null, style.Accent, Vector2.zero, left);
+            CutPlate block = NewCut("Código", parent, style.Accent);
+            block.rectTransform.anchoredPosition = left;
             Text text = NewText(block.transform, style.Bold, code, Vector2.zero, size, TextAnchor.MiddleCenter, style.Ink);
             float width = text.preferredWidth + height * 0.5f;
             block.rectTransform.pivot = new Vector2(0f, 0.5f);

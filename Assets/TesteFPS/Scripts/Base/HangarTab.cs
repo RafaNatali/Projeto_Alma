@@ -216,7 +216,6 @@ namespace TesteFPS
         {
             for (int i = details.childCount - 1; i >= 0; i--)
             {
-                if (details.GetChild(i).name == "Contorno") continue; // a linha da placa fica
                 details.GetChild(i).gameObject.SetActive(false);
                 Object.Destroy(details.GetChild(i).gameObject);
             }

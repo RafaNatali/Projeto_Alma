@@ -88,7 +88,7 @@ namespace TesteFPS
             card.values.lineSpacing = 1.25f;
 
             // Raridade: faixa de cor no topo e de uma a quatro marcas embaixo.
-            card.edge = HudUI.NewImage("Raridade", parent, null, style.Neutral, new Vector2(CardSize.x, 10f), new Vector2(0f, CardSize.y * 0.5f - 5f));
+            card.edge = HudUI.AddStripe("Raridade", parent, style.Neutral, CardSize, 10f, true);
             card.border = card.button.gameObject.AddComponent<Outline>(); // só a lendária tem
             card.border.effectColor = RarityStyle.ColorOf(Rarity.Lendario);
             card.border.effectDistance = new Vector2(3f, -3f);
@@ -182,7 +182,9 @@ namespace TesteFPS
             if (!open || !group.interactable || chosen >= 0) return;
             chosen = index;
             chosenTime = 0f;
-            if (!banning) cards[index].edge.color = Color.white; // acende a faixa da raridade
+            if (banning) return;
+            UIFlash.Play(cards[index].button.transform, cards[index].edge.color, 0.75f, 0.4f); // clarão na cor da raridade
+            cards[index].edge.color = Color.white;
         }
 
         private void Open()

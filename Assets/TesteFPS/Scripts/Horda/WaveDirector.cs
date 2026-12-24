@@ -234,7 +234,7 @@ namespace TesteFPS
         private const float DropHeight = 20f;
         private Enemy Spawn(Enemy prefab, Vector3 point, float health, bool fromSky = false)
         {
-            point.y = prefab.IsGrounded ? 0f : Player.Instance.transform.position.y + 3f;
+            point.y = prefab.IsGrounded ? 0f : ClimbQueue.LowGround + 3f; // ninguém nasce já na altura de quem está no alto
             if (fromSky) point.y += DropHeight;
             Quaternion facing = Quaternion.LookRotation(Flat(Player.Instance.transform.position - point));
             Enemy enemy = TesteAssets.Instance.Get(prefab, point, facing);

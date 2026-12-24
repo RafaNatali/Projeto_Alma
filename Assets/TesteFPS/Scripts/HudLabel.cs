@@ -15,7 +15,7 @@ namespace TesteFPS
         {
             this.style = style;
             plate = HudUI.NewPlate(label, parent, style, new Vector2(100f, size + 20f), position);
-            line = plate.transform.GetChild(0).GetComponent<Image>();
+            line = HudUI.AddLine(plate.transform, style.Neutral);
             rect = plate.rectTransform;
             text = HudUI.NewText(rect, bold ? style.Bold : style.Regular, "", Vector2.zero, size, TextAnchor.MiddleCenter, style.Neutral);
         }
@@ -33,8 +33,8 @@ namespace TesteFPS
             text.color = HudStyle.Fade(color, color.a * alpha);
             Color back = alarm ? style.AlarmPlate : style.Plate;
             plate.color = HudStyle.Fade(back, back.a * alpha);
-            Color edge = alarm ? style.Ink : style.Line;
-            line.color = HudStyle.Fade(edge, edge.a * alpha);
+            line.enabled = alarm; // só o alarme tem contorno
+            line.color = HudStyle.Fade(style.Neutral, alpha);
         }
     }
 }

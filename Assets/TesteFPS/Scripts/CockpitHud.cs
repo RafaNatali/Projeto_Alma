@@ -52,7 +52,11 @@ namespace TesteFPS
             strip.sizeDelta = new Vector2(row.Width + 44f, 60f);
         }
 
-        private void Start() => PlayerEnergy.Instance.OnDenied += row.ShowDenied;
+        private void Start()
+        {
+            PlayerEnergy.Instance.OnDenied += row.ShowDenied;
+            HudBoot.Play(glass, 0.15f);
+        }
 
         private void OnDestroy()
         {
@@ -67,7 +71,6 @@ namespace TesteFPS
             HudUI.Divide(healthImage.transform.parent, 290f, 20f, 4, style.Ink);
             healthText = HudUI.NewText(armor, style.Mono, "", new Vector2(230f, 0f), 30, TextAnchor.MiddleRight, style.Neutral);
             shieldText = HudUI.NewText(armor, style.Mono, "", new Vector2(264f, 0f), 26, TextAnchor.MiddleLeft, style.Attention);
-            HudUI.AddEdge(shieldText, 2f);
         }
 
         private void BuildDash()
@@ -89,10 +92,7 @@ namespace TesteFPS
             Vector2 size = new Vector2(width, width * icon.rect.height / icon.rect.width);
             gun = HudUI.NewPlate("Calor da arma", glass, style, new Vector2(340f, 108f)).rectTransform;
             Vector2 place = new Vector2(-58f, 0f);
-            Image silhouette = HudUI.NewImage("Silhueta", gun, icon, style.Ink, size, place);
-            Outline edge = silhouette.gameObject.AddComponent<Outline>();
-            edge.effectColor = HudStyle.Fade(style.Neutral, 0.9f);
-            edge.effectDistance = new Vector2(1.5f, 1.5f);
+            HudUI.NewImage("Silhueta", gun, icon, HudStyle.Fade(style.Label, 0.45f), size, place);
             weaponFill = HudUI.NewImage("Calor", gun, icon, style.Neutral, size, place);
             weaponFill.type = Image.Type.Filled;
             weaponFill.fillMethod = Image.FillMethod.Horizontal;

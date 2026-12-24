@@ -25,6 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Bands: 1
+    - _Gloss: 0.35
     - _GlowStrength: 2.6
     - _RimStart: 0.62
     - _RimStrength: 0.5

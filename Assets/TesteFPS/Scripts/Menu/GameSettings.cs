@@ -24,6 +24,16 @@ namespace TesteFPS
             public bool vsync = true;
             public int fpsLimit;         // 0 = sem limite
             public float film = 1f;      // grão, cores separadas e desfoque nas bordas
+            // Efeitos de imagem (cada um pode ser desligado)
+            public int mist = 2;         // névoa: 0 = desligada, 1 = leve, 2 = cheia
+            public bool bloom = true;
+            public bool halo = true;     // halo de filme
+            public bool flare = true;    // reflexos de lente
+            public bool contactShadows = true;
+            public bool reflections = true;
+            public bool bounceLight = true;
+            public bool depthBlur = true;
+            public bool motionBlur;
             // Áudio
             public float master = 1f;
             public float music = 1f;

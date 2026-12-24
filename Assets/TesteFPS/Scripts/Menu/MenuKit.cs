@@ -126,6 +126,7 @@ namespace TesteFPS
             Application.targetFrameRate = data.fpsLimit > 0 ? data.fpsLimit : -1;
             FilmFeature.LensStrength = data.film;
             FilmFeature.Simple = data.quality == 0;
+            EffectSwitches.Apply(data);
             ApplyQuality(data.quality);
         }
 
@@ -189,7 +190,7 @@ namespace TesteFPS
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => Deny(reason));
             ColorBlock colors = button.colors;
-            colors.normalColor = colors.highlightedColor = HudStyle.Fade(style.Plate, 0.4f);
+            colors.normalColor = colors.highlightedColor = HudStyle.Fade(style.Row, 0.4f);
             button.colors = colors;
             foreach (Text text in button.GetComponentsInChildren<Text>()) text.color = HudStyle.Fade(text.color, 0.45f);
         }
@@ -333,7 +334,7 @@ namespace TesteFPS
         {
             selectable.targetGraphic = plate;
             ColorBlock colors = selectable.colors;
-            colors.normalColor = style.Plate;
+            colors.normalColor = style.Row;
             colors.highlightedColor = colors.normalColor; // passar o mouse já seleciona: só a seleção muda de cor
             colors.selectedColor = style.Focus;
             colors.pressedColor = Color.Lerp(style.Focus, Color.white, 0.5f);

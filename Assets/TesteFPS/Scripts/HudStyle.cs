@@ -27,7 +27,7 @@ namespace TesteFPS
         [SerializeField] private Color accent = new Color(1f, 0.54f, 0.3f, 1f);
         [Tooltip("Rótulos e textos menos importantes.")]
         [SerializeField] private Color label = new Color(0.58f, 0.82f, 0.77f, 1f);
-        [Tooltip("Contorno fino das placas.")]
+        [Tooltip("Linhas da grade do fundo, divisórias e trilho das barras.")]
         [SerializeField] private Color line = new Color(0.18f, 0.55f, 0.51f, 0.8f);
         [Tooltip("Barra de vida dos inimigos.")]
         [SerializeField] private Color enemyHealth = new Color(0.86f, 0.17f, 0.13f, 1f);
@@ -55,6 +55,8 @@ namespace TesteFPS
         public Color Ink => new Color(plate.r, plate.g, plate.b, 1f); // texto escuro em cima de placa clara
         public Color Plate => plate;
         public Color AlarmPlate => alarmPlate;
+        // Botões e linhas de opção: um tom mais claros que a placa, para aparecerem sem contorno.
+        public Color Row => Fade(Color.Lerp(plate, line, 0.17f), 0.8f);
         public int SmallText => smallText;
         public int NumberText => numberText;
 

@@ -10,7 +10,15 @@ namespace TesteFPS
     [SupportedOnRenderPipeline(typeof(UniversalRenderPipelineAsset))]
     public class FilmLook : VolumeComponent
     {
-        [Header("Contorno dos mechas e inimigos")]
+        [Header("Névoa com luz")]
+        [Tooltip("Quanto a névoa é densa rente ao chão. A cor vem da neblina da cena e do sol, e o sol abre feixes entre as construções.")]
+        public ClampedFloatParameter mist = new ClampedFloatParameter(0f, 0f, 0.1f);
+        [Tooltip("Altura em que a névoa já está rala (m).")]
+        public MinFloatParameter mistHeight = new MinFloatParameter(14f, 1f);
+        [Tooltip("Força dos feixes de sol dentro da névoa.")]
+        public ClampedFloatParameter mistSun = new ClampedFloatParameter(0.35f, 0f, 2f);
+
+        [Header("Contorno do mecha")]
         [Tooltip("0 = sem contorno.")]
         public ClampedFloatParameter outline = new ClampedFloatParameter(0f, 0f, 1f);
         [Tooltip("Grossura da linha, em pontos de uma tela de 1080 linhas.")]

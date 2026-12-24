@@ -1,4 +1,4 @@
-// Modelos da horda: cor por vértice, luz em 3 faixas e borda clara. O alfa da cor marca o que emite luz (o olho).
+// Modelos da horda: cor por vértice, luz suave (ou em 3 faixas) e borda clara. O alfa da cor marca o que emite luz (o olho).
 // Um material só para todos, então a placa de vídeo desenha a horda quase sem troca de estado.
 Shader "TesteFPS/HordaVertice"
 {
@@ -13,6 +13,8 @@ Shader "TesteFPS/HordaVertice"
         _RimStrength ("Força da borda", Range(0, 1)) = 0.35
         _RimStart ("Onde a borda começa (maior = mais fina)", Range(0, 0.92)) = 0.62
         _RimTop ("Borda nas faces viradas para cima", Range(0, 1)) = 1
+        _Bands ("Luz em faixas de anime (0 = luz suave)", Range(0, 1)) = 1
+        _Gloss ("Reflexo do metal na luz suave", Range(0, 1)) = 0.35
     }
     SubShader
     {
@@ -32,6 +34,8 @@ Shader "TesteFPS/HordaVertice"
             half _RimStrength;
             half _RimStart;
             half _RimTop;
+            half _Bands;
+            half _Gloss;
         CBUFFER_END
 
         struct Attributes { float4 position : POSITION; float3 normal : NORMAL; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -69,13 +73,18 @@ Shader "TesteFPS/HordaVertice"
                 float3 view = normalize(GetWorldSpaceViewDir(input.world));
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.world));
 
-                // Três faixas: sombra, meio-tom e luz.
+                // Três faixas (sombra, meio-tom e luz) nas peças e engramas. Nos inimigos, a luz cai aos poucos.
                 half lit = dot(normal, light.direction) * light.shadowAttenuation;
                 half band = smoothstep(0.02, 0.06, lit) * 0.55 + smoothstep(0.5, 0.54, lit) * 0.45;
+                half soft = saturate((dot(normal, light.direction) + 0.4) / 1.4) * lerp(0.35, 1, light.shadowAttenuation);
+                band = lerp(soft, band, _Bands);
                 half3 base = max(input.color.rgb * _BaseColor.rgb, _MinColor.rgb);
-                half3 color = base * (SampleSH(normal) + light.color * band);
+                half3 color = base * (lerp(max(SampleSH(normal) * 1.45, 0.66 + 0.16 * normal.y), SampleSH(normal), _Bands) + light.color * band);
 
-                half rim = smoothstep(_RimStart, _RimStart + 0.08, 1 - saturate(dot(normal, view))) * lerp(1, _RimTop, smoothstep(0.7, 0.95, normal.y));
+                half rim = smoothstep(_RimStart, lerp(1, _RimStart + 0.08, _Bands), 1 - saturate(dot(normal, view))) * lerp(1, _RimTop, smoothstep(0.7, 0.95, normal.y));
+                half shine = pow(saturate(dot(normal, normalize(light.direction + view))), 28) * light.shadowAttenuation;
+                color += light.color * (shine * _Gloss * 0.35 * (1 - _Bands));
+                rim = lerp(rim * rim * 0.5, rim, _Bands);
                 color = lerp(color, lerp(base, _GlowTint.rgb, _GlowTint.a) * _GlowStrength, input.color.a);
                 color += _RimColor.rgb * (rim * _RimStrength);
                 color += _EmissionColor.rgb;

@@ -224,5 +224,85 @@ Shader "Hidden/TesteFPS/Filme"
             }
             ENDHLSL
         }
+
+        Pass // 7: névoa. Devolve a luz somada (RGB) e quanto da cena ainda aparece (alfa).
+        {
+            Name "Nevoa"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            float4 _MistData;   // densidade, altura, força do sol, passos
+            half4 _MistColor;
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float depth = SampleSceneDepth(input.texcoord);
+                float3 end = ComputeWorldSpacePosition(input.texcoord, depth, UNITY_MATRIX_I_VP);
+                float3 ray = end - _WorldSpaceCameraPos;
+                float far = min(length(ray), 130);
+                float3 direction = normalize(ray);
+                int steps = (int)_MistData.w;
+                // Cada ponto da tela começa num lugar um pouco diferente. O borrado da etapa seguinte junta tudo.
+                float start = frac(52.9829189 * frac(dot(input.positionCS.xy, float2(0.06711056, 0.00583715))));
+
+                half toSun = dot(direction, _MainLightPosition.xyz);
+                half glow = 0.35 + 1.3 * pow(saturate(toSun * 0.5 + 0.5), 5); // mais forte olhando para o sol
+                half3 light = 0;
+                half seen = 1;
+                float last = 0;
+                for (int i = 0; i < steps; i++)
+                {
+                    float t = (i + start) / steps;
+                    t = t * t * far; // passos curtos perto da câmera
+                    float size = t - last;
+                    last = t;
+                    float3 at = _WorldSpaceCameraPos + direction * t;
+                    float drift = SmoothNoise(at.xz * 0.045 + _Time.y * 0.12) * 0.65 + SmoothNoise(at.xz * 0.13 - _Time.y * 0.2 + at.y * 0.2) * 0.35;
+                    float density = _MistData.x * exp(-max(at.y, 0) / _MistData.y) * (0.35 + 1.3 * drift);
+
+                    half cascade = ComputeCascadeIndex(at);
+                    float3 place = mul(_MainLightWorldToShadow[cascade], float4(at, 1)).xyz;
+                    half sun = cascade > 3.5 || place.z <= 0 || place.z >= 1 ? 1 : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, place);
+
+                    half faded = exp(-density * size);
+                    half3 color = _MistColor.rgb * 0.55 + _MainLightColor.rgb * lerp(half3(1, 1, 1), _MistColor.rgb * 3, 0.45) * (sun * glow * _MistData.z * 0.25);
+                    light += color * (seen * (1 - faded));
+                    seen *= faded;
+                }
+                return half4(light, seen);
+            }
+            ENDHLSL
+        }
+
+        Pass // 8: borra a névoa e põe por cima da cena
+        {
+            Name "Somar nevoa"
+            Blend One SrcAlpha
+            ColorMask RGB
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            half4 frag(Varyings input) : SV_Target
+            {
+                float2 texel = 2 / _ScreenParams.xy;
+                float here = LinearEyeDepth(SampleSceneDepth(input.texcoord), _ZBufferParams);
+                half4 sum = 0;
+                half total = 0.0001;
+                for (int x = -1; x <= 2; x++)
+                    for (int y = -1; y <= 2; y++)
+                    {
+                        float2 uv = input.texcoord + (float2(x, y) - 0.5) * texel;
+                        float there = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                        half weight = 1 / (0.05 + abs(there - here) / here); // não deixa a névoa do fundo vazar no mecha
+                        sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0) * weight;
+                        total += weight;
+                    }
+                return sum / total;
+            }
+            ENDHLSL
+        }
     }
 }

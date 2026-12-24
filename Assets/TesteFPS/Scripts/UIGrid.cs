@@ -49,12 +49,13 @@ namespace TesteFPS
                 AddLine(vh, area, y, false, faint, 2f);
                 if (y > 0f) AddLine(vh, area, -y, false, faint, 2f);
             }
+            Color frame = HudStyle.Fade(color, color.a * 0.4f);
             float side = area.width * 0.5f - Margin;
             float top = area.height * 0.5f - Margin;
-            AddLine(vh, area, side, true, color, 2f);
-            AddLine(vh, area, -side, true, color, 2f);
-            AddLine(vh, area, top, false, color, 2f);
-            AddLine(vh, area, -top, false, color, 2f);
+            AddLine(vh, area, side, true, frame, 2f);
+            AddLine(vh, area, -side, true, frame, 2f);
+            AddLine(vh, area, top, false, frame, 2f);
+            AddLine(vh, area, -top, false, frame, 2f);
         }
 
         // place: distância do centro da tela.

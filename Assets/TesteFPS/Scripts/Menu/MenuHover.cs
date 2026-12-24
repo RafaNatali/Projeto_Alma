@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace TesteFPS
 {
     // Destaque do item escolhido. O mouse, o teclado e o controle usam a mesma seleção: passar por cima já seleciona.
-    // O item escolhido inverte (placa clara, texto escuro), ganha uma segunda moldura em volta e cresce um pouco.
+    // O item escolhido inverte (placa clara, texto escuro), ganha uma moldura em volta e cresce um pouco.
     public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerMoveHandler, ISelectHandler, IDeselectHandler, ISubmitHandler, IPointerClickHandler
     {
         private const float GrowPixels = 10f; // quanto a placa cresce na largura
@@ -14,10 +14,10 @@ namespace TesteFPS
         public Selectable Target { get; set; }
         public RectTransform Plate { get; set; } // o que cresce: a linha inteira, no caso das barras de valor
 
-        public bool KeepsColors { get; set; } // não inverte: só acende o contorno
+        public bool KeepsColors { get; set; } // não inverte: só ganha a moldura
 
         private readonly List<Graphic> pieces = new List<Graphic>();
-        private CutPlate mark; // segunda moldura do item escolhido
+        private CutPlate mark; // moldura do item escolhido
         private CutPlate wave; // moldura que se abre e some ao confirmar
         private float glow; // 0 = parado, 1 = escolhido
         private float push; // 1 = acabou de ser confirmado
@@ -52,17 +52,12 @@ namespace TesteFPS
         // Escurece ou devolve a cor de tudo o que está em cima da placa.
         private void Flip(bool on)
         {
-            if (Plate == null) return;
+            if (Plate == null || KeepsColors) return;
             HudStyle style = MenuKit.Instance.Style;
             Plate.GetComponentsInChildren(true, pieces);
             foreach (Graphic piece in pieces)
             {
                 if (piece.transform == Plate || KeepsOwnColor(piece.transform)) continue;
-                if (KeepsColors)
-                {
-                    if (piece.name == "Contorno") piece.color = on ? style.Focus : style.Line;
-                    continue;
-                }
                 InkFlip flip = piece.GetComponent<InkFlip>();
                 if (flip == null)
                 {

@@ -25,6 +25,7 @@ namespace TesteFPS
         {
             foreach (GameObject item in training) item.SetActive(false);
             courtyard.SetActive(true);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
             RenderSettings.skybox = sky;
             RenderSettings.ambientIntensity = ambient;
             RenderSettings.fogColor = fogColor;
