@@ -138,6 +138,19 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - **Pós-processamento:** análise, plano e custo em `Plano_PosProcessamento.md`.
 - **Conferido no Editor:** todas as telas e abas abertas, partida, chefe e cockpit, com 0 erros.
 
+## Concepts, interface e efeitos (24/12, tarde)
+
+- Primeira pessoa removida. Com energia de propulsor, o mecha cai a cerca de 4 m/s. A animação de fim do dash só toca se o jogador parar.
+- Tela inicial e menu: colônia da Lua ao fundo, mecha pairando, logo e fontes novos (Antonio e Saira).
+- Arena de treino refeita como hangar (concept C20), com alvos leve, médio, pesado e voador.
+- Pátio S01 refeito (C18 e C19): prédios gêmeos com pontes, laje com guindaste, pirâmide de 4 níveis, silos ligados por passarelas e passarela em volta da arena. Itens pequenos ficam em grupos, encostados nas estruturas.
+- Pontos de interesse refeitos (C17).
+- Fila da subida (`ClimbQueue`): quando o jogador fica no alto, um inimigo sobe a cada 0,7 s, até 30% dos vivos. Os outros cercam por baixo. Todos contornam paredes.
+- Inimigos sem cel shading e sem contorno (pedido do Rafael em 24/12). O tom escuro e avermelhado foi testado e desfeito.
+- Interface: placas com quinas chanfradas e sem contorno. O contorno ficou só no item escolhido, no chefe e nos alarmes.
+- Aba EFEITOS nas configurações: névoa com feixes de sol, luz rebatida, reflexos, sombras de contato, bloom, halo, riscos de luz, desfoque de fundo e desfoque de movimento. Cada um desliga sozinho. Tudo ligado custa cerca de 3 ms por quadro no editor, com 85 inimigos.
+- Nave com tinta gasta nas superfícies (`Editor/BoxUV.cs` cria as coordenadas de textura na importação).
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
