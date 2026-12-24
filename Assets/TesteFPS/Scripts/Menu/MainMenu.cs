@@ -12,11 +12,14 @@ namespace TesteFPS
         [Tooltip("Giro lento do mecha no fundo (graus por segundo).")]
         [SerializeField] private float turnSpeed = 8f;
 
+        [SerializeField] private TextAsset creditsText;
+
         private MenuKit kit;
         private RectTransform buttons;
         private Text loading;
         private SettingsPanel settings;
-        private Button first, settingsButton;
+        private CreditsPanel credits;
+        private Button first, settingsButton, creditsButton;
 
         private void Start()
         {
@@ -28,17 +31,19 @@ namespace TesteFPS
 
             RectTransform canvas = kit.NewCanvas("Menu", 10);
             buttons = HudUI.NewRect("Botões", canvas, new Vector2(-560f, 0f));
-            Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 330f), 150, TextAnchor.MiddleLeft, true);
+            Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 360f), 150, TextAnchor.MiddleLeft, true);
             HudUI.AddEdge(title, 2f);
-            HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 236f), 26, TextAnchor.MiddleLeft), 1f);
-            first = Item("CONTRATO", 110f, () => Play(GameMode.Contrato, false));
-            Item("TREINO", 24f, () => Play(GameMode.Treino, false));
-            Item("TUTORIAL", -62f, () => Play(GameMode.Treino, true));
-            settingsButton = Item("CONFIGURAÇÕES", -148f, OpenSettings);
-            Item("SAIR", -234f, Quit);
+            HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 266f), 26, TextAnchor.MiddleLeft), 1f);
+            first = Item("CONTRATO", 150f, () => Play(GameMode.Contrato, false));
+            Item("TREINO", 64f, () => Play(GameMode.Treino, false));
+            Item("TUTORIAL", -22f, () => Play(GameMode.Treino, true));
+            settingsButton = Item("CONFIGURAÇÕES", -108f, OpenSettings);
+            creditsButton = Item("CRÉDITOS", -194f, OpenCredits);
+            Item("SAIR", -280f, Quit);
             loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
             loading.gameObject.SetActive(false);
             settings = SettingsPanel.Create(canvas);
+            credits = CreditsPanel.Create(canvas, creditsText.text);
             MenuKit.Select(first);
             music.Play();
         }
@@ -66,6 +71,16 @@ namespace TesteFPS
             {
                 buttons.gameObject.SetActive(true);
                 MenuKit.Select(settingsButton);
+            });
+        }
+
+        private void OpenCredits()
+        {
+            buttons.gameObject.SetActive(false);
+            credits.Open(() =>
+            {
+                buttons.gameObject.SetActive(true);
+                MenuKit.Select(creditsButton);
             });
         }
 

@@ -153,6 +153,7 @@ MonoBehaviour:
   music: {fileID: 181506885}
   mecha: {fileID: 4521481374476121469}
   turnSpeed: 8
+  creditsText: {fileID: 4900000, guid: de8daac0914a44e41a1c1f0d56a55bfb, type: 3}
 --- !u!82 &181506885
 AudioSource:
   m_ObjectHideFlags: 0
