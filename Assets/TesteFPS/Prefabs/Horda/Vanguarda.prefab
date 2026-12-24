@@ -534,6 +534,9 @@ MonoBehaviour:
   contactDamage: 5
   shootInterval: 0
   shootWarning: 0.4
+  burst: 1
+  shotDamage: 10
+  splitChance: 0
   dyingTime: 0.25
   neferium: 30
   boss: 1
@@ -560,6 +563,7 @@ MonoBehaviour:
   animator: {fileID: 6523646571801126684}
   controller: {fileID: 8889038424797878469}
   muzzle: {fileID: 8426064098436067143}
+  headBone: {fileID: 0}
   sightRange: 75
   groupShotGap: 0.45
   worldMask:
@@ -571,30 +575,53 @@ MonoBehaviour:
   poise: 0.35
   fallTime: 1.1
   attacks: 0000000001000000i
+  phases: []
+  phaseShield: 2
   rest: 2
   angryRest: 2
+  fleeTime: 0
   charges: 1
   groundMask:
     serializedVersion: 2
     m_Bits: 65
+  reinforcement: {fileID: 0}
+  reinforcementCount: 8
+  partPrefab: {fileID: 0}
+  partOffsets: []
+  damageWithParts: 0.6
+  partHealth: 0.05
   chargeWarning: 0.8
   chargeDistance: 25
   chargeSpeed: 22
   chargeWidth: 5
   chargeDamage: 25
+  echoPrefab: {fileID: 0}
+  echoDelay: 1
   fanWarning: 0.6
   fanBullets: 5
   fanAngle: 11
   fanDamage: 10
+  fanSpeed: 22
   rainWarning: 1.2
   rainCount: 6
   rainRadius: 3.6
   rainDamage: 20
+  sequenceGap: 0.4
   waveWarning: 0.8
   waveSpeed: 17
   waveRange: 32
   waveHeight: 1.1
   waveDamage: 20
+  beam: {fileID: 0}
+  beamWarning: 1
+  beamAngle: 90
+  beamTime: 1.6
+  beamLength: 40
+  beamWidth: 2.4
+  beamDamage: 30
+  curveWarning: 1.2
+  curveBullets: 8
+  curveDamage: 8
 --- !u!1 &2315333959208876635
 GameObject:
   m_ObjectHideFlags: 0

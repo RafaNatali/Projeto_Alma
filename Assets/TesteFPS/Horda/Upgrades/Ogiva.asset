@@ -13,10 +13,16 @@ MonoBehaviour:
   m_Name: Ogiva
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 5
+  category: 0
   title: OGIVA
-  description: "Os m\xEDsseis explodem numa \xE1rea maior."
+  description: "Toda explos\xE3o e toda \xE1rea ficam maiores."
   icon: {fileID: 21300000, guid: a21be052c0e9dbc428accc235f979eda, type: 3}
   maxLevel: 3
   amount: 0.2
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

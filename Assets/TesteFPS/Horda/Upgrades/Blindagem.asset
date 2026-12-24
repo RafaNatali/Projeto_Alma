@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Blindagem
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 9
+  category: 0
   title: BLINDAGEM
   description: Mais vida, e conserta o mesmo tanto agora.
   icon: {fileID: 21300000, guid: 011e0310b51c14a46a77244dbd24b564, type: 3}
@@ -20,3 +21,8 @@ MonoBehaviour:
   amount: 25
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

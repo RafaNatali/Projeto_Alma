@@ -23,7 +23,6 @@ namespace TesteFPS
         [Tooltip("Tempo travado ao abrir, para o tiro em andamento não escolher sozinho (s).")]
         [SerializeField] private float lockTime = 0.35f;
         [SerializeField] private float repairAmount = 50f;
-        [SerializeField] private int neferiumAmount = 20;
 
         private static readonly Vector2 CardSize = new Vector2(400f, 500f);
         private MenuKit kit;
@@ -34,7 +33,7 @@ namespace TesteFPS
         private readonly Card[] cards = new Card[3];
         private List<UpgradeCard> options;
         private float locked;
-        private int rerolls = 1;
+        private int rerolls = 2;
         private bool open;
 
         private void Start()
@@ -112,7 +111,11 @@ namespace TesteFPS
             open = true;
             GameClock.Stop(this);
             canvas.gameObject.SetActive(true);
-            TesteAssets.Instance.PlayImportant(TesteAssets.Instance.levelUp, 0.6f, 0f);
+            if (!progress.NextIsCrate)
+            {
+                HordeSounds.Instance.levelUp.Play();
+                HordeVfx.Play(HordeVfx.Instance.levelUp, Player.Instance.transform.position + Vector3.up * 0.2f, 1f, 1f, Player.Instance.transform);
+            }
             Deal();
         }
 
@@ -141,12 +144,22 @@ namespace TesteFPS
             UpgradeData data = offer.data;
             SetRarity(card, RarityStyle.ColorOf(offer.rarity), RarityStyle.MarksOf(offer.rarity));
             int now = progress.LevelOf(data.kind);
-            card.icon.sprite = data.icon;
-            card.title.text = data.title;
-            card.level.text = now == 0 ? "NOVO" : "NÍVEL " + (now + 1);
-            card.level.color = now == 0 ? kit.Style.Attention : kit.Style.Neutral;
-            card.description.text = data.description;
+            card.icon.sprite = offer.evolution && data.evolvedIcon != null ? data.evolvedIcon : data.icon;
+            card.title.text = offer.evolution ? data.evolvedTitle : data.title;
+            card.level.text = offer.evolution ? "EVOLUÇÃO" : data.category == UpgradeCategory.Protocolo ? "PROTOCOLO" : now == 0 ? "NOVO" : "NÍVEL " + (now + 1);
+            card.level.color = now == 0 || offer.evolution ? kit.Style.Attention : kit.Style.Neutral;
+            card.description.text = (offer.evolution ? data.evolvedDescription : data.description) + PartnerHint(data, offer);
             card.values.text = progress.Preview(offer);
+        }
+
+        // Mostra com que sistema a arma evolui, e avisa quando o sistema fecha uma evolução.
+        private string PartnerHint(UpgradeData data, UpgradeCard offer)
+        {
+            if (offer.evolution) return "";
+            if (data.CanEvolve) return "\nEVOLUI COM " + data.partner.title;
+            foreach (RunProgress.Owned item in progress.Upgrades)
+                if (item.data.partner == data && !item.evolved) return "\nEVOLUI " + item.data.title;
+            return "";
         }
 
         private static void SetRarity(Card card, Color color, int count)
@@ -164,10 +177,10 @@ namespace TesteFPS
         {
             SetRarity(card, kit.Style.Label, 0);
             card.icon.sprite = index == 0 ? repairIcon : neferiumIcon;
-            card.title.text = index == 0 ? "REPARO" : "NEFERIUM";
+            card.title.text = index == 0 ? "REPARO" : "SOBRECARGA";
             card.level.text = "";
-            card.description.text = index == 0 ? "Conserta a blindagem agora." : "Vai direto para o porão da nave.";
-            card.values.text = index == 0 ? "Vida  +" + repairAmount : "NFS-0  +" + neferiumAmount;
+            card.description.text = index == 0 ? "Conserta a blindagem agora." : "Todas as armas ficam mais fortes, sem limite.";
+            card.values.text = index == 0 ? "Vida  +" + repairAmount : "Dano  +2%";
         }
 
         private void Reroll()
@@ -180,12 +193,22 @@ namespace TesteFPS
         private void Choose(int index)
         {
             if (!open || !group.interactable) return;
-            if (options.Count > 0) progress.Choose(options[index]);
+            if (options.Count > 0)
+            {
+                Sound sound = options[index].evolution ? HordeSounds.Instance.evolution : HordeSounds.Instance.cardChosen;
+                sound.Play();
+                if (options[index].evolution) HordeVfx.Play(HordeVfx.Instance.evolution, Player.Instance.transform.position + Vector3.up * 1.6f, 1f, 1.5f, Player.Instance.transform);
+                progress.Choose(options[index]);
+            }
             else
             {
-                if (index == 0) PlayerHealth.Instance.Heal(repairAmount);
-                else progress.AddNeferium(neferiumAmount);
-                progress.FinishChoice();
+                HordeSounds.Instance.cardChosen.Play();
+                if (index == 1) progress.AddOverload();
+                else
+                {
+                    PlayerHealth.Instance.Heal(repairAmount);
+                    progress.FinishChoice();
+                }
             }
 
             if (progress.PendingChoices > 0)

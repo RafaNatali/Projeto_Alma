@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Coletor
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 8
+  category: 0
   title: COLETOR
   description: Suga o Neferium de mais longe.
   icon: {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
@@ -20,3 +21,8 @@ MonoBehaviour:
   amount: 0.35
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

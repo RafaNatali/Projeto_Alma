@@ -55,6 +55,7 @@ namespace TesteFPS
         }
 
         public void Refill() => energy = MaxEnergy;
+        public void Add(float amount) => energy = Mathf.Min(MaxEnergy, energy + amount);
         public void SpendMissile() => Spend(MissileCost);
 
         public void Deny()

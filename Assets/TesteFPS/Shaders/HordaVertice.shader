@@ -68,8 +68,8 @@ Shader "TesteFPS/HordaVertice"
                 half3 color = base * (SampleSH(normal) + light.color * band);
 
                 half rim = smoothstep(0.62, 0.7, 1 - saturate(dot(normal, view)));
-                color += _RimColor.rgb * (rim * _RimStrength);
                 color = lerp(color, base * _GlowStrength, input.color.a);
+                color += _RimColor.rgb * (rim * _RimStrength);
                 color += _EmissionColor.rgb;
                 return half4(MixFog(color, input.fog), 1);
             }

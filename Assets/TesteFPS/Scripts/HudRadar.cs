@@ -65,11 +65,7 @@ namespace TesteFPS
                 // Fora do alcance: só um ponto fraco na borda, para saber o lado sem encher o mapa.
                 dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 5f : 3.5f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f));
             }
-            if (RunController.IsRunning && RunController.Instance.Crate != null)
-            {
-                Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (RunController.Instance.Crate.transform.position - origin);
-                dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), 8f, style.Attention);
-            }
+            if (RunController.IsRunning) foreach (RunCrate crate in RunController.Instance.Crates) AddSpot(crate.transform.position, yaw, range, 8f, style.Attention);
             dots.Draw();
 
             if (shownKills != spawner.Kills)
@@ -80,6 +76,13 @@ namespace TesteFPS
             }
             killPop = Mathf.MoveTowards(killPop, 0f, Time.unscaledDeltaTime / 0.25f);
             skullImage.rectTransform.localScale = Vector3.one * (1f + killPop * 0.25f);
+        }
+
+        // Lugar da arena: se estiver longe, fica na borda, do lado certo.
+        private void AddSpot(Vector3 position, float yaw, float range, float size, Color color)
+        {
+            Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (position - Player.Instance.transform.position);
+            dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), size, color);
         }
     }
 }

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d820aa95c1b9f749ab9c2b356674930, type: 3}
+  m_Name: Anel
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
+  kind: 16
+  category: 1
+  title: ANEL ORBITAL
+  description: "L\xE2minas giram em volta do mecha."
+  icon: {fileID: 21300000, guid: d0bd3a81cb53f2542a160beb1f2a048e, type: 3}
+  maxLevel: 5
+  amount: 0
+  amount2: 0
+  weight: 1
+  rarity: 1
+  partner: {fileID: 11400000, guid: d27d55052313d2e4aa6a67968cfca6cc, type: 2}
+  evolvedTitle: "\xC9GIDE"
+  evolvedDescription: "Seis l\xE2minas que tamb\xE9m destroem balas."
+  evolvedIcon: {fileID: 21300000, guid: 85b416e3776f1244b8e35cfaba2d046f, type: 3}

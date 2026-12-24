@@ -15,6 +15,8 @@ namespace TesteFPS
         [SerializeField] private Animator animator;
         [SerializeField] private CharacterController controller;
         [SerializeField] private Transform muzzle;
+        [Tooltip("Só para corpo que não é humanoide: osso da cabeça, para o tiro crítico.")]
+        [SerializeField] private Transform headBone;
         [Tooltip("Distância em que o boneco percebe o jogador no combate (m).")]
         [SerializeField] private float sightRange = 75f;
         [Tooltip("Tempo mínimo entre os tiros do grupo todo (s). Evita uma parede de balas.")]
@@ -35,6 +37,7 @@ namespace TesteFPS
         public override Vector3 HeadPoint => (head != null ? head.position : Center) + Vector3.up * (height * 0.16f);
 
         public override bool IsGrounded => true;
+        public override float Radius => height * 0.35f;
         public EnemySpawner Spawner { get; set; }
         protected override Vector3 Muzzle => muzzle.position;
         // A cabeça destes bonecos ocupa quase o quarto de cima do corpo.
@@ -52,6 +55,12 @@ namespace TesteFPS
 
         private void Awake()
         {
+            if (animator.avatar == null || !animator.isHuman) // plataforma sem corpo humano: só anda e atira
+            {
+                chest = visual;
+                head = headBone;
+                return;
+            }
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             chest = animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -85,7 +94,7 @@ namespace TesteFPS
 
         protected virtual void Fight(float dt)
         {
-            bool combat = Spawner != null && Spawner.InCombat && !PlayerHealth.IsDead;
+            bool combat = (RunController.IsRunning || (Spawner != null && Spawner.InCombat)) && !PlayerHealth.IsDead;
             Vector3 toPlayer = Player.Instance.transform.position + Vector3.up * 1.6f - Center;
             Vector3 flat = new Vector3(toPlayer.x, 0f, toPlayer.z);
             float distance = flat.magnitude;
@@ -152,7 +161,8 @@ namespace TesteFPS
             animator.CrossFadeInFixedTime(Shoot, 0.05f, 1, 0f);
             TesteAssets assets = TesteAssets.Instance;
             assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, 0.7f, 0.12f, muzzle);
-            assets.Play3D(assets.enemyShot, muzzle.position, 0.5f);
+            if (HasBurst && RunController.IsRunning) HordeSounds.Instance.soldierBurst.Play(muzzle.position);
+            else assets.Play3D(assets.enemyShot, muzzle.position, 0.5f);
         }
 
         // Depois do Animator: a mola entra por cima da animação de parado.
@@ -174,6 +184,11 @@ namespace TesteFPS
         {
             if (bone == null || lean.sqrMagnitude < 0.01f) return;
             bone.rotation = Quaternion.AngleAxis(lean.magnitude * weight, lean) * bone.rotation;
+        }
+
+        public override void Push(Vector3 velocity)
+        {
+            if (!IsBoss) slideVelocity += new Vector3(velocity.x, 0f, velocity.z);
         }
 
         protected override void React(float amount, Vector3 point, bool fromMissile)

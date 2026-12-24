@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d820aa95c1b9f749ab9c2b356674930, type: 3}
+  m_Name: Colheita
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
+  kind: 29
+  category: 3
+  title: COLHEITA
+  description: Cada 100 de Neferium sugado solta um pulso que machuca em volta.
+  icon: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
+  maxLevel: 1
+  amount: 0.15
+  amount2: 0
+  weight: 1
+  rarity: 3
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

@@ -31,6 +31,10 @@ namespace TesteFPS
             public int count = 24;
             [Tooltip("Raio do anel que fecha em volta do jogador (m).")]
             public float radius = 34f;
+            [Tooltip("0 = anel inteiro. 2 = dois arcos, um de cada lado.")]
+            public int sides;
+            [Tooltip("Quantos vêm como elite.")]
+            public int elites;
         }
 
         [Serializable]
@@ -43,6 +47,20 @@ namespace TesteFPS
             public bool final;
             [Tooltip("Solta uma caixa com um upgrade grátis.")]
             public bool dropsCrate;
+            [Tooltip("Vida na luta. 0 = a do prefab.")]
+            public float health;
+            [Tooltip("Caixa de chefe: duas escolhas, raras ou melhores.")]
+            public bool bigCrate;
+            [Tooltip("Ao cair, abre mais um espaço de módulo.")]
+            public bool opensModuleSlot;
+        }
+
+        [Serializable]
+        public class Relief
+        {
+            [Tooltip("Trecho com pouca gente chegando (s).")]
+            public float time;
+            public float duration = 20f;
         }
 
         [Header("Contrato")]
@@ -51,6 +69,9 @@ namespace TesteFPS
         public float duration = 300f;
         [Tooltip("Quando as hordas param de chegar (s): sobra um tempo para recolher as almas antes do chefe final.")]
         public float spawnEnd = 280f;
+
+        [Tooltip("Música da luta final. Vazio = a mesma dos outros chefes.")]
+        public AudioClip finalBossMusic;
 
         [Header("Hordas")]
         public Line[] lines;
@@ -61,14 +82,51 @@ namespace TesteFPS
         [Tooltip("Teto de inimigos vivos.")]
         public int maxAlive = 120;
         [Tooltip("Abaixo disto entra um grupo extra, para a tela nunca ficar vazia. Começo e fim da partida.")]
-        public int minAliveStart = 10;
-        public int minAliveEnd = 45;
-        [Tooltip("Drones que acompanham o chefe final. Não soltam almas.")]
+        public AnimationCurve minAliveByMinute = AnimationCurve.Linear(0f, 10f, 5f, 45f);
+        [Tooltip("Mínimo enquanto há um chefe na arena. 0 = o mesmo de sempre.")]
+        public int minAliveWithBoss;
+        [Tooltip("Quem acompanha o chefe final, e quantos. Não soltam almas.")]
+        public Enemy finalBossEscort;
         public int finalBossDrones = 30;
+        [Tooltip("Uma elite a cada tanto (s). 0 = sem elites.")]
+        public float eliteEvery;
+        public float eliteStart = 120f;
+        [Tooltip("Trechos de alívio.")]
+        public Relief[] reliefs = { };
+        [Tooltip("Depois de um chefe cair, metade da taxa por este tempo (s).")]
+        public float restAfterBoss = 20f;
+        [Tooltip("Máximo de inimigos carregando um tiro ao mesmo tempo.")]
+        public int maxWarnings = 3;
         [Tooltip("Multiplicador da vida dos inimigos. Eixo X em minutos.")]
         public AnimationCurve healthByMinute = AnimationCurve.Linear(0f, 1f, 5f, 1.6f);
+        [Tooltip("Vida que volta a cada nível. 0 = nada.")]
+        public float healOnLevel;
         [Tooltip("Custo do nível = isto x nível atual.")]
-        public int costPerLevel = 6;
+        public int costPerLevel = 8;
+        [Tooltip("Custo somado a cada nível acima do 12 e do 20: a build não se completa cedo demais.")]
+        public int extraAbove12 = 4;
+        public int extraAbove20 = 8;
+
+        [Serializable]
+        public class RarityStage
+        {
+            [Tooltip("A partir de quando vale (s).")]
+            public float time;
+            [Tooltip("Pesos de comum, incomum, raro e lendário.")]
+            public float[] weights = { 70f, 24f, 5.5f, 0.5f };
+        }
+
+        [Tooltip("Chance das raridades das cartas em cada ato.")]
+        public RarityStage[] rarities = { new RarityStage() };
+
+        public int CostOf(int level) => costPerLevel * level + extraAbove12 * Mathf.Max(0, level - 12) + extraAbove20 * Mathf.Max(0, level - 20);
+
+        public float[] RarityAt(float time)
+        {
+            float[] weights = rarities[0].weights;
+            foreach (RarityStage stage in rarities) if (time >= stage.time) weights = stage.weights;
+            return weights;
+        }
 
         public float TimeOf(Boss boss) => boss.final ? duration : boss.time;
 

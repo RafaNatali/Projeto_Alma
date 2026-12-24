@@ -7,17 +7,25 @@ namespace TesteFPS
     public static class RunStats
     {
         // Multiplicam
-        public static float Damage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange, MissileCost;
+        public static float Damage, RifleDamage, MissileDamage, FireInterval, HeatPerShot, Cooling, LockInterval, BlastRadius, EnergyRegen, Speed, Fuel, SoulRange, MissileCost;
+        public static float ModuleReach, ModuleInterval; // alcance e intervalo dos módulos
         // Somam
-        public static float ExtraEnergy, ExtraHealth;
-        public static int Pierce, ExtraLocks;
+        public static float ExtraEnergy, ExtraHealth, CritChance, Luck;
+        public static int Pierce, ExtraLocks, MissilesPerLock;
+        // Evoluções das duas armas do mecha
+        public static bool Furnace, Swarm;
+        // Protocolo "Sem trava"
+        public static bool NoOverheat;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset()
         {
-            Damage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = MissileCost = 1f;
-            ExtraEnergy = ExtraHealth = 0f;
+            Damage = RifleDamage = MissileDamage = FireInterval = HeatPerShot = Cooling = LockInterval = BlastRadius = EnergyRegen = Speed = Fuel = SoulRange = MissileCost = 1f;
+            ModuleReach = ModuleInterval = 1f;
+            ExtraEnergy = ExtraHealth = CritChance = Luck = 0f;
             Pierce = ExtraLocks = 0;
+            MissilesPerLock = 1;
+            Furnace = Swarm = NoOverheat = false;
         }
     }
 }

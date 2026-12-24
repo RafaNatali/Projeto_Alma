@@ -13,10 +13,16 @@ MonoBehaviour:
   m_Name: Cadencia
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 1
+  category: 0
   title: "CAD\xCANCIA"
-  description: "Rifle e torreta atiram mais r\xE1pido."
+  description: "Tudo o que atira, atira mais r\xE1pido."
   icon: {fileID: 21300000, guid: fdd4762f3b3cb5f46a5a0c2a5bd4402e, type: 3}
   maxLevel: 5
   amount: 0.1
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

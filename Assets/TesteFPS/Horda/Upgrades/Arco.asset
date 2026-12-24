@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d820aa95c1b9f749ab9c2b356674930, type: 3}
+  m_Name: Arco
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
+  kind: 15
+  category: 1
+  title: "ARCO EL\xC9TRICO"
+  description: Um raio que salta de inimigo em inimigo.
+  icon: {fileID: 21300000, guid: e10062420e649e74584c0c20af292e7d, type: 3}
+  maxLevel: 5
+  amount: 0
+  amount2: 0
+  weight: 1
+  rarity: 1
+  partner: {fileID: 11400000, guid: 87bcec0c5fb9e094d8d959be61fa1bc3, type: 2}
+  evolvedTitle: TEMPESTADE
+  evolvedDescription: "Cada golpe cr\xEDtico do raio abre um raio novo."
+  evolvedIcon: {fileID: 21300000, guid: 75ff6523dcf590c429469fb0db862392, type: 3}

@@ -38,6 +38,11 @@ namespace TesteFPS
         [SerializeField] private float shootInterval;
         [Tooltip("Aviso (brilho e som) antes de cada tiro (s).")]
         [SerializeField] private float shootWarning = 0.4f;
+        [Tooltip("Balas por rajada e dano de cada uma.")]
+        [SerializeField] private int burst = 1;
+        [SerializeField] private float shotDamage = 10f;
+        [Tooltip("Sombra: chance de deixar uma cópia menor ao morrer.")]
+        [SerializeField] [Range(0f, 1f)] private float splitChance;
         [Tooltip("Tempo soltando faíscas antes de explodir (s). 0 = explode na hora.")]
         [SerializeField] private float dyingTime;
         [Tooltip("Neferium que solta ao morrer num contrato.")]
@@ -55,8 +60,19 @@ namespace TesteFPS
         public Sprite Icon => icon;
         public float HealthNormalized => Mathf.Clamp01(health / fullHealth);
         public float HealthBeforeHit { get; private set; } = 1f;
-        public int Neferium => neferium;
+        public int Neferium => IsCopy ? 0 : IsElite ? 25 : neferium;
+        public float SplitChance => IsCopy ? 0f : splitChance;
+        public bool IsElite { get; private set; }
+        public bool IsCopy { get; private set; }  // sobra de uma Sombra: não solta alma nem se divide
+        public float BaseHealth => maxHealth;
+        protected float FullHealth => fullHealth;
+        public virtual bool IsInvulnerable => false;
+        protected virtual float DamageTaken(Vector3 point) => 1f; // blindagem
+        public static float FrozenUntil { get; set; } // powerup Interferência
+        protected bool IsRetreating => retreatTimer > 0f;
         public bool IsBoss => boss;
+        public virtual float Radius => 1.2f; // tamanho para explosões e lâminas (m)
+        public bool IsAboutToShoot => charge > 0f;
         public GameObject SourcePrefab => prefab;
         public virtual bool IsGrounded => false; // anda no chão?
         public float LastDamageTime { get; private set; } = float.NegativeInfinity;
@@ -81,6 +97,11 @@ namespace TesteFPS
         private float contactTimer;
         private float retreatTimer; // depois de bater, recua antes de tentar de novo
         private float phase;
+        private int burstLeft;
+        private float burstTimer;
+        private Vector3 baseScale;
+        private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
+        private static readonly int RimColor = Shader.PropertyToID("_RimColor");
         protected float strafe;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -89,6 +110,7 @@ namespace TesteFPS
             Active.Clear();
             dyingNow.Clear();
             OnAnyDamaged = null;
+            FrozenUntil = 0f;
         }
 
         public void Spawn(GameObject sourcePrefab, int spot = -1, float healthScale = 1f)
@@ -108,8 +130,28 @@ namespace TesteFPS
             phase = UnityEngine.Random.value * 10f;
             strafe = UnityEngine.Random.value < 0.5f ? -1f : 1f;
             shootTimer = shootInterval * UnityEngine.Random.Range(0.6f, 1.4f);
+            burstLeft = 0;
+            if (baseScale == Vector3.zero) baseScale = transform.localScale;
+            transform.localScale = baseScale;
+            IsElite = IsCopy = false;
             Active.Add(this);
             OnSpawned();
+        }
+
+        // Elite: mais vida, maior e com a borda acesa. Solta mais.
+        public void MakeElite()
+        {
+            IsElite = true;
+            health = fullHealth *= 4f;
+            transform.localScale = baseScale * 1.3f;
+        }
+
+        // Sobra menor de uma Sombra.
+        public void MakeCopy()
+        {
+            IsCopy = true;
+            health = fullHealth *= 0.25f;
+            transform.localScale = baseScale * 0.65f;
         }
 
         protected virtual void OnSpawned() { }
@@ -132,6 +174,14 @@ namespace TesteFPS
             for (int i = dyingNow.Count - 1; i >= 0; i--) dyingNow[i].Remove();
         }
 
+        // Some sem recompensa, com um clarão.
+        public void Dissolve()
+        {
+            TesteAssets.Instance.Vfx(TesteAssets.Instance.explosionSmall, Center, Quaternion.identity, 0.8f, 1.5f);
+            Active.Remove(this);
+            Remove();
+        }
+
         private void Remove()
         {
             IsAlive = false;
@@ -149,6 +199,17 @@ namespace TesteFPS
                 UpdateDying(dt);
                 return;
             }
+            // Interferência: comuns param, chefes ficam 30% mais lentos.
+            if (Time.time < FrozenUntil)
+            {
+                if (!boss)
+                {
+                    UpdateFlash(dt);
+                    return;
+                }
+                dt *= 0.7f;
+            }
+            UpdateBurst(dt);
             Tick(dt);
         }
 
@@ -175,13 +236,19 @@ namespace TesteFPS
 
             // Inclina na direção do movimento e dá um tranco quando leva tiro.
             Vector3 local = transform.InverseTransformDirection(Velocity);
-            punch = Mathf.MoveTowards(punch, 0f, dt / 0.15f);
+            UpdatePunch(dt);
             visual.localRotation = Quaternion.Euler(local.z * 1.2f - punch * 14f, 0f, -local.x * 2f);
-            visual.localScale = Vector3.one * (1f + punch * 0.18f);
 
             UpdateFlash(dt);
             HandleContact(toPlayer, dt);
             HandleShoot(toPlayer, dt);
+        }
+
+        protected void UpdatePunch(float dt)
+        {
+            punch = Mathf.MoveTowards(punch, 0f, dt / 0.15f);
+            visual.localRotation = Quaternion.Euler(-punch * 14f, 0f, 0f);
+            visual.localScale = Vector3.one * (1f + punch * 0.18f);
         }
 
         protected Vector3 Separation() => EnemyGrid.Separation(transform.position);
@@ -192,14 +259,20 @@ namespace TesteFPS
             flash -= dt / 0.12f;
             if (block == null) block = new MaterialPropertyBlock();
             float amount = Mathf.Clamp01(flash);
-            block.SetColor(EmissionColor, Color.white * (amount * 2.5f) + new Color(2.6f, 0.5f, 3f) * charge);
-            foreach (Renderer r in renderers) r.SetPropertyBlock(amount > 0f || charge > 0f ? block : null);
+            block.SetColor(EmissionColor, Color.white * (amount * 2.5f) + new Color(2.6f, 0.5f, 3f) * (boss ? charge * 0.18f : charge)); // chefe é grande: brilho cheio esconde o modelo
+            if (IsElite)
+            {
+                block.SetFloat(RimStrength, 1f);
+                block.SetColor(RimColor, new Color(1.9f, 1.7f, 1.2f));
+            }
+            bool glows = amount > 0f || charge > 0f || IsElite;
+            foreach (Renderer r in renderers) r.SetPropertyBlock(glows ? block : null);
         }
 
-        private void HandleContact(Vector3 toPlayer, float dt)
+        protected void HandleContact(Vector3 toPlayer, float dt)
         {
             contactTimer -= dt;
-            if (contactTimer > 0f || PlayerHealth.IsDead || toPlayer.magnitude > 2.6f) return;
+            if (contactTimer > 0f || PlayerHealth.IsDead || toPlayer.magnitude > 2.6f * Mathf.Max(1f, transform.localScale.x)) return;
             contactTimer = 1.2f;
             retreatTimer = 1.4f;
             PlayerHealth.Instance.TakeContact(contactDamage, transform.position);
@@ -220,7 +293,7 @@ namespace TesteFPS
             }
 
             // Num contrato, no máximo 3 carregam tiro ao mesmo tempo: dá para ler e desviar.
-            if (charge <= 0f && RunController.IsRunning && CountCharging() >= 3) return;
+            if (charge <= 0f && RunController.IsRunning && CountCharging() >= RunController.Instance.Definition.maxWarnings) return;
             TesteAssets assets = TesteAssets.Instance;
             if (charge <= 0f) assets.Play3D(assets.enemyCharge, transform.position, 0.6f);
             charge = Mathf.Min(1f, charge + dt / shootWarning);
@@ -228,11 +301,32 @@ namespace TesteFPS
             charge = 0f;
             flash = 0f;
             shootTimer = shootInterval;
-            Vector3 dir = (Player.Instance.transform.position + Vector3.up * 1.6f - Muzzle).normalized;
             OnShoot();
-            Projectile orb = assets.Get(assets.enemyBullet, Muzzle + dir * 0.8f, Quaternion.LookRotation(dir));
-            orb.Launch(assets.enemyBullet, dir * 22f, 10f, 0, DamageSource.Inimigo);
+            ShootBullet();
+            burstLeft = burst - 1;
+            burstTimer = 0.11f;
         }
+
+        private void ShootBullet()
+        {
+            TesteAssets assets = TesteAssets.Instance;
+            Vector3 dir = (Player.Instance.transform.position + Vector3.up * 1.6f - Muzzle).normalized;
+            Projectile orb = assets.Get(assets.enemyBullet, Muzzle + dir * 0.8f, Quaternion.LookRotation(dir));
+            orb.Launch(assets.enemyBullet, dir * 22f, shotDamage, 0, DamageSource.Inimigo);
+        }
+
+        // As outras balas da rajada.
+        private void UpdateBurst(float dt)
+        {
+            if (burstLeft <= 0) return;
+            burstTimer -= dt;
+            if (burstTimer > 0f) return;
+            burstTimer = 0.11f;
+            burstLeft--;
+            ShootBullet();
+        }
+
+        protected bool HasBurst => burst > 1;
 
         private static int CountCharging()
         {
@@ -259,12 +353,22 @@ namespace TesteFPS
             return view.z > 0f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
         }
 
-        public void TakeDamage(float amount, Vector3 point, DamageSource source)
+        void IDamageable.TakeDamage(float amount, Vector3 point, DamageSource source) => TakeDamage(amount, point, source);
+
+        // Empurrão que não machuca.
+        public virtual void Push(Vector3 velocity)
         {
-            if (!IsAlive) return;
+            if (!boss) Velocity += velocity;
+        }
+
+        // Devolve se foi crítico.
+        public bool TakeDamage(float amount, Vector3 point, DamageSource source)
+        {
+            if (!IsAlive || IsInvulnerable) return false;
             bool fromMissile = source == DamageSource.Missil;
             bool critical = source == DamageSource.Rifle && criticalMultiplier > 1f && IsCritical(point);
             if (critical) amount *= criticalMultiplier;
+            amount = Protocols.ModifyDamage(this, amount, source, ref critical) * DamageTaken(point);
             HealthBeforeHit = HealthNormalized;
             health -= amount;
             flash = 1f;
@@ -275,6 +379,7 @@ namespace TesteFPS
 
             OnAnyDamaged?.Invoke(new EnemyHit { enemy = this, amount = amount, point = point, critical = critical, source = source, died = health <= 0f });
             if (health <= 0f) BeginDeath(fromMissile);
+            return critical;
         }
 
         protected virtual void React(float amount, Vector3 point, bool fromMissile)
@@ -315,8 +420,29 @@ namespace TesteFPS
             Explode();
         }
 
+        // Num contrato morrem dezenas por segundo: efeito leve para o comum e grande para elite e chefe.
+        private void ExplodeInContract()
+        {
+            TesteAssets assets = TesteAssets.Instance;
+            CameraFeel feel = CameraFeel.Instance;
+            HordeVfx vfx = HordeVfx.Instance;
+            if (splitChance > 0f || IsCopy) HordeVfx.Play(vfx.shadowBorn, BlastPoint, boss ? 2.5f : 1f, 1.4f);
+            else HordeVfx.Play(boss ? vfx.deathBoss : IsElite ? vfx.deathElite : vfx.death, BlastPoint, boss ? 1f : transform.localScale.x, boss ? 3.2f : 1.1f);
+            assets.Debris(BlastPoint, Velocity, boss ? 10 : IsElite ? 5 : 2, boss ? 1.6f : 0.8f);
+            assets.PlayExplosion(transform.position, boss ? 0.85f : IsElite ? 0.7f : 0.45f);
+            feel.ShakeAt(transform.position, boss ? 0.9f : IsElite ? 0.4f : 0.12f, boss ? 90f : 35f);
+            if (boss) feel.HitStop(0.1f);
+            else if (IsElite) feel.HitStop(0.04f);
+            assets.Release(prefab, gameObject);
+        }
+
         protected void Explode()
         {
+            if (RunController.IsRunning)
+            {
+                ExplodeInContract();
+                return;
+            }
             bool heavy = dyingTime > 0f;
             TesteAssets assets = TesteAssets.Instance;
             CameraFeel feel = CameraFeel.Instance;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TesteFPS
 {
     // Quem causou o dano. Do Torreta em diante são armas que atiram sozinhas.
-    public enum DamageSource { Rifle, Missil, Inimigo, Contato, Torreta }
+    public enum DamageSource { Rifle, Missil, Inimigo, Contato, Torreta, Morteiro, Arco, Anel, Rastro, Campo, Protocolo }
 
     public interface IDamageable
     {
@@ -28,6 +28,10 @@ namespace TesteFPS
         private float trailWidth = -1f;
         private int pierce; // quantos inimigos ainda atravessa
         private readonly List<IDamageable> pierced = new List<IDamageable>();
+        private int bounces;           // ricochetes que ainda tem
+        private float homingTurn, homingTime; // curva atrás do jogador
+        private float blastRadius;     // > 0 = explode no que acertar
+        private static readonly List<Projectile> enemyBullets = new List<Projectile>();
         private static readonly RaycastHit[] hits = new RaycastHit[16];
 
         public void Launch(Projectile sourcePrefab, Vector3 startVelocity, float hitDamage, int pierceCount = 0, DamageSource damageSource = DamageSource.Rifle)
@@ -39,14 +43,51 @@ namespace TesteFPS
             timer = life;
             pierce = pierceCount;
             pierced.Clear();
+            bounces = 0;
+            blastRadius = homingTime = 0f;
+            if (source == DamageSource.Inimigo) enemyBullets.Add(this);
             if (trail == null) return;
             if (trailWidth < 0f) trailWidth = trail.widthMultiplier;
             trail.widthMultiplier = 0.02f;
             trail.Clear();
         }
 
+        public void SetHoming(float degreesPerSecond, float time)
+        {
+            homingTurn = degreesPerSecond;
+            homingTime = time;
+        }
+
+        // Ricochete e explosão são só dos tiros do rifle, com o Protocolo Rebote e a evolução Fornalha.
+        public void SetSpecial(int bounceCount, float explosionRadius)
+        {
+            bounces = bounceCount;
+            blastRadius = explosionRadius;
+        }
+
+        private void OnDisable() => enemyBullets.Remove(this);
+
+        // Lâminas da Égide.
+        public static void DestroyEnemyBullets(Vector3 point, float radius)
+        {
+            for (int i = enemyBullets.Count - 1; i >= 0; i--)
+            {
+                Projectile bullet = enemyBullets[i];
+                if ((bullet.transform.position - point).sqrMagnitude > radius * radius) continue;
+                TesteAssets.Instance.Vfx(TesteAssets.Instance.impact, bullet.transform.position, Quaternion.identity, 0.6f, 0.8f);
+                TesteAssets.Instance.Release(bullet.prefab.gameObject, bullet.gameObject);
+            }
+        }
+
         private void Update()
         {
+            if (homingTime > 0f)
+            {
+                homingTime -= Time.deltaTime;
+                Vector3 toPlayer = Player.Instance.transform.position + Vector3.up * 1.6f - transform.position;
+                velocity = Vector3.RotateTowards(velocity, toPlayer.normalized * velocity.magnitude, homingTurn * Mathf.Deg2Rad * Time.deltaTime, 0f);
+                transform.rotation = Quaternion.LookRotation(velocity);
+            }
             Vector3 step = velocity * Time.deltaTime;
             if (pierce > 0 || pierced.Count > 0)
             {
@@ -100,8 +141,36 @@ namespace TesteFPS
             TesteAssets assets = TesteAssets.Instance;
             IDamageable target = other.GetComponentInParent<IDamageable>();
             if (target != null) target.TakeDamage(damage, point, source);
+            else if (bounces > 0 && Bounce(point)) return;
+            if (blastRadius > 0f)
+            {
+                HordeVfx.Play(HordeVfx.Instance.blast, point, blastRadius, 1f);
+                assets.PlayExplosion(point, 0.4f);
+                WeaponModule.Blast(point, blastRadius, damage, source);
+            }
             if (impactVfx) assets.Vfx(assets.impact, point, Quaternion.LookRotation(-velocity), target != null ? 0.7f : 0.45f, 0.8f);
             assets.Release(prefab.gameObject, gameObject);
+        }
+
+        // Bateu na parede: volta na direção do inimigo mais próximo.
+        private bool Bounce(Vector3 point)
+        {
+            Enemy nearest = null;
+            float best = 25f * 25f;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                float distance = (enemy.Center - point).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = enemy;
+            }
+            if (nearest == null) return false;
+            bounces--;
+            timer = life;
+            transform.position = point - velocity.normalized * 0.4f;
+            velocity = (nearest.Center - transform.position).normalized * velocity.magnitude;
+            transform.rotation = Quaternion.LookRotation(velocity);
+            return true;
         }
     }
 }

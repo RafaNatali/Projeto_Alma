@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TesteFPS
@@ -16,7 +17,9 @@ namespace TesteFPS
 
         public event Action<string> OnNotice;
 
-        [SerializeField] private RunDefinition definition;
+        [Tooltip("Contrato de 20 minutos e o curto, de 5.")]
+        [SerializeField] private RunDefinition fullContract;
+        [SerializeField] private RunDefinition shortContract;
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private WaveDirector waves;
         [SerializeField] private SoulOrbs souls;
@@ -38,10 +41,12 @@ namespace TesteFPS
         public float BossTime => Mathf.Max(0f, Elapsed - definition.duration);
         public string Title => definition.title;
         public Enemy Boss => waves.CurrentBoss;
-        public RunCrate Crate { get; private set; }
+        public WaveDirector Waves => waves;
+        public List<RunCrate> Crates { get; } = new List<RunCrate>();
         public int Kills => spawner.Kills;
         public RunProgress Progress => progress;
 
+        private RunDefinition definition;
         private bool finalBossDead;
         private bool died;
         private float endTimer;
@@ -49,12 +54,13 @@ namespace TesteFPS
 
         private void Awake()
         {
-            if (GameSession.Mode != GameMode.Contrato)
+            if (GameSession.Mode == GameMode.Treino)
             {
                 gameObject.SetActive(false);
                 return;
             }
             Instance = this;
+            definition = GameSession.Mode == GameMode.ContratoCurto ? shortContract : fullContract;
             RunStats.Reset();
             foreach (GameObject item in trainingOnly) item.SetActive(false);
         }
@@ -109,17 +115,26 @@ namespace TesteFPS
         private void Enemy_Damaged(EnemyHit hit)
         {
             log?.AddDamage(hit);
+            if (hit.died && !IsFinalBoss && UnityEngine.Random.value < hit.enemy.SplitChance) waves.SpawnCopy(hit.enemy);
             RunDefinition.Boss boss = hit.died ? waves.BossKilled(hit.enemy) : null;
             if (boss == null) return;
             if (boss.final) finalBossDead = true;
-            if (boss.dropsCrate) Crate = Instantiate(cratePrefab, hit.enemy.transform.position, Quaternion.identity);
-            Notify(hit.enemy.DisplayName + " DESTRUÍDO");
+            if (boss.dropsCrate)
+            {
+                RunCrate crate = Instantiate(cratePrefab, hit.enemy.transform.position, Quaternion.identity);
+                crate.IsBig = boss.bigCrate;
+                Crates.Add(crate);
+                HordeSounds.Instance.crateAppears.Play(hit.enemy.transform.position);
+            }
+            if (boss.opensModuleSlot) progress.OpenModuleSlot();
+            Notify(hit.enemy.DisplayName + (boss.opensModuleSlot ? " DESTRUÍDO: QUARTO MÓDULO LIBERADO" : " DESTRUÍDO"));
         }
 
         public void BossArrived(Enemy boss)
         {
             Notify("ALVO PRIORITÁRIO: " + boss.DisplayName);
-            TesteAssets.Instance.PlayImportant(TesteAssets.Instance.combatOn, 0.8f, 0f);
+            HordeSounds.Instance.bossArrives.Play();
+            HordeVfx.Play(HordeVfx.Instance.bossArrives, boss.transform.position + Vector3.up * 0.1f, 1f, 2f);
         }
 
         public void Notify(string text) => OnNotice?.Invoke(text);
@@ -127,6 +142,7 @@ namespace TesteFPS
         private void Extract()
         {
             Notify("EXTRAÇÃO AUTORIZADA");
+            HordeSounds.Instance.extraction.Play();
             Enemy.RemoveAll(true); // o chefe ainda está caindo
             souls.PullAll();
             End(State.Extraindo);
@@ -145,6 +161,7 @@ namespace TesteFPS
             log.Finish(this, died);
             Current = State.Fim;
             hud.enabled = false;
+            if (died) HordeSounds.Instance.invoice.Play();
             result.Show(this, died);
         }
     }

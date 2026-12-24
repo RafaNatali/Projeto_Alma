@@ -34,7 +34,6 @@ namespace TesteFPS
         [SerializeField] private int bigValue = 6;
         [Tooltip("Máximo de orbes. Depois disso o valor entra no mais próximo.")]
         [SerializeField] private int maxOrbs = 250;
-        [SerializeField] private AudioClip collectSound;
         [SerializeField] private LayerMask worldMask = 65; // Default + Ground
 
         public int Count => orbs.Count;
@@ -136,7 +135,7 @@ namespace TesteFPS
         {
             // Em sequência o som sobe de tom, como uma escada.
             streak = Time.time - lastCollect < 0.4f ? Mathf.Min(streak + 1, 14) : 0;
-            if (Time.time - lastCollect > 0.035f || streak == 0) TesteAssets.Instance.Play2D(collectSound, 0.22f, 0f, 0.9f + streak * 0.055f);
+            if (Time.time - lastCollect > 0.035f || streak == 0) HordeSounds.Instance.soul.Play(default, 0.9f + streak * 0.043f);
             lastCollect = Time.time;
             OnCollected?.Invoke(value);
         }

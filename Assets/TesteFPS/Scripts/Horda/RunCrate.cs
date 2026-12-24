@@ -8,6 +8,8 @@ namespace TesteFPS
         [SerializeField] private float pickRange = 3.2f;
         [SerializeField] private Transform visual;
 
+        public bool IsBig { get; set; } // caixa de chefe
+
         private void Update()
         {
             visual.localPosition = Vector3.up * (1.3f + Mathf.Sin(Time.time * 2f) * 0.2f);
@@ -16,7 +18,10 @@ namespace TesteFPS
             Vector3 toPlayer = Player.Instance.transform.position - transform.position;
             // Também vale passando por cima, até 6 m.
             if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;
-            RunController.Instance.Progress.AddCrate();
+            RunController.Instance.Crates.Remove(this);
+            if (IsBig) RunController.Instance.Progress.AddCrate(Rarity.Raro, 2);
+            else RunController.Instance.Progress.AddCrate();
+            HordeSounds.Instance.crateOpened.Play();
             Destroy(gameObject);
         }
     }

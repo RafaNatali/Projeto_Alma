@@ -52,8 +52,7 @@ namespace TesteFPS
         public AudioClip denied;
         public AudioClip startJingle;
         public AudioClip gameOverJingle;
-        public AudioClip bossWarning;
-        public AudioClip levelUp;
+
 
         [Header("Mixer (abra Audio/Mixer_Teste para ajustar volume e EQ)")]
         [Tooltip("Músicas. Abaixa sozinha nas explosões.")]
@@ -131,6 +130,11 @@ namespace TesteFPS
 
         private void Update()
         {
+            if (RunController.IsRunning) // num contrato quem cuida da música é o RunMusic
+            {
+                trainingSource.volume = 0f;
+                return;
+            }
             // A música de combate começa do início a cada luta. As duas se cruzam, sem corte seco.
             if (InCombat && !combatSource.isPlaying) combatSource.Play();
             musicBlend = Mathf.MoveTowards(musicBlend, InCombat ? 1f : 0f, Time.unscaledDeltaTime / musicFade);
@@ -139,7 +143,7 @@ namespace TesteFPS
             combatSource.volume = combatVolume * Mathf.Sqrt(musicBlend);
         }
 
-        private AudioSource NewMusic(AudioClip clip)
+        public AudioSource NewMusic(AudioClip clip)
         {
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.clip = clip;
@@ -193,6 +197,12 @@ namespace TesteFPS
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        public void Play(Sound sound, Vector3 position, float pitch)
+        {
+            groups[sound.clip] = sound.group;
+            Play(sound.clip, position, sound.volume, sound.pitchVariation, sound.in3D ? 0.85f : 0f, pitch, sound.important);
         }
 
         public void Play2D(AudioClip clip, float volume = 1f, float pitchVariation = 0.06f, float pitch = 1f) => Play(clip, Vector3.zero, volume, pitchVariation, 0f, pitch);

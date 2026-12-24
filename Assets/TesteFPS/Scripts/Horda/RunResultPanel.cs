@@ -82,7 +82,7 @@ namespace TesteFPS
         {
             if (leaving) return;
             leaving = true;
-            GameSession.Load(scene, GameMode.Contrato);
+            GameSession.Load(scene, GameSession.Mode);
         }
 
         private static string Money(int value) => value.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) + " NFS-0";

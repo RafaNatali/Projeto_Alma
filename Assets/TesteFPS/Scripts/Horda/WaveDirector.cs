@@ -24,7 +24,10 @@ namespace TesteFPS
         private EnemySpawner spawner;
         private float[] pending;      // inimigos acumulados de cada linha, com fração
         private int nextSiege, nextBoss;
-        private float fillTimer, recycleTimer;
+        private float fillTimer, recycleTimer, eliteTimer, restTimer;
+        private float healthNow = 1f;
+        private bool cleared;
+        public float RateScale { get; set; } = 1f; // terminal de risco
         private Vector3 lastPlayer;
         private Vector3 walkDirection;
 
@@ -47,15 +50,28 @@ namespace TesteFPS
             if (dt > 0f) walkDirection = Vector3.Lerp(walkDirection, moved / dt, 1f - Mathf.Exp(-2f * dt));
             lastPlayer = player;
 
+            restTimer -= dt;
             // No chefe final a vida para de crescer: demorar não piora nem melhora a luta.
             float health = run.healthByMinute.Evaluate(Mathf.Min(elapsed, run.duration) / 60f);
+
+            healthNow = health;
 
             if (elapsed < run.spawnEnd)
             {
                 for (int i = 0; i < run.lines.Length; i++) TickLine(i, elapsed, dt, health);
-                TickMinimum(Mathf.Lerp(run.minAliveStart, run.minAliveEnd, elapsed / run.spawnEnd), elapsed, dt, health);
+                {
+                    float minimum = run.minAliveByMinute.Evaluate(elapsed / 60f);
+                    if (CurrentBoss != null && run.minAliveWithBoss > 0) minimum = Mathf.Min(minimum, run.minAliveWithBoss);
+                    if (!InRelief(elapsed)) TickMinimum(MainPrefab(elapsed), minimum, elapsed, dt, health);
+                }
             }
-            else if (elapsed >= run.duration) TickMinimum(run.finalBossDrones, elapsed, dt, health);
+            else if (elapsed >= run.duration)
+            {
+                if (!cleared && run.finalBossEscort != null) ClearCommons(); // o chefe suga o que sobrou da horda
+                cleared = true;
+                TickMinimum(run.finalBossEscort != null ? run.finalBossEscort : run.lines[0].prefab, run.finalBossDrones, elapsed, dt, health);
+            }
+            TickElites(elapsed, dt, health);
             TickEvents(elapsed, health);
             Recycle(dt, player);
         }
@@ -65,7 +81,9 @@ namespace TesteFPS
             RunDefinition.Line line = run.lines[index];
             if (elapsed < line.start || elapsed > line.end) return;
             float rate = Mathf.Lerp(line.rateStart, line.rateEnd, Mathf.InverseLerp(line.start, line.end, elapsed)) / 60f;
-            if (CurrentBoss != null) rate *= 0.5f;
+            if (CurrentBoss != null || restTimer > 0f) rate *= 0.5f;
+            if (InRelief(elapsed)) rate *= 0.25f;
+            rate *= RateScale;
             pending[index] += rate * dt;
             if (pending[index] < line.group) return;
 
@@ -79,12 +97,67 @@ namespace TesteFPS
             SpawnGroup(line.prefab, line.group, health);
         }
 
-        private void TickMinimum(float minimum, float elapsed, float dt, float health)
+        private bool InRelief(float elapsed)
+        {
+            foreach (RunDefinition.Relief relief in run.reliefs) if (elapsed >= relief.time && elapsed < relief.time + relief.duration) return true;
+            return false;
+        }
+
+        // Quem enche a arena é a linha sem limite próprio que começou por último.
+        private Enemy MainPrefab(float elapsed)
+        {
+            RunDefinition.Line best = run.lines[0];
+            foreach (RunDefinition.Line line in run.lines)
+                if (line.maxAlive == 0 && elapsed >= line.start && elapsed <= line.end && (line.start >= best.start || elapsed > best.end)) best = line;
+            return best.prefab;
+        }
+
+        private void TickElites(float elapsed, float dt, float health)
+        {
+            if (run.eliteEvery <= 0f || elapsed < run.eliteStart || elapsed >= run.spawnEnd) return;
+            eliteTimer -= dt;
+            if (eliteTimer > 0f) return;
+            eliteTimer = run.eliteEvery;
+            // Uma linha que já esteja ativa, de preferência das que têm limite: são os inimigos mais fortes.
+            List<Enemy> options = new List<Enemy>();
+            foreach (RunDefinition.Line line in run.lines)
+                if (elapsed >= line.start && elapsed <= line.end) for (int i = line.maxAlive > 0 ? 0 : 1; i < 2; i++) options.Add(line.prefab);
+            Enemy prefab = options[Random.Range(0, options.Count)];
+            Spawn(prefab, FindPoint(prefab), health).MakeElite();
+        }
+
+        // Reforço de um chefe, em volta dele.
+        public void Summon(Enemy prefab, int count, Vector3 center, float radius)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 point = center + Quaternion.Euler(0f, i * 360f / count, 0f) * Vector3.forward * radius;
+                if (arena.Contains(new Vector3(point.x, 0f, point.z)) && !Physics.CheckSphere(point + Vector3.up * 3f, 1f, worldMask, QueryTriggerInteraction.Ignore)) Spawn(prefab, point, healthNow);
+            }
+        }
+
+        public void SummonRing(int count) =>
+            Summon(run.finalBossEscort != null ? run.finalBossEscort : run.lines[0].prefab, count, Player.Instance.transform.position, 30f);
+
+        // Uma Sombra morreu e deixou uma cópia menor.
+        public void SpawnCopy(Enemy source)
+        {
+            Enemy copy = TesteAssets.Instance.Get(source.SourcePrefab, source.transform.position, source.transform.rotation).GetComponent<Enemy>();
+            copy.Spawn(source.SourcePrefab, -1, healthNow);
+            copy.MakeCopy();
+        }
+
+        private static void ClearCommons()
+        {
+            for (int i = Enemy.Active.Count - 1; i >= 0; i--) if (!Enemy.Active[i].IsBoss) Enemy.Active[i].Dissolve();
+        }
+
+        private void TickMinimum(Enemy prefab, float minimum, float elapsed, float dt, float health)
         {
             fillTimer -= dt;
             if (fillTimer > 0f || elapsed < 3f || Enemy.Active.Count >= minimum) return;
             fillTimer = 0.5f;
-            SpawnGroup(run.lines[0].prefab, run.lines[0].group, health);
+            SpawnGroup(prefab, 2, health);
         }
 
         private void TickEvents(float elapsed, float health)
@@ -93,18 +166,23 @@ namespace TesteFPS
             {
                 RunDefinition.Siege siege = run.sieges[nextSiege++];
                 RunController.Instance.Notify("CERCO");
+                HordeSounds.Instance.siege.Play();
                 Vector3 center = Player.Instance.transform.position;
                 for (int i = 0; i < siege.count; i++)
                 {
-                    Vector3 point = center + Quaternion.Euler(0f, i * 360f / siege.count, 0f) * Vector3.forward * siege.radius;
-                    if (arena.Contains(new Vector3(point.x, 0f, point.z))) Spawn(siege.prefab, point, health);
+                    float angle = i * 360f / siege.count;
+                    if (siege.sides == 2) angle = (i % 2 == 0 ? 0f : 180f) + Mathf.Lerp(-45f, 45f, i / (siege.count - 1f)) + Player.Instance.transform.eulerAngles.y + 90f;
+                    Vector3 point = center + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * siege.radius;
+                    if (!arena.Contains(new Vector3(point.x, 0f, point.z))) continue;
+                    Enemy enemy = Spawn(siege.prefab, point, health);
+                    if (i < siege.elites) enemy.MakeElite();
                 }
             }
 
             if (nextBoss < run.bosses.Length && elapsed >= run.TimeOf(run.bosses[nextBoss]))
             {
                 RunDefinition.Boss boss = run.bosses[nextBoss++];
-                bosses.Add(new ActiveBoss { enemy = Spawn(boss.prefab, FindPoint(boss.prefab), 1f), info = boss }); // a vida do chefe já é a final
+                bosses.Add(new ActiveBoss { enemy = Spawn(boss.prefab, FindPoint(boss.prefab), boss.health > 0f ? boss.health / boss.prefab.BaseHealth : 1f), info = boss });
                 RunController.Instance.BossArrived(CurrentBoss);
             }
         }
@@ -115,6 +193,7 @@ namespace TesteFPS
             ActiveBoss boss = bosses.Find(other => other.enemy == enemy);
             if (boss == null) return null;
             bosses.Remove(boss);
+            restTimer = run.restAfterBoss;
             return boss.info;
         }
 

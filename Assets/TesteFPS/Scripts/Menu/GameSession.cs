@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 namespace TesteFPS
 {
     // O que passa de uma cena para a outra.
-    public enum GameMode { Treino, Contrato }
+    public enum GameMode { Treino, Contrato, ContratoCurto }
 
     public static class GameSession
     {

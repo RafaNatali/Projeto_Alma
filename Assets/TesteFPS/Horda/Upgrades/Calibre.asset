@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Calibre
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 0
+  category: 0
   title: CALIBRE
   description: Todas as armas causam mais dano.
   icon: {fileID: 21300000, guid: 3103dc52b7f892c43a10568ad4a79d3e, type: 3}
@@ -20,3 +21,8 @@ MonoBehaviour:
   amount: 0.15
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

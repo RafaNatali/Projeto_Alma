@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Capacitor
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 6
+  category: 0
   title: CAPACITOR
   description: "Mais energia para dash e m\xEDsseis."
   icon: {fileID: 21300000, guid: 833e64db34f8bf14cbec1249e6daa957, type: 3}
@@ -20,3 +21,8 @@ MonoBehaviour:
   amount: 15
   amount2: 0.15
   weight: 1
+  rarity: 1
+  partner: {fileID: 0}
+  evolvedTitle: 
+  evolvedDescription: 
+  evolvedIcon: {fileID: 0}

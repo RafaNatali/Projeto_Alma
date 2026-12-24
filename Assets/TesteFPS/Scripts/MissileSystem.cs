@@ -153,8 +153,15 @@ namespace TesteFPS
                 Vector3 dir = (Vector3.up * 1.1f + side * UnityEngine.Random.Range(0.4f, 1f) + Player.Instance.transform.forward * 0.5f).normalized;
                 if (PlayerEnergy.Instance.AffordableMissiles < 1) break; // um dash no meio gastou o resto
                 PlayerEnergy.Instance.SpendMissile();
-                HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(dir));
-                missile.Launch(targets[i], dir, damage * RunStats.Damage);
+                // Trava dupla: dois por marca. Enxame: cada um vira três mais fracos.
+                int count = RunStats.MissilesPerLock * (RunStats.Swarm ? 3 : 1);
+                float power = damage * RunStats.Damage * RunStats.MissileDamage * (RunStats.Swarm ? 0.45f : 1f);
+                for (int n = 0; n < count; n++)
+                {
+                    Vector3 spread = n == 0 ? dir : (dir + UnityEngine.Random.insideUnitSphere * 0.7f).normalized;
+                    HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(spread));
+                    missile.Launch(targets[i], spread, power);
+                }
                 assets.Play2D(assets.missileLaunch, 0.7f, 0.03f, 1f + 0.03f * i);
                 CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.08f);
                 OnMissileFired?.Invoke();

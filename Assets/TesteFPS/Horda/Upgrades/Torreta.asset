@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Torreta
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
   kind: 10
+  category: 1
   title: TORRETA DE OMBRO
   description: "Atira sozinha no inimigo mais pr\xF3ximo."
   icon: {fileID: 21300000, guid: 278d511b36525a54c9d1f53592fb8551, type: 3}
@@ -20,3 +21,8 @@ MonoBehaviour:
   amount: 0
   amount2: 0
   weight: 1
+  rarity: 1
+  partner: {fileID: 11400000, guid: 57632af9e56f3744ca6f0a2e91210efd, type: 2}
+  evolvedTitle: SENTINELA
+  evolvedDescription: Duas torretas que atravessam inimigos e miram primeiro em quem vai atirar.
+  evolvedIcon: {fileID: 21300000, guid: 54a0d076b8d4a3a4693d3693a9ed4cd5, type: 3}

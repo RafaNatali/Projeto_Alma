@@ -50,21 +50,28 @@ namespace TesteFPS
         [Tooltip("Tempo travada depois de superaquecer (s).")]
         [SerializeField] private float overheatTime = 2f;
 
+        [Tooltip("Evolução Fornalha: tempo de tiros explosivos ao chegar no limite (s) e raio da explosão (m).")]
+        [SerializeField] private float furnaceTime = 3f;
+        [SerializeField] private float furnaceRadius = 3f;
+
         [Header("Recoil (graus por tiro)")]
         [SerializeField] private float recoilPitch = 0.55f;
         [SerializeField] private float recoilYaw = 0.16f;
 
         public float BulletSpeed => bulletSpeed;
-        public float Damage => damage * RunStats.Damage;
-        public float FireInterval => fireInterval * RunStats.FireInterval;
+        public float Damage => damage * RunStats.Damage * RunStats.RifleDamage;
+        public float FireInterval => Mathf.Max(0.06f, fireInterval * RunStats.FireInterval * Protocols.IntervalScale);
         public float HeatPerShot => heatPerShot * RunStats.HeatPerShot;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
         public float Temperature { get; private set; } // 0 a 1. Em 1 superaquece
         public bool IsOverheated { get; private set; }
+        public bool IsFurnace => Time.time < furnaceUntil || (RunStats.Furnace && RunStats.NoOverheat && Temperature >= 1f);
         public float LastFireTime { get; private set; } = float.NegativeInfinity;
 
         private float cooldown;
         private float alarmTimer;
+        private float furnaceUntil = float.NegativeInfinity;
+        private bool furnaceOn;
 
         private void LateUpdate()
         {
@@ -81,10 +88,24 @@ namespace TesteFPS
         {
             Temperature = 0f;
             IsOverheated = false;
+            furnaceOn = false;
+            furnaceUntil = float.NegativeInfinity;
+        }
+
+        public void ReduceHeat(float amount)
+        {
+            if (!IsOverheated && !furnaceOn) Temperature = Mathf.Max(0f, Temperature - amount);
         }
 
         private void UpdateTemperature()
         {
+            if (furnaceOn) // três segundos no limite e só então a arma trava
+            {
+                if (Time.time < furnaceUntil) return;
+                furnaceOn = false;
+                Overheat();
+                return;
+            }
             if (IsOverheated)
             {
                 Temperature -= Time.deltaTime / overheatTime;
@@ -107,8 +128,27 @@ namespace TesteFPS
 
         private void AddHeat()
         {
+            if (furnaceOn) return;
             Temperature += HeatPerShot;
             if (Temperature < 1f) return;
+            Temperature = 1f;
+            if (RunStats.NoOverheat)
+            {
+                PlayerHealth.Instance.Pay(0.5f);
+                return;
+            }
+            if (RunStats.Furnace)
+            {
+                furnaceOn = true;
+                furnaceUntil = Time.time + furnaceTime;
+                TesteAssets.Instance.Play2D(TesteAssets.Instance.overheat, 0.5f, 0f, 1.4f);
+                return;
+            }
+            Overheat();
+        }
+
+        private void Overheat()
+        {
             Temperature = 1f;
             IsOverheated = true;
             TesteAssets.Instance.Play2D(TesteAssets.Instance.overheat, 0.8f, 0f);
@@ -142,6 +182,7 @@ namespace TesteFPS
             TesteAssets assets = TesteAssets.Instance;
             Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
             bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce);
+            if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 : 0, IsFurnace ? furnaceRadius * RunStats.BlastRadius : 0f);
 
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);
             foreach (Transform part in flash.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = muzzle.gameObject.layer;

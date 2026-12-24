@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d820aa95c1b9f749ab9c2b356674930, type: 3}
+  m_Name: Rastro
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.UpgradeData
+  kind: 17
+  category: 1
+  title: "RASTRO T\xC9RMICO"
+  description: "O dash deixa fogo no ch\xE3o."
+  icon: {fileID: 21300000, guid: 747d5e30819c39e4aab6641253c50d4e, type: 3}
+  maxLevel: 5
+  amount: 0
+  amount2: 0
+  weight: 1
+  rarity: 1
+  partner: {fileID: 11400000, guid: a53fd42b9e11e83469ceff856ff5d13d, type: 2}
+  evolvedTitle: REENTRADA
+  evolvedDescription: "O fogo dura mais e o dash termina numa explos\xE3o."
+  evolvedIcon: {fileID: 21300000, guid: 1f8c928938e6be0448728403bf946ef5, type: 3}

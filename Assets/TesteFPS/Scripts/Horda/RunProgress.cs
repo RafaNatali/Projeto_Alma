@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TesteFPS
 {
-    // Neferium, nível e upgrades da partida.
+    // Neferium, nível e build da partida.
     public class RunProgress : MonoBehaviour
     {
         public class Owned
@@ -12,31 +12,52 @@ namespace TesteFPS
             public UpgradeData data;
             public int level;    // conta as partes inteiras: mais um míssil, mais um alvo
             public float power;  // soma da força das cartas: vale para os bônus numéricos
+            public bool evolved;
+            public string Title => evolved ? data.evolvedTitle : data.title;
+            public Sprite Icon => evolved && data.evolvedIcon != null ? data.evolvedIcon : data.icon;
         }
 
         [SerializeField] private SoulOrbs souls;
         [SerializeField] private UpgradeData[] pool;
-        [Tooltip("Nesta escolha a torreta aparece com certeza, se ainda não apareceu.")]
-        [SerializeField] private int turretByChoice = 3;
-        [Tooltip("0 = sorteio diferente a cada partida. Outro número repete sempre o mesmo, para testes.")]
+        [Tooltip("Rifle e mísseis: a partida já começa com eles no nível 1.")]
+        [SerializeField] private UpgradeData[] startingWeapons;
+        [Tooltip("Módulos automáticos que cabem na build. O quarto abre ao vencer o Bastião.")]
+        [SerializeField] private int moduleSlots = 3;
+        [SerializeField] private int systemSlots = 4;
+        [SerializeField] private int protocolSlots = 3;
+        [Tooltip("Nesta escolha aparece um módulo com certeza, se ainda não houver nenhum.")]
+        [SerializeField] private int moduleByChoice = 3;
+        [Tooltip("Com a build completa, cada nível dá este bônus de dano, sem limite.")]
+        [SerializeField] private float overloadPerLevel = 0.02f;
+        [Tooltip("Semente do sorteio das cartas. 0 = cada partida é diferente.")]
         [SerializeField] private int seed;
+
+        public event Action OnChanged;            // a build mudou
+        public event Action<Owned> OnEvolved;
 
         public int Neferium { get; private set; } // tudo o que foi sugado; subir de nível não gasta
         public int Level { get; private set; } = 1;
         public float LevelProgress => experience / (float)Cost;
         public int PendingChoices { get; private set; }
-        public bool NextIsCrate => pendingCrates > 0;
+        public bool NextIsCrate => crates.Count > 0;
         public IReadOnlyList<Owned> Upgrades => owned;
+        public int Overload { get; private set; }
 
-        private int Cost => RunController.Instance.Definition.costPerLevel * Level;
+        private int Cost => RunController.Instance.Definition.CostOf(Level);
         private readonly List<Owned> owned = new List<Owned>();
+        private readonly HashSet<UpgradeKind> banned = new HashSet<UpgradeKind>();
+        private readonly Queue<Rarity> crates = new Queue<Rarity>(); // raridade mínima de cada caixa aberta
         private int experience;
-        private int pendingCrates;
         private int choicesMade;
-        private bool turretSeen, turretOffered;
+        private int extraModuleSlots;
+        private float bonusDamage, bonusHealth, bonusLuck; // jazidas
         private UpgradeRoller roller;
 
-        private void Awake() => roller = new UpgradeRoller(seed);
+        private void Awake()
+        {
+            roller = new UpgradeRoller(seed);
+            foreach (UpgradeData weapon in startingWeapons) owned.Add(new Owned { data = weapon, level = 1 });
+        }
 
         private void OnEnable() => souls.OnCollected += AddNeferium;
         private void OnDisable() => souls.OnCollected -= AddNeferium;
@@ -49,17 +70,32 @@ namespace TesteFPS
             {
                 experience -= Cost;
                 Level++;
+                PlayerHealth.Instance.Heal(RunController.Instance.Definition.healOnLevel);
                 PendingChoices++;
             }
         }
 
-        public void AddCrate()
+        // minimum: pior raridade que pode sair. choices: quantas escolhas a caixa dá.
+        public void AddCrate(Rarity minimum = Rarity.Incomum, int choices = 1)
         {
-            pendingCrates++;
-            PendingChoices++;
+            for (int i = 0; i < choices; i++) crates.Enqueue(minimum);
+            PendingChoices += choices;
+        }
+
+        public void OpenModuleSlot() => extraModuleSlots++;
+
+        // Prêmio das jazidas.
+        public void AddBonus(float damage, float health, float luck)
+        {
+            bonusDamage += damage;
+            bonusHealth += health;
+            bonusLuck += luck;
+            ApplyAll();
+            if (health > 0f) PlayerHealth.Instance.Heal(health);
         }
 
         public Owned Find(UpgradeKind kind) => owned.Find(item => item.data.kind == kind);
+        public bool Has(UpgradeKind kind) => Find(kind) != null;
 
         public int LevelOf(UpgradeKind kind)
         {
@@ -67,68 +103,143 @@ namespace TesteFPS
             return item == null ? 0 : item.level;
         }
 
-        // Até 3 cartas diferentes. Lista vazia = tudo no máximo.
+        private int Count(UpgradeCategory category)
+        {
+            int count = 0;
+            foreach (Owned item in owned) if (item.data.category == category) count++;
+            return count;
+        }
+
+        private int SlotsOf(UpgradeCategory category) =>
+            category == UpgradeCategory.Modulo ? moduleSlots + extraModuleSlots : category == UpgradeCategory.Sistema ? systemSlots : category == UpgradeCategory.Protocolo ? protocolSlots : 99;
+
+        // Arma no nível máximo, com o sistema par na build e ainda não evoluída.
+        public bool CanEvolve(Owned item) => item.data.CanEvolve && !item.evolved && item.level >= item.data.maxLevel && Has(item.data.partner.kind);
+
+        // Até 3 cartas diferentes. Lista vazia = build completa.
         public List<UpgradeCard> Draw()
         {
-            List<UpgradeData> options = new List<UpgradeData>();
-            foreach (UpgradeData data in pool) if (LevelOf(data.kind) < data.maxLevel) options.Add(data);
+            // Caixa com evolução pronta: a carta é ela.
+            if (NextIsCrate)
+            {
+                List<UpgradeCard> evolutions = new List<UpgradeCard>();
+                foreach (Owned item in owned)
+                    if (CanEvolve(item) && evolutions.Count < 3) evolutions.Add(new UpgradeCard { data = item.data, rarity = Rarity.Lendario, evolution = true });
+                if (evolutions.Count > 0) return evolutions;
+            }
 
-            UpgradeData turret = options.Find(data => data.kind == UpgradeKind.Torreta);
-            bool force = !turretSeen && choicesMade + 1 >= turretByChoice;
-            List<UpgradeCard> cards = roller.Roll(options, force ? turret : null, 3);
-            turretOffered = cards.Exists(card => card.data.kind == UpgradeKind.Torreta);
-            return cards;
+            List<UpgradeData> options = new List<UpgradeData>(), protocols = new List<UpgradeData>(), modules = new List<UpgradeData>();
+            foreach (UpgradeData data in pool)
+            {
+                Owned item = Find(data.kind);
+                if (banned.Contains(data.kind) || (item == null ? Count(data.category) >= SlotsOf(data.category) : item.level >= data.maxLevel)) continue;
+                if (data.category == UpgradeCategory.Protocolo) protocols.Add(data);
+                else options.Add(data);
+                if (data.category == UpgradeCategory.Modulo) modules.Add(data);
+            }
+
+            bool force = Count(UpgradeCategory.Modulo) == 0 && choicesMade + 1 >= moduleByChoice && modules.Count > 0;
+            UpgradeData forced = force ? modules[UnityEngine.Random.Range(0, modules.Count)] : null;
+            RunController run = RunController.Instance;
+            return roller.Roll(options, protocols, forced, 3, run.Definition.RarityAt(run.Elapsed), RunStats.Luck, NextIsCrate ? crates.Peek() : Rarity.Comum, WeightOf);
         }
+
+        // O que o jogador já tem aparece mais. O sistema que falta para evoluir uma arma, mais ainda.
+        private float WeightOf(UpgradeData data)
+        {
+            float weight = data.weight;
+            if (Has(data.kind)) return weight * 2f;
+            foreach (Owned item in owned) if (item.data.CanEvolve && item.data.partner.kind == data.kind) return weight * 3f;
+            return weight;
+        }
+
+        public void Ban(UpgradeCard card) => banned.Add(card.data.kind);
 
         public void Choose(UpgradeCard card)
         {
             Owned item = Find(card.data.kind);
             if (item == null) owned.Add(item = new Owned { data = card.data });
-            item.level++;
-            item.power += card.power;
+            if (card.evolution) item.evolved = true;
+            else
+            {
+                item.level++;
+                item.power += card.power;
+            }
             ApplyAll();
             if (card.data.kind == UpgradeKind.Blindagem) PlayerHealth.Instance.Heal(card.data.amount * card.power);
+            FinishChoice();
+            if (card.evolution) OnEvolved?.Invoke(item);
+        }
+
+        // Build completa: dano extra em vez de carta.
+        public void AddOverload()
+        {
+            Overload++;
+            ApplyAll();
             FinishChoice();
         }
 
         public void FinishChoice()
         {
-            turretSeen |= turretOffered; // só depois de escolher: trocar as cartas não tira a torreta garantida
             PendingChoices--;
             choicesMade++;
-            if (pendingCrates > 0) pendingCrates--;
+            if (crates.Count > 0) crates.Dequeue();
         }
 
         // Recalcula tudo do zero: nenhum bônus se soma duas vezes por engano.
         private void ApplyAll()
         {
             RunStats.Reset();
+            float damage = 1f + bonusDamage + Overload * overloadPerLevel;
             foreach (Owned item in owned)
             {
                 float a = item.data.amount * item.power;
                 float b = item.data.amount2 * item.power;
                 switch (item.data.kind)
                 {
-                    case UpgradeKind.Calibre: RunStats.Damage = 1f + a; break;
+                    case UpgradeKind.Calibre: damage *= 1f + a; break;
                     case UpgradeKind.Cadencia: RunStats.FireInterval = Mathf.Pow(1f - item.data.amount, item.power); break;
-                    case UpgradeKind.Radiador: RunStats.HeatPerShot = 1f - a; RunStats.Cooling = 1f + b; break;
-                    case UpgradeKind.Perfuracao: RunStats.Pierce = Mathf.RoundToInt(item.data.amount * item.level); break;
-                    case UpgradeKind.Marcacao: RunStats.ExtraLocks = Mathf.RoundToInt(item.data.amount * item.level); RunStats.LockInterval = Mathf.Pow(1f - item.data.amount2, item.power); RunStats.MissileCost = 8f / (8f + RunStats.ExtraLocks); break; // a salva cheia custa a mesma energia de sempre
+                    case UpgradeKind.Radiador: RunStats.HeatPerShot = Mathf.Max(0.2f, 1f - a); RunStats.Cooling = 1f + b; break;
                     case UpgradeKind.Ogiva: RunStats.BlastRadius = 1f + a; break;
                     case UpgradeKind.Capacitor: RunStats.ExtraEnergy = a; RunStats.EnergyRegen = 1f + b; break;
+                    case UpgradeKind.Optica: RunStats.CritChance = a; break;
                     case UpgradeKind.Propulsor: RunStats.Speed = 1f + a; RunStats.Fuel = 1f + b; break;
                     case UpgradeKind.Coletor: RunStats.SoulRange = 1f + a; break;
-                    case UpgradeKind.Blindagem: RunStats.ExtraHealth = a; break;
+                    case UpgradeKind.Blindagem: RunStats.ExtraHealth += a; break;
+                    case UpgradeKind.Rifle:
+                        RunStats.RifleDamage = 1f + a;
+                        RunStats.Pierce = RiflePierce(item.level);
+                        RunStats.Furnace = item.evolved;
+                        break;
+                    case UpgradeKind.Misseis:
+                        RunStats.MissileDamage = 1f + a;
+                        RunStats.ExtraLocks = MissileLocks(item.level);
+                        RunStats.MissileCost = 8f / (8f + RunStats.ExtraLocks); // a salva cheia custa a mesma energia de sempre
+                        RunStats.Swarm = item.evolved;
+                        break;
+                    case UpgradeKind.TravaDupla: RunStats.MissilesPerLock = 2; break;
+                    case UpgradeKind.SemTrava: RunStats.NoOverheat = true; break;
+                    case UpgradeKind.MargemDeRisco: damage *= 1.25f; break;
+                    case UpgradeKind.Horizonte: RunStats.ModuleReach = 1.5f; RunStats.ModuleInterval = 1.15f; break;
                 }
             }
+            RunStats.Damage = damage;
+            RunStats.ExtraHealth += bonusHealth;
+            RunStats.Luck += bonusLuck;
             Player.Instance.SpeedScale = RunStats.Speed;
             Player.Instance.FuelScale = RunStats.Fuel;
+            PlayerHealth.Instance.HealthScale = Has(UpgradeKind.MargemDeRisco) ? 0.75f : 1f;
+            OnChanged?.Invoke();
         }
+
+        private static int RiflePierce(int level) => level >= 5 ? 2 : level >= 3 ? 1 : 0;
+        private static int MissileLocks(int level) => level >= 4 ? 4 : level >= 2 ? 2 : 0;
 
         // Texto "antes → depois" da carta.
         public string Preview(UpgradeCard card)
         {
             UpgradeData data = card.data;
+            if (card.evolution || data.category == UpgradeCategory.Protocolo) return "";
             Owned item = Find(data.kind);
             int level = item == null ? 0 : item.level, nextLevel = level + 1;
             float now = item == null ? 0f : item.power, next = now + card.power;
@@ -138,20 +249,22 @@ namespace TesteFPS
                 case UpgradeKind.Calibre: return Change("Dano", Percent(a * now), Percent(a * next));
                 case UpgradeKind.Cadencia: return Change("Intervalo", Percent(Mathf.Pow(1f - a, now) - 1f), Percent(Mathf.Pow(1f - a, next) - 1f));
                 case UpgradeKind.Radiador: return Change("Calor por tiro", Percent(-a * now), Percent(-a * next)) + "\n" + Change("Resfriamento", Percent(b * now), Percent(b * next));
-                case UpgradeKind.Perfuracao: return Change("Atravessa", Number(a * level), Number(a * nextLevel));
-                case UpgradeKind.Marcacao: return Change("Mísseis extras", Number(a * level), Number(a * nextLevel)) + "\n" + Change("Tempo de marca", Percent(Mathf.Pow(1f - b, now) - 1f), Percent(Mathf.Pow(1f - b, next) - 1f));
                 case UpgradeKind.Ogiva: return Change("Área", Percent(a * now), Percent(a * next));
                 case UpgradeKind.Capacitor: return Change("Energia", "+" + Number(a * now), "+" + Number(a * next)) + "\n" + Change("Recarga", Percent(b * now), Percent(b * next));
+                case UpgradeKind.Optica: return Change("Chance de crítico", Percent(a * now), Percent(a * next));
                 case UpgradeKind.Propulsor: return Change("Velocidade", Percent(a * now), Percent(a * next)) + "\n" + Change("Combustível", Percent(b * now), Percent(b * next));
                 case UpgradeKind.Coletor: return Change("Alcance", Percent(a * now), Percent(a * next));
                 case UpgradeKind.Blindagem: return Change("Vida máxima", "+" + Number(a * now), "+" + Number(a * next));
-                case UpgradeKind.Torreta: return Change("Dano", Number(AutoTurret.DamageAt(now)), Number(AutoTurret.DamageAt(next))) + "\n" + Change("Alvos", Number(AutoTurret.TargetsAt(level)), Number(AutoTurret.TargetsAt(nextLevel)));
-                default: return "";
+                case UpgradeKind.Rifle: return Change("Dano", Percent(a * now), Percent(a * next)) + "\n" + Change("Atravessa", Number(RiflePierce(level)), Number(RiflePierce(nextLevel)));
+                case UpgradeKind.Misseis: return Change("Dano", Percent(a * now), Percent(a * next)) + "\n" + Change("Mísseis", Number(8 + MissileLocks(level)), Number(8 + MissileLocks(nextLevel)));
+                default:
+                    WeaponModule module = WeaponModule.Of(data.kind);
+                    return module == null ? "" : module.Preview(level, now, nextLevel, next);
             }
         }
 
-        private static string Change(string label, string before, string after) => before == after ? label + "  " + after : label + "  " + before + " > " + after;
-        private static string Number(float value) => Mathf.RoundToInt(value).ToString();
+        public static string Change(string label, string before, string after) => before == after || before == "0" ? label + "  " + after : label + "  " + before + " > " + after;
+        public static string Number(float value) => Mathf.RoundToInt(value).ToString();
         private static string Percent(float value) => (value > 0f ? "+" : "") + Mathf.RoundToInt(value * 100f) + "%";
     }
 }

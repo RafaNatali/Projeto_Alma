@@ -18,7 +18,8 @@ namespace TesteFPS
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private PlayerWeapons weapons;
 
-        private float MaxHealth => maxHealth + RunStats.ExtraHealth;
+        public float HealthScale { private get; set; } = 1f; // Protocolo Margem de risco
+        private float MaxHealth => (maxHealth + RunStats.ExtraHealth) * HealthScale;
         public float Normalized => Mathf.Clamp01(health / MaxHealth);
         public float Current => Mathf.Max(0f, health);
 
@@ -40,12 +41,19 @@ namespace TesteFPS
 
         private void Update()
         {
+            if (!IsDead) health = Mathf.Min(health, MaxHealth);
             if (!IsDead && Time.time - lastHitTime > regenDelay) health = Mathf.Min(MaxHealth, health + regenPerSecond * Time.deltaTime);
         }
 
         public void Heal(float amount)
         {
             if (!IsDead) health = Mathf.Min(MaxHealth, health + amount);
+        }
+
+        // Preço de atirar com a arma acima do limite. Não mata.
+        public void Pay(float amount)
+        {
+            if (!IsDead) health = Mathf.Max(1f, health - amount);
         }
 
         // Encostada de inimigo. Num contrato, dez drones juntos não somam dez golpes no mesmo instante.
