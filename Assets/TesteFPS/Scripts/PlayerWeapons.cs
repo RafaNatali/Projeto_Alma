@@ -82,8 +82,11 @@ namespace TesteFPS
         private static float GlideScale => LoadoutPerks.Has(Perk.PlaneioDeAssalto) && Player.Instance.IsHovering ? 1f / 1.15f : 1f;
 
         public float BulletSpeed => bulletSpeed;
-        public float Damage => damage * profile.damage * profilePower * RunStats.Damage * RunStats.RifleDamage;
-        public float FireInterval => Mathf.Max(0.06f, fireInterval * profile.interval * GlideScale * RunStats.FireInterval * Protocols.IntervalScale);
+        private const float ShortestInterval = 0.06f; // mais rápido que isto o jogo não acompanharia
+        private float WantedInterval => fireInterval * profile.interval * GlideScale * RunStats.FireInterval * Protocols.IntervalScale;
+        public float FireInterval => Mathf.Max(ShortestInterval, WantedInterval);
+        // A cadência que passaria do limite vira dano, para nenhuma melhoria ser jogada fora.
+        public float Damage => damage * profile.damage * profilePower * RunStats.Damage * RunStats.RifleDamage * (FireInterval / WantedInterval);
         public float HeatPerShot => heatPerShot * profile.heat * RunStats.HeatPerShot;
         public float Heat { get; private set; } // 0 a 1, usado pela retícula
         public float Temperature { get; private set; } // 0 a 1. Em 1 superaquece
@@ -203,14 +206,17 @@ namespace TesteFPS
             Quaternion direction = Quaternion.LookRotation(point - origin), rotation = direction;
 
             TesteAssets assets = TesteAssets.Instance;
-            for (int i = 0; i < profile.pellets; i++)
+            bool twin = UnityEngine.Random.value < RunStats.DoubleShot;
+            bool explosive = UnityEngine.Random.value < RunStats.ExplosiveShot;
+            float cone = profile.cone + (twin ? 0.8f : 0f); // abre um pouco, para as duas balas não irem coladas
+            for (int i = 0; i < profile.pellets * (twin ? 2 : 1); i++)
             {
-                Vector2 offset = UnityEngine.Random.insideUnitCircle * (spread * profile.spread + profile.cone);
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * (spread * profile.spread + cone);
                 rotation = direction * Quaternion.Euler(offset.y, offset.x, 0f);
                 Projectile bullet = assets.Get(assets.playerBullet, origin, rotation);
                 bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce + profile.pierce);
                 if (profile.range > 0f) bullet.SetRange(profile.range);
-                if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 : 0, IsFurnace ? furnaceRadius * RunStats.BlastRadius : 0f);
+                if (RunController.IsRunning) bullet.SetSpecial(RunController.Instance.Progress.Has(UpgradeKind.Rebote) ? 1 + RunStats.Bounces : RunStats.Bounces, IsFurnace ? furnaceRadius * RunStats.BlastRadius : explosive && i == 0 ? 3f * RunStats.BlastRadius : 0f);
             }
 
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, (firstPerson ? 0.13f : 0.9f) * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);

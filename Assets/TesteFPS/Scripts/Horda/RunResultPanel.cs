@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,7 @@ namespace TesteFPS
         private RectTransform canvas;
         private Button first;
         private bool leaving;
+        private float rowDelay; // cada linha entra um pouco depois da anterior (s)
 
         public void Show(RunController run, bool died)
         {
@@ -44,7 +46,7 @@ namespace TesteFPS
             }
             if (died && SaveSystem.Current.runs == 1) Row("Cortesia da Oficina", "1 engrama de peça", ref y);
             int engrams = EngramBag.Instance.Items.Count;
-            if (engrams > 0) Row(died ? "Engramas perdidos" : "Engramas para a Oficina", engrams.ToString(), ref y, died ? kit.Style.DangerText : kit.Style.Neutral);
+            if (engrams > 0) Row(died ? "Engramas perdidos" : "Engramas para a Oficina", EngramList(), ref y, died ? kit.Style.DangerText : kit.Style.Neutral);
             Row("Tempo em operação", Clock(Mathf.Min(run.Elapsed, run.Definition.duration)), ref y);
             if (run.IsFinalBoss) Row("Luta final", Clock(run.BossTime), ref y);
             Row("Abates", run.Kills.ToString(), ref y);
@@ -63,6 +65,7 @@ namespace TesteFPS
             });
             kit.NewButton(canvas, "NOVO CONTRATO", new Vector2(0f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.GameScene));
             kit.NewButton(canvas, "MENU", new Vector2(460f, -430f), new Vector2(440f, 74f), () => Leave(GameSession.MenuScene));
+            MenuHints.Create(canvas, new Vector2(0f, -500f), "SETAS|CRUZ|Escolher", "ENTER|A|Confirmar");
             MenuKit.Select(first);
         }
 
@@ -74,13 +77,33 @@ namespace TesteFPS
         private void Row(string label, string value, ref float y, Color? color = null)
         {
             Color tint = color ?? kit.Style.Neutral;
-            kit.NewText(canvas, label, new Vector2(-430f, y), 26, TextAnchor.MiddleLeft, color.HasValue).color = tint;
-            kit.NewText(canvas, value, new Vector2(430f, y), 28, TextAnchor.MiddleRight, true).color = tint;
-            HudUI.NewImage("Linha", canvas, null, kit.Style.Track, new Vector2(860f, 1f), new Vector2(0f, y - 24f));
+            RectTransform row = HudUI.NewRect("Linha do relatório", canvas, new Vector2(0f, y));
+            kit.NewText(row, label, new Vector2(-430f, 0f), 26, TextAnchor.MiddleLeft, color.HasValue).color = tint;
+            kit.NewText(row, value, new Vector2(430f, 0f), 28, TextAnchor.MiddleRight, true).color = tint;
+            HudUI.NewImage("Linha", row, null, kit.Style.Track, new Vector2(860f, 1f), new Vector2(0f, -24f));
+            rowDelay += 0.13f;
+            MenuFade.Play(row, rowDelay);
+            StartCoroutine(Tick(rowDelay));
             y -= 50f;
         }
 
-        private static string UpgradeList(RunProgress progress)
+        private IEnumerator Tick(float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            if (!leaving) kit.PlayMove();
+        }
+
+        // "1 RARO, 2 COMUM"
+        private static string EngramList()
+        {
+            int[] counts = new int[4];
+            foreach (Engram engram in EngramBag.Instance.Items) counts[(int)engram.rarity]++;
+            string text = "";
+            for (int i = 3; i >= 0; i--) if (counts[i] > 0) text += (text == "" ? "" : ", ") + counts[i] + " " + RarityStyle.NameOf((Rarity)i);
+            return text;
+        }
+
+        public static string UpgradeList(RunProgress progress)
         {
             StringBuilder text = new StringBuilder();
             foreach (RunProgress.Owned owned in progress.Upgrades)

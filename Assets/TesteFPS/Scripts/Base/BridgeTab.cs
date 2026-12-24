@@ -7,8 +7,13 @@ namespace TesteFPS
     public class BridgeTab : BaseTab
     {
         private bool confirmErase;
+        private string lastPaid = ""; // mantém o cursor no mesmo botão depois de pagar
 
-        public override void Enter() => confirmErase = false;
+        public override void Enter()
+        {
+            confirmErase = false;
+            lastPaid = "";
+        }
 
         protected override void DrawContent()
         {
@@ -44,11 +49,12 @@ namespace TesteFPS
                 }
             }
             // Dois cliques, para ninguém apagar sem querer.
-            Button erase = screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(-20f, -345f), new Vector2(320f, 60f), () =>
+            Button erase = screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(10f, 365f), new Vector2(320f, 60f), () =>
             {
                 if (confirmErase)
                 {
                     SaveSystem.Erase();
+                    screen.Kit.Toast("PROGRESSO APAGADO");
                     screen.Mecha.Show();
                 }
                 confirmErase = !confirmErase;
@@ -68,12 +74,15 @@ namespace TesteFPS
             Button button = screen.Kit.NewButton(panel, label + "  " + amount.ToString("N0", RunResultPanel.Culture), new Vector2(x, -78f), new Vector2(216f, 66f), () =>
             {
                 Economy.PayDebt(amount);
+                lastPaid = label;
+                screen.PlayEquip();
+                screen.Kit.Toast("DÍVIDA ABATIDA: " + RunResultPanel.Money(amount));
                 if (CrewLines.CrossedMilestone(SaveSystem.Current)) screen.SayKey("MARCO");
                 SaveSystem.Save();
                 screen.Redraw();
             });
-            button.interactable = amount > 0;
-            if (First == null && button.interactable) First = button;
+            if (amount <= 0) screen.Kit.Block(button, SaveSystem.Current.debt <= 0 ? "A DÍVIDA JÁ ESTÁ PAGA" : "A CARTEIRA ESTÁ VAZIA");
+            if (First == null || label == lastPaid) First = button;
         }
     }
 }

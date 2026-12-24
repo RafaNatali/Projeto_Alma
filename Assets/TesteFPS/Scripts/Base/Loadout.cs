@@ -17,8 +17,9 @@ namespace TesteFPS
         public ItemInstance weapon; // null = rifle padrão
 
         public WeaponData WeaponData => weapon == null ? ItemCatalog.Instance.starter : ItemCatalog.Instance.Weapon(weapon.id);
-        // Raridade e calibração da arma.
-        public float WeaponPower => weapon == null ? 1f : (1f + 0.04f * (int)weapon.rarity) * (1f + 0.04f * weapon.level);
+        // Raridade e aprimoramento da arma.
+        private static readonly float[] PowerByRarity = { 1f, 1.12f, 1.28f, 1.5f }; // comum, incomum, rara e lendária
+        public float WeaponPower => weapon == null ? 1f : PowerByRarity[(int)weapon.rarity] * (1f + 0.06f * weapon.level);
         public WeightClass Class => weight <= 6 ? WeightClass.Agil : weight <= 9 ? WeightClass.Equilibrada : WeightClass.Pesada;
 
         public float Health => points[(int)PartStat.Blindagem] * 2f + (Class == WeightClass.Agil ? -15f : Class == WeightClass.Pesada ? 10f : 0f);
@@ -66,6 +67,26 @@ namespace TesteFPS
             RunStats.DashCost *= DashCost / 25f;
             if (perks.Contains(Perk.AlcanceDeAlmas)) RunStats.SoulRange *= 1.2f;
             if (perks.Contains(Perk.Sorte)) RunStats.Luck += 0.1f;
+            if (perks.Contains(Perk.RotinaParalela)) RunStats.ModuleInterval *= 0.88f;
+            if (perks.Contains(Perk.CorteDeVento)) RunStats.HeatPerShot *= 0.8f;
+            if (perks.Contains(Perk.Cicatrizacao)) RunStats.HealPerSecond += 1.5f;
+            if (perks.Contains(Perk.LeituraTotal)) RunStats.CritChance += 0.15f;
+            if (perks.Contains(Perk.ReatorSemLacre)) RunStats.Damage *= 1.25f;
+            if (perks.Contains(Perk.ColheitaVital)) RunStats.HealOnKill += 0.4f;
+            if (perks.Contains(Perk.CascoDeCerco)) RunStats.DamageTaken *= 0.8f;
+            if (perks.Contains(Perk.OlhoNoturno))
+            {
+                RunStats.ExtraLocks += 2;
+                RunStats.MissileCost = 8f / (8f + RunStats.ExtraLocks); // a salva cheia continua custando o mesmo
+            }
+            if (perks.Contains(Perk.CanoGemeo)) RunStats.DoubleShot += 0.3f;
+            if (perks.Contains(Perk.Ricochete)) RunStats.Bounces++;
+            if (perks.Contains(Perk.PontaExplosiva)) RunStats.ExplosiveShot += 0.15f;
+            if (perks.Contains(Perk.GatilhoNervoso)) RunStats.FireInterval /= 1.2f;
+            if (perks.Contains(Perk.NucleoFrio)) RunStats.HeatPerShot *= 0.65f;
+            if (perks.Contains(Perk.Tungstenio)) RunStats.Pierce += 2;
+            if (perks.Contains(Perk.VisaoLetal)) RunStats.CritChance += 0.2f;
+            if (perks.Contains(Perk.Sanguessuga)) RunStats.HealOnKill += 0.3f;
             if (perks.Contains(Perk.CirculoMaior)) RunStats.AimCircle = 1.1f;
         }
     }

@@ -17,7 +17,13 @@ namespace TesteFPS
         public PartLine line;
         [Tooltip("Cada filho do modelo tem o nome do osso em que ele se prende.")]
         public GameObject model;
+        [Tooltip("Poder que toda cópia desta peça tem. Nenhum = só os sorteados.")]
+        public Perk signature;
+        [Tooltip("Raridade mínima. Raro ou mais = protótipo: mais forte e mais difícil de achar.")]
+        public Rarity minimum = Rarity.Comum;
         public Sprite icon;
+
+        public bool IsPrototype => minimum >= Rarity.Raro;
 
         public int Weight => (int)line + 1; // leve 1, média 2, pesada 3
 

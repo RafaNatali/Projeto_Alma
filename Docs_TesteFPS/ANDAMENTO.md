@@ -53,6 +53,27 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 **Falta**
 - Gente jogando o contrato de 20 minutos até o fim. Build em `E:\GameProjects\Projeto_Alma\Builds\Alma_VerticalSlice.zip`.
 
+## Etapa 6: interface e progresso entre partidas (24/12)
+
+**Feito**
+- Interface: item escolhido com barra e crescimento, dicas de botões que trocam entre teclado e controle, Q/E e LB/RB para trocar de aba, Esc volta um nível por vez, botão bloqueado diz o motivo, avisos do que aconteceu, cartas com R (trocar) e B (banir).
+- Extração: marcador com distância e tempo, coluna de luz verde, a 30 a 70 m do jogador. A janela não se perde mais: com chefe vivo, ela espera.
+- Jazida: raio de 12 m (era 6) e 4 s (eram 8).
+- Totais: 20 peças, 22 powerups e 17 armas em 4 famílias (rifle, metralhadora, escopeta e precisão).
+- Engramas mais raros: o último chefe sempre solta um, os grandes 45%, os menores 15%, elites 1%. Enquanto a primeira peça não foi aberta, todo chefe solta.
+- Itens mais fortes: 12, 17, 23 e 30 pontos por raridade (eram 10 a 16). Armas têm 8 poderes próprios; peças raras e lendárias herdam um poder de modelo.
+- Vender: engrama fechado, item, ou todos os repetidos de uma vez. Fica o melhor de cada modelo; favoritos, em uso e aprimorados não entram.
+- Reforçar engrama: paga para subir uma raridade. Aprimorar item: 5 níveis pagos, com poder novo no 3 e no 5. Substitui a calibragem, que gastava outro item.
+- Aba PILOTO: 12 melhorias permanentes (`PilotUpgrades.cs`), cada nível 60% mais caro, com devolução de 100%.
+
+**Provisório**
+- Todos os preços, chances e forças novos. Precisam de gente jogando.
+
+**Pesquisa (progresso permanente)**
+- Fraco demais não tem graça, forte demais tira o desafio da partida: por isso bônus de 4% a 8% por nível e o preço crescente. Fonte: bugnet.io/blog/how-to-design-a-roguelite-meta-progression
+- Variedade cansa menos que força pura: por isso os poderes sorteados nos itens. Fonte: saschb2b.github.io/game-mechanics/concepts/meta-as-variety-not-power
+- A mesma carteira paga dívida e melhorias. É a escolha que o documento de economia já pedia.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
@@ -64,12 +85,15 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 | 23/12 | A morte no contrato curto cobra 25% da fatura | Custava 7 vezes o pagamento |
 | 23/12 | Quem perde a primeira partida ganha um engrama comum de peça | Sem isso o iniciante não conheceria a troca de peças |
 | 23/12 | O pátio fica na mesma cena do treino e aparece só nos contratos | Uma cena própria duplicaria toda a ligação do jogador, HUD e contrato |
+| 24/12 | Itens e engramas são vendidos por dinheiro, e a calibragem virou aprimoramento pago | Pedido do Rafael; com engramas raros, faltaria item para gastar |
+| 24/12 | Cadência acima do limite de 0,06 s por tiro vira dano | Nenhuma melhoria pode ser jogada fora |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.
 - "Sem bandeira" e "berço três", nas falas, não estão confirmados na documentação.
 
 ## Problemas encontrados
+- **Peças e armas novas invisíveis:** o FBX saía do Blender 100 vezes menor. Exportar com `apply_scale_options='FBX_SCALE_ALL'`.
 - **Editor travou às 20:24.** A mola do cockpit (`CockpitView`) disparava com frames longos e jogava a cabine para o infinito. O Console recebeu quase 900 MB de erros antes de travar. Corrigido limitando o passo da mola a 0,04 s. A ligação entre os dois é a hipótese mais provável, não uma certeza.
 - **Partida automática acelerada:** usar até 2x. Em 3x, o passo de cada frame fica grande demais e o resultado muda.
 - **Lote no contrato errado:** o piloto automático joga o contrato curto se faltar `-longo` na linha de comando.

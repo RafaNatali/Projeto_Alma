@@ -1,6 +1,6 @@
 # Créditos dos ícones
 
-Dos 49 ícones, 44 usam desenhos do **Game-icons.net** (https://game-icons.net), baixados em 23/12/2026 do repositório oficial (https://github.com/game-icons/icons).
+Dos 71 ícones, 54 usam desenhos do **Game-icons.net** (https://game-icons.net), baixados em 23/12/2026 do repositório oficial (https://github.com/game-icons/icons).
 
 - **Licença:** Creative Commons Atribuição 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/. Permite uso comercial e alteração, com crédito aos autores. Conferida em https://game-icons.net/about.html e no `license.txt` do repositório.
 - **Alterações:** fundo preto removido, desenho em branco sobre transparente, margem e tamanho ajustados para 256 x 256.
@@ -65,3 +65,25 @@ Dos 49 ícones, 44 usam desenhos do **Game-icons.net** (https://game-icons.net),
 | Escopeta | modelo 3D do projeto (Escopeta.fbx) | Quaternius e Kenney (CC0) | https://poly.pizza/m/RGtBoJNn3N |
 | Canhao_Precisao | modelo 3D do projeto (Canhao_Precisao.fbx) | Zsky (CC BY 3.0), Quaternius (CC0) | https://poly.pizza/m/T8ofhRSenf |
 | Fuzil_NFS | modelo 3D do projeto (Fuzil_NFS.fbx) | Quaternius (CC0) | https://poly.pizza/m/Nl8qWErOw2 |
+| P_MunicaoTermica | fire | sbed | https://game-icons.net/1x1/sbed/fire.html |
+| P_Nanorreparo | regeneration | sbed | https://game-icons.net/1x1/sbed/regeneration.html |
+| P_OlhoClinico | on-target | Lorc | https://game-icons.net/1x1/lorc/on-target.html |
+| P_SobrecargaDeModulos | rolling-energy | Lorc | https://game-icons.net/1x1/lorc/rolling-energy.html |
+| P_SalvaLivre | missile-swarm | Lorc | https://game-icons.net/1x1/lorc/missile-swarm.html |
+| P_DrenoVital | health-increase | sbed | https://game-icons.net/1x1/sbed/health-increase.html |
+| P_PacoteDeMelhoria | upgrade | Delapouite | https://game-icons.net/1x1/delapouite/upgrade.html |
+| P_ModoTita | horned-helm | Lorc | https://game-icons.net/1x1/lorc/horned-helm.html |
+| P_NucleoDeMelhoria | unstable-orb | Lorc | https://game-icons.net/1x1/lorc/unstable-orb.html |
+| P_CorpoReserva | mecha-head | Delapouite | https://game-icons.net/1x1/delapouite/mecha-head.html |
+| Precisao_Agulha | modelo 3D do projeto (Precisao_Agulha.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Precisao_Vigia | modelo 3D do projeto (Precisao_Vigia.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Precisao_Meridiano | modelo 3D do projeto (Precisao_Meridiano.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Metralhadora_Vespa | modelo 3D do projeto (Metralhadora_Vespa.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Metralhadora_Rolo | modelo 3D do projeto (Metralhadora_Rolo.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Metralhadora_Diluvio | modelo 3D do projeto (Metralhadora_Diluvio.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Escopeta_Dupla | modelo 3D do projeto (Escopeta_Dupla.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Escopeta_Rajada | modelo 3D do projeto (Escopeta_Rajada.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Escopeta_Avalanche | modelo 3D do projeto (Escopeta_Avalanche.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Rifle_Batedor | modelo 3D do projeto (Rifle_Batedor.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Rifle_Martelo | modelo 3D do projeto (Rifle_Martelo.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+| Rifle_Aurora | modelo 3D do projeto (Rifle_Aurora.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |

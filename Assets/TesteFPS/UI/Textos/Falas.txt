@@ -38,7 +38,7 @@ ENGRAMA|CHEFIA DE OFICINA|Isso no compartimento é engrama? Põe na bancada, dev
 ENGRAMA|CHEFIA DE OFICINA|Engrama fechado é a única surpresa boa desta nave. Escolhe se quer arma ou peça e eu ligo o decodificador.
 ENGRAMA|CHEFIA DE OFICINA|Pedi peça nova faz meses. Chegou um formulário. Ainda bem que você trouxe engrama.
 ENGRAMA|CHEFIA DE OFICINA|O decodificador está quente e eu também não ia dormir. Vamos ver o que você achou.
-ENGRAMA|CHEFIA DE OFICINA|Se sair coisa repetida, não joga fora. Dá pra desmontar ou usar na calibragem. Aqui nada sobra.
+ENGRAMA|CHEFIA DE OFICINA|Se sair coisa repetida, não joga fora. Dá pra vender e gastar aprimorando o que presta. Aqui nada sobra.
 ENGRAMA|OFICIALATO DE OPERAÇÕES|Carga criptografada registrada na entrada. Entregue à Oficina. A decodificação é cobrada em Neferium, como de costume.
 ENGRAMA|OFICIALATO DE OPERAÇÕES|O que você gastar na Oficina deixa de abater a dívida. É meu dever avisar. Não é meu dever insistir.
 ENGRAMA|OFICIALATO DE OPERAÇÕES|Engrama declarado, lacre intacto, nenhuma pendência. A Oficina já ligou duas vezes perguntando por você.

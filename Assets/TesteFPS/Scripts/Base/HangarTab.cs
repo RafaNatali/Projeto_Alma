@@ -13,7 +13,8 @@ namespace TesteFPS
         private int pageIndex;
         private int focusedUid; // 0 = o padrão
         private bool focusSlots = true;
-        private bool focusMore;
+        private bool focusMore, focusSell;
+        private GameObject sellRepeated;
         private readonly Dictionary<GameObject, ItemInstance> rows = new Dictionary<GameObject, ItemInstance>();
         private GameObject standardRow;
         private RectTransform details;
@@ -108,8 +109,32 @@ namespace TesteFPS
                 Text hint = screen.Wrapped(screen.Content, "Nenhum item deste tipo ainda.\nTraga engramas da horda e decodifique na Oficina.", new Vector2(-590f, 290f), new Vector2(380f, 120f), 20);
                 hint.color = kit.Style.Label;
             }
+            List<ItemInstance> repeated = Economy.Repeated();
+            int total = 0;
+            foreach (ItemInstance item in repeated) total += Economy.SellPrice(item);
+            bool sure = confirming == "repetidos";
+            string price = total.ToString("N0", RunResultPanel.Culture);
+            Button sell = kit.NewButton(screen.Content, sure ? "CONFIRMAR: VENDER " + repeated.Count + " POR " + price : "VENDER REPETIDOS (" + repeated.Count + ")", new Vector2(-400f, -376f), new Vector2(400f, 50f), () =>
+            {
+                if (confirming != "repetidos")
+                {
+                    confirming = "repetidos";
+                    focusSell = true;
+                    screen.Redraw();
+                    return;
+                }
+                foreach (ItemInstance item in repeated) Economy.Sell(item);
+                screen.Kit.Toast("VENDIDOS " + repeated.Count + " ITENS: +" + RunResultPanel.Money(total));
+                Refresh(null);
+            });
+            sellRepeated = sell.gameObject;
+            sell.GetComponentInChildren<Text>().fontSize = 20;
+            if (repeated.Count == 0) kit.Block(sell, "VOCÊ NÃO TEM ITENS REPETIDOS");
+            if (sure) sell.GetComponentInChildren<Text>().color = kit.Style.DangerText;
+            if (focusSell) First = sell;
+            focusSell = false;
             if (pageCount < 2) return;
-            Button more = kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(-400f, -330f), new Vector2(400f, 54f), () =>
+            Button more = kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(-400f, -314f), new Vector2(400f, 50f), () =>
             {
                 pageIndex = (pageIndex + 1) % pageCount;
                 focusedUid = 0;
@@ -127,13 +152,34 @@ namespace TesteFPS
         {
             focusedUid = item == null ? 0 : item.uid;
             screen.PlayEquip();
+            screen.Kit.Toast("EQUIPADO: " + (item != null ? ItemCatalog.Instance.TitleOf(item) : slot == WeaponSlot ? ItemCatalog.Instance.starter.title : "PEÇA PADRÃO"));
             screen.Mecha.Show();
             SaveSystem.Save();
             screen.Redraw();
         }
 
+        // Um nível de cada vez: botões do item, lista de itens, espaços do mecha e só então o menu.
+        public override bool Back()
+        {
+            GameObject selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if (selected != null && selected.transform.IsChildOf(details))
+            {
+                GameObject row = standardRow;
+                foreach (KeyValuePair<GameObject, ItemInstance> pair in rows) if (pair.Value.uid == focusedUid) row = pair.Key;
+                confirming = "";
+                MenuKit.Select(row.GetComponent<Button>());
+                return true;
+            }
+            if (focusSlots) return false;
+            focusSlots = true;
+            screen.Mecha.Show();
+            screen.Redraw();
+            return true;
+        }
+
         public override void Focus(GameObject selected)
         {
+            if (selected == sellRepeated) return;
             if (selected == standardRow) focused = null;
             else if (!rows.TryGetValue(selected, out focused))
             {
@@ -170,47 +216,55 @@ namespace TesteFPS
             for (int i = 0; i < now.points.Length; i++) Stat(PerkText.StatName((PartStat)i), now.points[i], next.points[i], ref y, "", 1);
             Stat("Peso (" + ClassName(next.Class) + ")", now.weight, next.weight, ref y, "", 0);
             y -= 10f;
-            Stat("Vida", screen.BaseHealth + now.Health, screen.BaseHealth + next.Health, ref y, "", 1);
+            float health = screen.BaseHealth + PilotUpgrades.Amount(PilotUpgrade.Casco);
+            Stat("Vida", health + now.Health, health + next.Health, ref y, "", 1);
             Stat("Custo do dash", now.DashCost, next.DashCost, ref y, "", -1);
             Stat("Velocidade", now.Speed * 100f, next.Speed * 100f, ref y, "%", 1);
             WeaponData a = now.WeaponData, b = next.WeaponData;
             Stat("Dano/s da arma", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
 
             string perks = focused != null ? BaseScreen.PerkList(focused) : string.Join("\n", PerkLines(now));
-            screen.Wrapped(details, perks, new Vector2(left, y - 6f), new Vector2(390f, 170f), 19);
+            screen.Wrapped(details, perks, new Vector2(left, y - 6f), new Vector2(390f, 190f), 17);
 
             if (focused == null) return;
-            ItemInstance item = focused, fodder = Economy.CalibrationFodder(item);
+            ItemInstance item = focused;
             kit.NewButton(details, item.favorite ? "SOLTAR FAVORITO" : "FAVORITO", new Vector2(0f, -248f), new Vector2(390f, 46f), () =>
             {
                 item.favorite = !item.favorite;
+                screen.Kit.Toast(item.favorite ? "MARCADO COMO FAVORITO" : "NÃO É MAIS FAVORITO");
                 Refresh(item);
             });
-            bool sure = confirming == "calibrar";
-            string calibrate = sure ? "GASTAR " + ItemCatalog.Instance.TitleOf(fodder) + " " + BaseScreen.Describe(fodder) + "?" : item.level >= Economy.MaxLevel ? "CALIBRAGEM MÁXIMA" : fodder == null ? "CALIBRAR: FALTA OUTRO ITEM" : "CALIBRAR (GASTA 1 " + RarityStyle.NameOf(fodder.rarity) + ")";
-            Button calibrateButton = kit.NewButton(details, "", new Vector2(0f, -300f), new Vector2(390f, 46f), () =>
+            bool full = item.level >= Economy.MaxLevel;
+            int cost = full ? 0 : Economy.UpgradeCost(item);
+            string upgradeText = full ? "APRIMORAMENTO MÁXIMO" : confirming == "aprimorar" ? "CONFIRMAR: GASTAR " + cost.ToString("N0", RunResultPanel.Culture)
+                : "APRIMORAR PARA +" + (item.level + 1) + "  (" + cost.ToString("N0", RunResultPanel.Culture) + ")" + (Economy.WakesPerk(item.level + 1) ? "  NOVO PODER" : "");
+            Button upgrade = kit.NewButton(details, upgradeText, new Vector2(0f, -300f), new Vector2(390f, 46f), () =>
             {
-                if (!Confirm("calibrar", 1)) return;
-                Economy.Calibrate(item, fodder);
+                if (!Confirm("aprimorar", 1)) return;
+                int perksBefore = item.perks.Count;
+                Economy.Upgrade(item);
+                bool woke = item.perks.Count > perksBefore;
+                screen.Kit.Toast(woke ? "NOVO PODER: " + PerkText.Title(item.perks[item.perks.Count - 1]) : ItemCatalog.Instance.TitleOf(item) + " +" + item.level);
                 Refresh(item);
             });
-            calibrateButton.GetComponentInChildren<Text>().text = calibrate;
-            calibrateButton.GetComponentInChildren<Text>().fontSize = 17;
-            if (sure && fodder != null) calibrateButton.GetComponentInChildren<Text>().color = RarityStyle.ColorOf(fodder.rarity);
-            calibrateButton.interactable = fodder != null;
-            string scrapText = !Economy.CanScrap(item) ? "DESMONTAR: EM USO OU FAVORITO" : confirming == "desmontar" ? "CONFIRMAR: DESMONTAR" : "DESMONTAR (+" + Economy.ScrapValue(item) + ")";
-            Button scrap = kit.NewButton(details, scrapText, new Vector2(0f, -352f), new Vector2(390f, 46f), () =>
+            upgrade.GetComponentInChildren<Text>().fontSize = 17;
+            if (full) kit.Block(upgrade, "ESTE ITEM JÁ ESTÁ NO MÁXIMO");
+            else if (save.wallet < cost) kit.Block(upgrade, "FALTAM " + RunResultPanel.Money(cost - save.wallet));
+            string price = Economy.SellPrice(item).ToString("N0", RunResultPanel.Culture);
+            string sellText = !Economy.CanSell(item) ? "VENDER: EM USO OU FAVORITO" : confirming == "vender" ? "CONFIRMAR: VENDER POR " + price : "VENDER (+" + price + ")";
+            Button sell = kit.NewButton(details, sellText, new Vector2(0f, -352f), new Vector2(390f, 46f), () =>
             {
-                if (!Confirm("desmontar", 2)) return;
-                Economy.Scrap(item);
+                if (!Confirm("vender", 2)) return;
+                screen.Kit.Toast("VENDIDO: +" + RunResultPanel.Money(Economy.SellPrice(item)));
+                Economy.Sell(item);
                 Refresh(null);
                 screen.SelectTab(); // longe dos itens: um clique a mais não troca o equipamento
             });
-            scrap.GetComponentInChildren<Text>().fontSize = 18;
-            scrap.interactable = Economy.CanScrap(item);
+            sell.GetComponentInChildren<Text>().fontSize = 18;
+            if (!Economy.CanSell(item)) kit.Block(sell, item.favorite ? "SOLTE O FAVORITO ANTES DE VENDER" : "TROQUE O ITEM EM USO ANTES DE VENDER");
         }
 
-        // Desmontar e calibrar gastam um item: o primeiro clique só pergunta.
+        // Vender e aprimorar não têm volta: o primeiro clique só pergunta.
         private bool Confirm(string action, int button)
         {
             if (confirming == action)

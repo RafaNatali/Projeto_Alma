@@ -46,6 +46,7 @@ namespace TesteFPS
         private void Update()
         {
             if (!IsDead) health = Mathf.Min(health, MaxHealth);
+            if (!IsDead) health = Mathf.Min(MaxHealth, health + RunStats.HealPerSecond * Time.deltaTime);
             if (!IsDead && Time.time - lastHitTime > regenDelay) health = Mathf.Min(MaxHealth, health + regenPerSecond * Time.deltaTime);
         }
 
@@ -71,6 +72,7 @@ namespace TesteFPS
         public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
             if (IsDead || IsPhased || Time.time < protectedUntil || RunController.IsSafe) return;
+            amount *= RunStats.DamageTaken;
             float absorbed = Mathf.Min(Shield, amount);
             Shield -= absorbed;
             health -= amount - absorbed;
@@ -81,6 +83,11 @@ namespace TesteFPS
                 {
                     health = 1f;
                     protectedUntil = Time.time + grace;
+                }
+                else if (PowerupEffects.Instance != null && PowerupEffects.Instance.UseSpareBody()) // powerup Corpo reserva
+                {
+                    health = MaxHealth * 0.5f;
+                    protectedUntil = Time.time + 3f;
                 }
             }
             lastHitTime = Time.time;

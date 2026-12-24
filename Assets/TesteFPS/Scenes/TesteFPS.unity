@@ -3058,6 +3058,7 @@ MonoBehaviour:
   interfaceGroup: {fileID: -5259247918025370584, guid: cb5a67482f8b28b45b1f0cf9538e8faa, type: 2}
   moveSound: {fileID: 8300000, guid: 81c9cc0d2fb9f024da2f4b509c63fd76, type: 3}
   confirmSound: {fileID: 8300000, guid: 4a93952f9a1c60c41b1bc799fc350f8c, type: 3}
+  deniedSound: {fileID: 8300000, guid: 7951068b1b9050b4b8d2e5e2bb380bfd, type: 3}
   soundVolume: 0.25
 --- !u!4 &295343044
 Transform:
@@ -21156,6 +21157,7 @@ MonoBehaviour:
   finalContainerEvery: 45
   extractionWarning: 15
   extractionOpen: 60
+  extractionDistance: {x: 30, y: 70}
   silhouetteTime: 5
   sun: {fileID: 410087040}
   darkSun: {r: 0.62, g: 0.5, b: 0.85, a: 1}
@@ -21180,81 +21182,163 @@ MonoBehaviour:
   - kind: 0
     rarity: 0
     title: REPARO
+    effect: conserta 25 de vida
     icon: {fileID: 21300000, guid: 33e344d76e7456a49b1fe53091318292, type: 3}
     duration: 0
     amount: 25
   - kind: 1
     rarity: 0
     title: "C\xC9LULA"
+    effect: "energia e propuls\xE3o cheias"
     icon: {fileID: 21300000, guid: 833e64db34f8bf14cbec1249e6daa957, type: 3}
     duration: 0
     amount: 0
   - kind: 2
     rarity: 0
     title: FRAGMENTO
+    effect: 15 de Neferium
     icon: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
     duration: 0
     amount: 15
   - kind: 3
     rarity: 1
     title: DISSIPADOR
+    effect: "a arma n\xE3o esquenta"
     icon: {fileID: 21300000, guid: d080fe0a3d31ef14a9a0b24cb25749e6, type: 3}
     duration: 10
     amount: 0
   - kind: 4
     rarity: 1
     title: "PROPULS\xC3O LIVRE"
+    effect: "dash de gra\xE7a e mais velocidade"
     icon: {fileID: 21300000, guid: e3f42a450e4542c4da497520bd0e4a33, type: 3}
     duration: 8
     amount: 0
   - kind: 5
     rarity: 1
     title: CARGA PERFURANTE
+    effect: os tiros atravessam inimigos
     icon: {fileID: 21300000, guid: 75da312ebcb08e646846bccbfd889506, type: 3}
     duration: 10
     amount: 0
   - kind: 6
     rarity: 2
     title: "SUC\xC7\xC3O"
+    effect: puxa todas as almas
     icon: {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
     duration: 0
     amount: 0
   - kind: 7
     rarity: 2
     title: "INTERFER\xCANCIA"
+    effect: inimigos congelados
     icon: {fileID: 21300000, guid: e10062420e649e74584c0c20af292e7d, type: 3}
     duration: 6
     amount: 0
   - kind: 8
     rarity: 2
     title: PLACA EXTRA
+    effect: absorve 60 de dano
     icon: {fileID: 21300000, guid: 011e0310b51c14a46a77244dbd24b564, type: 3}
     duration: 20
     amount: 60
   - kind: 9
     rarity: 3
     title: PULSO ORBITAL
+    effect: "destr\xF3i tudo em volta"
     icon: {fileID: 21300000, guid: 18bf3633cf6ccd44ca8dde1cfbc25df5, type: 3}
     duration: 0
     amount: 1000
   - kind: 10
     rarity: 3
     title: SINCRONIA
+    effect: "cad\xEAncia dobrada, sem calor"
     icon: {fileID: 21300000, guid: fdd4762f3b3cb5f46a5a0c2a5bd4402e, type: 3}
     duration: 8
     amount: 0
   - kind: 11
     rarity: 3
     title: BLINDAGEM DE FASE
+    effect: "nada acerta voc\xEA"
     icon: {fileID: 21300000, guid: 85b416e3776f1244b8e35cfaba2d046f, type: 3}
     duration: 6
     amount: 0
+  - kind: 12
+    rarity: 1
+    title: "MUNI\xC7\xC3O T\xC9RMICA"
+    effect: +40% de dano
+    icon: {fileID: 21300000, guid: e9cb2dc4a523dcd51694b50c11f5b764, type: 3}
+    duration: 15
+    amount: 0.4
+  - kind: 13
+    rarity: 1
+    title: NANORREPARO
+    effect: recupera 10 de vida por segundo
+    icon: {fileID: 21300000, guid: 8f9da68bd235d408446d64ef76ee352c, type: 3}
+    duration: 10
+    amount: 10
+  - kind: 14
+    rarity: 1
+    title: "OLHO CL\xCDNICO"
+    effect: "+40% de chance de cr\xEDtico"
+    icon: {fileID: 21300000, guid: fe3e1a43714dbf2486935645a9580824, type: 3}
+    duration: 15
+    amount: 0.4
+  - kind: 15
+    rarity: 2
+    title: "SOBRECARGA DE M\xD3DULOS"
+    effect: "m\xF3dulos duas vezes mais r\xE1pidos"
+    icon: {fileID: 21300000, guid: ddab3a50ac9a3f723047fbfac4ed5a01, type: 3}
+    duration: 15
+    amount: 0
+  - kind: 16
+    rarity: 2
+    title: SALVA LIVRE
+    effect: "m\xEDsseis quase sem custo e trava r\xE1pida"
+    icon: {fileID: 21300000, guid: a4da54c441f226c26d8ac4585171915b, type: 3}
+    duration: 12
+    amount: 0
+  - kind: 17
+    rarity: 2
+    title: DRENO VITAL
+    effect: cada abate devolve 2 de vida
+    icon: {fileID: 21300000, guid: 99310bfaff7b2edee491e7faf67954b3, type: 3}
+    duration: 15
+    amount: 2
+  - kind: 18
+    rarity: 2
+    title: PACOTE DE MELHORIA
+    effect: uma carta extra, rara ou melhor
+    icon: {fileID: 21300000, guid: 23961f0559f10713f6f5d3b50f1b4206, type: 3}
+    duration: 0
+    amount: 0
+  - kind: 19
+    rarity: 3
+    title: "MODO TIT\xC3"
+    effect: dano dobrado e metade do dano recebido
+    icon: {fileID: 21300000, guid: 7b779e550c872a3bf5a2495224b5a202, type: 3}
+    duration: 15
+    amount: 1
+  - kind: 20
+    rarity: 3
+    title: "N\xDACLEO DE MELHORIA"
+    effect: "+12% de dano e +25 de vida at\xE9 o fim"
+    icon: {fileID: 21300000, guid: a7241b4e5022a0a373b7db6a1a967ab3, type: 3}
+    duration: 0
+    amount: 0.12
+  - kind: 21
+    rarity: 3
+    title: CORPO RESERVA
+    effect: "voc\xEA volta uma vez com metade da vida"
+    icon: {fileID: 21300000, guid: e0efb9a5b49ef01e1e712142e85bab03, type: 3}
+    duration: 0
+    amount: 0
   weights:
-  - 62
-  - 25
-  - 10
-  - 3
-  dropChance: 0.002
+  - 50
+  - 28
+  - 16
+  - 6
+  dropChance: 0.003
   maxActive: 3
   orbitalRadius: 40
 --- !u!114 &1447898723
@@ -21294,8 +21378,10 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 2841b230243c7f441bd5e7b2ba27fb2c, type: 2}
   - {fileID: 2100000, guid: a8c1b03701f2d5b4eaad35cfa5ae91ba, type: 2}
   - {fileID: 2100000, guid: d127dce669c34be438dd6f2d0303a32a, type: 2}
-  commonChance: 0.0001
-  eliteChance: 0.12
+  commonChance: 0
+  eliteChance: 0.01
+  minibossChance: 0.15
+  bossChance: 0.45
   pityRuns: 5
 --- !u!114 &1447898725
 MonoBehaviour:
@@ -22689,6 +22775,8 @@ MonoBehaviour:
   neferiumIcon: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
   engramIcon: {fileID: 21300000, guid: 4e43e0a52bd238545bd45334754008c4, type: 3}
   noticeTime: 2.6
+  extractionIcon: {fileID: 21300000, guid: 67ebf3358b4cb284e85cd89f05bac31f, type: 3}
+  spareIcon: {fileID: 21300000, guid: e0efb9a5b49ef01e1e712142e85bab03, type: 3}
 --- !u!114 &1592887801
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -401,6 +401,7 @@ MonoBehaviour:
   interfaceGroup: {fileID: -5259247918025370584, guid: cb5a67482f8b28b45b1f0cf9538e8faa, type: 2}
   moveSound: {fileID: 8300000, guid: 81c9cc0d2fb9f024da2f4b509c63fd76, type: 3}
   confirmSound: {fileID: 8300000, guid: 4a93952f9a1c60c41b1bc799fc350f8c, type: 3}
+  deniedSound: {fileID: 8300000, guid: 7951068b1b9050b4b8d2e5e2bb380bfd, type: 3}
   soundVolume: 0.25
 --- !u!4 &181506887
 Transform:
@@ -439,9 +440,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6a32d5e6e97a2704abecafb3565b30d5, type: 3}
   - {fileID: 21300000, guid: 9edef4d957496894bb00d619a6734da6, type: 3}
   favoriteIcon: {fileID: 21300000, guid: 7912cfb97af1ec148b775c70fe0dad8f, type: 3}
+  pilotIcons:
+  - {fileID: 21300000, guid: 011e0310b51c14a46a77244dbd24b564, type: 3}
+  - {fileID: 21300000, guid: 3103dc52b7f892c43a10568ad4a79d3e, type: 3}
+  - {fileID: 21300000, guid: fdd4762f3b3cb5f46a5a0c2a5bd4402e, type: 3}
+  - {fileID: 21300000, guid: d080fe0a3d31ef14a9a0b24cb25749e6, type: 3}
+  - {fileID: 21300000, guid: 833e64db34f8bf14cbec1249e6daa957, type: 3}
+  - {fileID: 21300000, guid: e3f42a450e4542c4da497520bd0e4a33, type: 3}
+  - {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
+  - {fileID: 21300000, guid: 23961f0559f10713f6f5d3b50f1b4206, type: 3}
+  - {fileID: 21300000, guid: 33e344d76e7456a49b1fe53091318292, type: 3}
+  - {fileID: 21300000, guid: a21be052c0e9dbc428accc235f979eda, type: 3}
+  - {fileID: 21300000, guid: 6e7b8312690459446b87eed753a8d8a8, type: 3}
+  - {fileID: 21300000, guid: e0efb9a5b49ef01e1e712142e85bab03, type: 3}
   decodeSound: {fileID: 8300000, guid: 8ea364f947776144f90226f3bf3df025, type: 3}
   equipSound: {fileID: 8300000, guid: 605f57deff53478498fb45769c355eb8, type: 3}
-  deniedSound: {fileID: 8300000, guid: 7951068b1b9050b4b8d2e5e2bb380bfd, type: 3}
   soundVolume: 0.45
   baseHealth: 200
   mechaShift: 0.9

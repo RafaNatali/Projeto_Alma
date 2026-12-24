@@ -18,6 +18,12 @@ namespace TesteFPS
         private MenuKit kit;
         private RectTransform buttons;
         private Text loading;
+        private HudLabel info;
+        private Button quitButton;
+        private bool confirmQuit;
+        private GameObject lastSelected;
+        private readonly System.Collections.Generic.List<Button> items = new System.Collections.Generic.List<Button>();
+        private readonly System.Collections.Generic.Dictionary<GameObject, string> infos = new System.Collections.Generic.Dictionary<GameObject, string>();
         private SettingsPanel settings;
         private CreditsPanel credits;
         private Button first, baseButton, settingsButton, creditsButton;
@@ -36,14 +42,20 @@ namespace TesteFPS
             Text title = kit.NewText(buttons, "ALMA", new Vector2(-220f, 360f), 150, TextAnchor.MiddleLeft, true);
             HudUI.AddEdge(title, 2f);
             HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(-212f, 266f), 26, TextAnchor.MiddleLeft), 1f);
-            first = Item("CONTRATO", 160f, () => Play(GameMode.Contrato, false));
-            baseButton = Item("BASE", 80f, OpenBase);
-            Item("CONTRATO CURTO", 0f, () => Play(GameMode.ContratoCurto, false));
-            Item("TREINO", -80f, () => Play(GameMode.Treino, false));
-            Item("TUTORIAL", -160f, () => Play(GameMode.Treino, true));
-            settingsButton = Item("CONFIGURAÇÕES", -240f, OpenSettings);
-            creditsButton = Item("CRÉDITOS", -320f, OpenCredits);
-            Item("SAIR", -400f, Quit);
+            first = Item("CONTRATO", 160f, () => Play(GameMode.Contrato, false), "20 minutos de horda até o chefe final. Dá para extrair antes e receber só uma parte.");
+            baseButton = Item("BASE", 80f, OpenBase, "Trocar armas e peças, abrir engramas e pagar a dívida.");
+            Item("CONTRATO CURTO", 0f, () => Play(GameMode.ContratoCurto, false), "5 minutos e um chefe. Paga menos, e morrer custa menos.");
+            Item("TREINO", -80f, () => Play(GameMode.Treino, false), "Arena livre para testar movimento e tiro. Não vale dinheiro.");
+            Item("TUTORIAL", -160f, () => Play(GameMode.Treino, true), "Aprenda os comandos, um de cada vez.");
+            settingsButton = Item("CONFIGURAÇÕES", -240f, OpenSettings, "Controles, teclas, gráficos, áudio e opções de leitura.");
+            creditsButton = Item("CRÉDITOS", -320f, OpenCredits, "Autores dos modelos, sons, músicas e ícones.");
+            quitButton = Item("SAIR", -400f, Quit, "Fechar o jogo. Seu progresso já está salvo.");
+            MenuKit.LinkColumn(items);
+            info = new HudLabel("Descrição", buttons, kit.Style, new Vector2(-220f, -468f), 22, false);
+            info.rect.pivot = new Vector2(0f, 0.5f);
+            MenuHints.Create(buttons, new Vector2(1180f, -500f), "SETAS|CRUZ|Escolher", "ENTER|A|Confirmar");
+            ShowBadges();
+            MenuFade.Play(buttons);
             loading = kit.NewText(canvas, "CARREGANDO...", Vector2.zero, 34, TextAnchor.MiddleCenter, true);
             loading.gameObject.SetActive(false);
             settings = SettingsPanel.Create(canvas);
@@ -54,11 +66,37 @@ namespace TesteFPS
             GameSession.OpenBase = false;
         }
 
-        private Button Item(string label, float y, System.Action onClick) => kit.NewButton(buttons, label, new Vector2(0f, y), new Vector2(440f, 74f), onClick, TextAnchor.MiddleLeft);
+        private Button Item(string label, float y, System.Action onClick, string about)
+        {
+            Button button = kit.NewButton(buttons, label, new Vector2(0f, y), new Vector2(440f, 74f), onClick, TextAnchor.MiddleLeft);
+            items.Add(button);
+            infos.Add(button.gameObject, about);
+            return button;
+        }
+
+        // Lembra que há engramas esperando na Oficina.
+        private void ShowBadges()
+        {
+            int engrams = SaveSystem.Current.engrams.Count;
+            baseButton.GetComponentInChildren<Text>().text = engrams == 0 ? "BASE" : "BASE   <size=19><color=#FFC857>" + engrams + (engrams == 1 ? " ENGRAMA" : " ENGRAMAS") + "</color></size>";
+        }
+
+        private void ShowInfo()
+        {
+            GameObject selected = EventSystem.current.currentSelectedGameObject;
+            if (selected == lastSelected) return;
+            lastSelected = selected;
+            info.Set(selected != null && infos.TryGetValue(selected, out string about) ? about : "", kit.Style.Neutral);
+            if (!confirmQuit || selected == quitButton.gameObject) return;
+            confirmQuit = false; // mudou de ideia
+            quitButton.GetComponentInChildren<Text>().text = "SAIR";
+        }
 
         private void Update()
         {
             mecha.transform.parent.Rotate(0f, turnSpeed * (baseScreen.IsOpen ? 2.5f : 1f) * Time.deltaTime, 0f);
+            if (loading.gameObject.activeSelf) loading.text = "CARREGANDO" + new string('.', 1 + Mathf.FloorToInt(Time.unscaledTime * 3f) % 3);
+            if (buttons.gameObject.activeSelf) ShowInfo();
             // Clicar no vazio tira a seleção; sem isto o teclado e o controle parariam de funcionar.
             if (!settings.IsOpen && EventSystem.current.currentSelectedGameObject == null && buttons.gameObject.activeSelf) MenuKit.Select(first);
         }
@@ -76,6 +114,8 @@ namespace TesteFPS
             baseScreen.Open(canvas, () =>
             {
                 buttons.gameObject.SetActive(true);
+                ShowBadges();
+                MenuFade.Play(buttons);
                 MenuKit.Select(baseButton);
             }, mode => Play(mode, false));
         }
@@ -102,6 +142,12 @@ namespace TesteFPS
 
         private void Quit()
         {
+            if (!confirmQuit)
+            {
+                confirmQuit = true;
+                quitButton.GetComponentInChildren<Text>().text = "CONFIRMAR: SAIR";
+                return;
+            }
             PlayerPrefs.Save();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

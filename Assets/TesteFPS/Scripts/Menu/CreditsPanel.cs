@@ -29,6 +29,7 @@ namespace TesteFPS
             text.rectTransform.pivot = new Vector2(0.5f, 1f);
             text.rectTransform.sizeDelta = new Vector2(1500f, 780f);
             panel.back = kit.NewButton(area, "VOLTAR", new Vector2(0f, -460f), new Vector2(360f, 64f), panel.Close);
+            MenuHints.Create(area, new Vector2(560f, -460f), "ESC|B|Voltar");
             panel.gameObject.SetActive(false);
             return panel;
         }
@@ -37,6 +38,7 @@ namespace TesteFPS
         {
             onClose = whenClosed;
             gameObject.SetActive(true);
+            MenuFade.Play((RectTransform)transform);
             MenuKit.Select(back);
         }
 
@@ -47,6 +49,7 @@ namespace TesteFPS
 
         private void Close()
         {
+            MenuKit.Instance.PlayBack();
             gameObject.SetActive(false);
             onClose();
         }

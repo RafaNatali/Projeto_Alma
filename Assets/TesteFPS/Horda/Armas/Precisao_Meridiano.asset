@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Precisao_Meridiano
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: precisao_meridiano
+  title: "CANH\xC3O MERIDIANO"
+  family: 3
+  description: "Atravessa 6 inimigos. Cabe\xE7a vale 2,5 vezes."
+  minimum: 3
+  model: {fileID: 919132149155446097, guid: cd2c9417e2f5e212ddebe83c25e38dfa, type: 3}
+  icon: {fileID: 21300000, guid: 6e47e237b0431964b7bfea552c88277b, type: 3}
+  cockpitScale: 0.7
+  damage: 11
+  interval: 6.4
+  heat: 5
+  spread: 0.2
+  recoil: 4.5
+  pitch: 0.5
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 6
+  headshot: 2.5
+  pullsSouls: 0

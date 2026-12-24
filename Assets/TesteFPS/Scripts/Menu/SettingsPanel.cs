@@ -60,6 +60,7 @@ namespace TesteFPS
             }
             defaultsButton = kit.NewButton(root, "RESTAURAR PADRÕES", new Vector2(-RowWidth * 0.5f + 175f, -455f), new Vector2(350f, 62f), RestoreDefaults);
             backButton = kit.NewButton(root, "VOLTAR", new Vector2(RowWidth * 0.5f - 130f, -455f), new Vector2(260f, 62f), Close);
+            MenuHints.Create(root, new Vector2(40f, -455f), "Q  E|LB  RB|Aba", "SETAS|CRUZ|Mudar", "ESC|B|Voltar");
             root.gameObject.SetActive(false);
         }
 
@@ -68,6 +69,7 @@ namespace TesteFPS
             onClose = closed;
             root.gameObject.SetActive(true);
             root.SetAsLastSibling();
+            MenuFade.Play(root);
             ShowTab(tab);
             MenuKit.Select(tabButtons[tab]);
         }
@@ -77,6 +79,7 @@ namespace TesteFPS
             if (rebinding != null) return;
             if (resolutionTimer >= 0f) ApplyResolution();
             PlayerPrefs.Save();
+            kit.PlayBack();
             root.gameObject.SetActive(false);
             onClose?.Invoke();
         }
@@ -88,6 +91,13 @@ namespace TesteFPS
             {
                 resolutionTimer -= Time.unscaledDeltaTime;
                 if (resolutionTimer < 0f) ApplyResolution();
+            }
+            int step = rebinding == null && Time.frameCount > rebindEndFrame + 1 ? MenuKit.TabStep : 0;
+            if (step != 0)
+            {
+                ShowTab((tab + step + Tabs.Length) % Tabs.Length);
+                MenuKit.Select(tabButtons[tab]);
+                kit.PlayConfirm();
             }
             // Esc também cancela a troca de tecla: nesse caso não fecha a tela.
             if (rebinding == null && Time.frameCount > rebindEndFrame + 1 && MenuKit.CancelPressed) Close();
@@ -105,6 +115,7 @@ namespace TesteFPS
         {
             if (rebinding != null) return;
             GameSettings.ResetAll();
+            kit.Toast("PADRÕES RESTAURADOS");
             resolutionTimer = 0f;
             ShowTab(tab);
         }
@@ -117,7 +128,11 @@ namespace TesteFPS
             page = HudUI.NewRect("Página", root);
             rowY = 300f;
             rows.Clear();
-            for (int i = 0; i < tabMarks.Count; i++) tabMarks[i].enabled = i == index;
+            for (int i = 0; i < tabMarks.Count; i++)
+            {
+                tabMarks[i].enabled = i == index;
+                tabButtons[i].GetComponentInChildren<Text>().color = i == index ? kit.Style.Attention : kit.Style.Neutral;
+            }
             if (index == 0) BuildControls();
             else if (index == 1) BuildKeys();
             else if (index == 2) BuildGraphics();

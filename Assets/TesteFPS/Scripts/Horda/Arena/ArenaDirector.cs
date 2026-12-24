@@ -31,6 +31,8 @@ namespace TesteFPS
         [SerializeField] private float finalContainerEvery = 45f;
         [SerializeField] private float extractionWarning = 15f;
         [SerializeField] private float extractionOpen = 60f;
+        [Tooltip("Distância do jogador em que a extração abre: mínima e máxima (m).")]
+        [SerializeField] private Vector2 extractionDistance = new Vector2(30f, 70f);
         [SerializeField] private float silhouetteTime = 5f;
 
         [Header("Céu da Sombra")]
@@ -40,12 +42,15 @@ namespace TesteFPS
         [SerializeField] private float darkenTime = 12f;
 
         public List<ArenaPlace> Places { get; } = new List<ArenaPlace>();
+        // Verde só da extração: nenhuma outra coisa da arena usa esta cor.
+        public static readonly Color ExtractionColor = new Color(0.25f, 1f, 0.45f);
+        public ArenaPlace Extraction => extraction;
         public ArenaPlace Inside => Places.Find(place => place.PlayerInside); // onde o jogador está agora
 
         private RunController run;
         private RunDefinition contract;
         private int nextDeposit, nextMagnet, nextTerminal, nextWindow;
-        private bool warned, sawSilhouette, darkened;
+        private bool warned, delayed, sawSilhouette, darkened;
         private ArenaPlace extraction;
         private float finalTimer;
 
@@ -128,9 +133,9 @@ namespace TesteFPS
 
         // ---- Lugares ----
 
-        private ArenaPlace AddPlace(ArenaPlace prefab, string notice)
+        private ArenaPlace AddPlace(ArenaPlace prefab, string notice, float nearest = 25f, float farthest = 999f)
         {
-            if (!FindSpot(25f, 5f, out Vector3 point)) return null;
+            if (!FindSpot(nearest, 5f, out Vector3 point, farthest) && !FindSpot(12f, 3f, out point)) return null;
             ArenaPlace place = Instantiate(prefab, point, Quaternion.identity);
             place.OnFilled += Place_Filled;
             Places.Add(place);
@@ -191,15 +196,21 @@ namespace TesteFPS
                 run.Notify(last ? "ÚLTIMA EXTRAÇÃO EM 15 s. DEPOIS DELA, SÓ VENCENDO" : "EXTRAÇÃO DISPONÍVEL EM 15 s");
             }
             if (time < window.time) return;
-            float left = window.time + extractionOpen - time;
-            if (left > 0f && run.Boss != null) return; // com chefe na arena ela não abre
-            nextWindow++;
-            warned = false;
-            if (left <= 0f) return;
-            extraction = AddPlace(extractionPrefab, "EXTRAÇÃO ABERTA: " + Mathf.RoundToInt(window.pay * 100f) + "% DO PAGAMENTO");
-            if (extraction == null) return;
+            // Com chefe na arena ela espera, e abre pelo tempo todo quando ele cair.
+            if (run.Boss != null)
+            {
+                if (!delayed) run.Notify("EXTRAÇÃO ADIADA: DERROTE O ALVO PARA ELA ABRIR");
+                delayed = true;
+                return;
+            }
+            extraction = AddPlace(extractionPrefab, "EXTRAÇÃO ABERTA: " + Mathf.RoundToInt(window.pay * 100f) + "% DO PAGAMENTO", extractionDistance.x, extractionDistance.y);
+            if (extraction == null) return; // sem lugar livre agora: tenta de novo no próximo quadro
+            do nextWindow++; // se um chefe demorou, as janelas que já passaram contam como esta
+            while (nextWindow < contract.extractions.Length && contract.extractions[nextWindow].time <= time);
+            warned = delayed = false;
             extraction.Pay = window.pay;
-            extraction.TimeLeft = left;
+            extraction.TimeLeft = extractionOpen;
+            HordeSounds.Instance.extraction.Play();
         }
 
         // ---- A Sombra observa ----
@@ -258,13 +269,14 @@ namespace TesteFPS
         }
 
         // Lugar livre no chão, longe do jogador e dos outros.
-        private bool FindSpot(float awayFromPlayer, float clearRadius, out Vector3 point)
+        private bool FindSpot(float awayFromPlayer, float clearRadius, out Vector3 point, float farthest = 999f)
         {
             Vector3 player = Player.Instance.transform.position;
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 200; i++)
             {
                 point = new Vector3(Random.Range(-halfSize, halfSize), 0f, Random.Range(-halfSize, halfSize));
-                if ((point - player).sqrMagnitude < awayFromPlayer * awayFromPlayer) continue;
+                float distance = Vector3.Distance(point, new Vector3(player.x, 0f, player.z));
+                if (distance < awayFromPlayer || distance > farthest) continue;
                 if (Physics.CheckSphere(point + Vector3.up * (clearRadius + 0.5f), clearRadius, worldMask, QueryTriggerInteraction.Ignore)) continue;
                 bool taken = false;
                 foreach (ArenaPlace place in Places) if ((place.transform.position - point).sqrMagnitude < 400f) taken = true;

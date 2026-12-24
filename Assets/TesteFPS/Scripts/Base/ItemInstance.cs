@@ -11,7 +11,11 @@ namespace TesteFPS
         // Do espaço da peça
         CirculoMaior, DashBarato, TerceiroPulo, PousoDeImpacto,
         // Poderes únicos das lendárias
-        OlhoDeAuditoria, ClausulaDeRetorno, PlaneioDeAssalto, PassoDeRuptura
+        OlhoDeAuditoria, ClausulaDeRetorno, PlaneioDeAssalto, PassoDeRuptura,
+        // Próprios de um modelo de peça. Novos sempre no fim: o arquivo salvo guarda o número.
+        RotinaParalela, OlhoNoturno, CorteDeVento, Cicatrizacao, LeituraTotal, ReatorSemLacre, ColheitaVital, CascoDeCerco,
+        // Só de armas
+        CanoGemeo, Ricochete, PontaExplosiva, GatilhoNervoso, NucleoFrio, Tungstenio, VisaoLetal, Sanguessuga
     }
 
     // Uma peça ou arma que o jogador tem. Vai inteira para o arquivo salvo.
@@ -24,7 +28,7 @@ namespace TesteFPS
         public Rarity rarity;
         public int[] points = new int[5]; // na ordem de PartStat
         public List<Perk> perks = new List<Perk>();
-        public int level;    // calibração, 0 a 3
+        public int level;    // aprimoramento, 0 a 5
         public bool favorite;
         public bool isNew = true;
     }

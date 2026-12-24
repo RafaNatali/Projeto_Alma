@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace TesteFPS
 {
+    public enum WeaponFamily { Rifle, Metralhadora, Escopeta, Precisao }
+
     // Arma principal fabricada na Oficina. Muda o perfil do tiro; mira, calor, coice e evolução são os mesmos do rifle.
     // Os números são multiplicadores do rifle: mexer no rifle, no prefab do jogador, mexe em todas.
     [CreateAssetMenu(menuName = "TesteFPS/Arma principal", fileName = "Arma")]
@@ -10,6 +12,7 @@ namespace TesteFPS
         [Tooltip("Nome usado no arquivo salvo. Não mude depois que alguém já jogou.")]
         public string id;
         public string title;
+        public WeaponFamily family;
         [TextArea] public string description;
         [Tooltip("Pior raridade em que ela pode sair.")]
         public Rarity minimum;

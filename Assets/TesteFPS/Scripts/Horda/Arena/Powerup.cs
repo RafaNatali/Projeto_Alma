@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace TesteFPS
 {
-    public enum PowerupKind { Reparo, Celula, Fragmento, Dissipador, PropulsaoLivre, CargaPerfurante, Succao, Interferencia, PlacaExtra, PulsoOrbital, Sincronia, BlindagemDeFase }
+    public enum PowerupKind { Reparo, Celula, Fragmento, Dissipador, PropulsaoLivre, CargaPerfurante, Succao, Interferencia, PlacaExtra, PulsoOrbital, Sincronia, BlindagemDeFase,
+        MunicaoTermica, Nanorreparo, OlhoClinico, SobrecargaDeModulos, SalvaLivre, DrenoVital, PacoteDeMelhoria, ModoTita, NucleoDeMelhoria, CorpoReserva } // novos sempre no fim
 
     // Item temporário no chão. Encostar já usa: não abre tela nem ocupa espaço.
     public class Powerup : MonoBehaviour

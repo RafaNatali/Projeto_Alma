@@ -20,6 +20,7 @@ namespace TesteFPS
         public List<ItemInstance> items = new List<ItemInstance>();
         public int equippedWeapon;               // uid. 0 = rifle padrão
         public int[] equippedParts = new int[4]; // uid por espaço. 0 = peça padrão
+        public int[] pilot = new int[PilotUpgrades.Count]; // nível de cada melhoria permanente
         public bool freePartUsed;                // a primeira peça sai de graça
         public int runsWithoutLegendary;
         public int runs, wins, deaths, kills, bestTime;
@@ -74,6 +75,7 @@ namespace TesteFPS
                 current = new SaveData();
                 KeepUnreadable();
             }
+            if (current.pilot == null) current.pilot = new int[PilotUpgrades.Count];
             current.items.RemoveAll(item => !ItemCatalog.Instance.Exists(item));
             if (current.Weapon == null) current.equippedWeapon = 0;
             for (int i = 0; i < current.equippedParts.Length; i++)

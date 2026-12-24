@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace TesteFPS
 {
-    // A base: Hangar (equipar), Oficina (decodificar engramas) e Ponte (dívida).
+    // A base: Hangar (equipar), Oficina (engramas), Piloto (melhorias permanentes) e Ponte (dívida).
     // Cada aba é uma classe pequena que desenha o próprio conteúdo aqui dentro.
     public class BaseScreen : MonoBehaviour
     {
@@ -17,23 +17,25 @@ namespace TesteFPS
         [Tooltip("Sensores, Núcleo, Asas e Pernas.")]
         [SerializeField] private Sprite[] slotIcons;
         [SerializeField] private Sprite favoriteIcon;
+        [Tooltip("Ícone de cada melhoria permanente, na ordem do enum PilotUpgrade.")]
+        [SerializeField] private Sprite[] pilotIcons;
         [SerializeField] private AudioClip decodeSound;
         [SerializeField] private AudioClip equipSound;
-        [SerializeField] private AudioClip deniedSound;
         [SerializeField, Range(0f, 1f)] private float soundVolume = 0.45f;
 
         public MenuKit Kit { get; private set; }
         public MechaBody Mecha => mecha;
         public Sprite EngramIcon => engramIcon;
         public Sprite FavoriteIcon => favoriteIcon;
+        public Sprite PilotIcon(PilotUpgrade kind) => pilotIcons[(int)kind];
         public Sprite SlotIcon(PartSlot slot) => slotIcons[(int)slot];
         public RectTransform Content { get; private set; }
         public bool IsOpen => root != null && root.gameObject.activeSelf;
 
-        private static readonly string[] TabNames = { "HANGAR", "OFICINA", "PONTE" };
+        private static readonly string[] TabNames = { "HANGAR", "OFICINA", "PILOTO", "PONTE" };
         private RectTransform root;
-        private readonly Button[] tabs = new Button[3];
-        private readonly BaseTab[] pages = { new HangarTab(), new WorkshopTab(), new BridgeTab() };
+        private readonly Button[] tabs = new Button[4];
+        private readonly BaseTab[] pages = { new HangarTab(), new WorkshopTab(), new PilotTab(), new BridgeTab() };
         private int page;
         private Text wallet, debt, speaker, line;
         private CrewLines crew;
@@ -48,6 +50,8 @@ namespace TesteFPS
         private Action onClose;
         private Action<GameMode> onPlay;
         private GameObject lastSelected;
+        private float shownWallet, shownDebt; // os números correm até o valor certo
+        private bool enterAnimated;
 
         public void Open(RectTransform canvas, Action whenClosed, Action<GameMode> play)
         {
@@ -56,6 +60,7 @@ namespace TesteFPS
             Kit = MenuKit.Instance;
             if (root == null) Build(canvas);
             root.gameObject.SetActive(true);
+            Kit.PlaceToast(MenuToast.OverMecha);
             SaveData save = SaveSystem.Current;
             if (save.pendingWelcome || save.runs == 0) Say(crew.Welcome(save));
             else if (speaker.text == "") SayKey("COMUM");
@@ -78,7 +83,7 @@ namespace TesteFPS
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                tabs[i] = Kit.NewButton(root, TabNames[i], new Vector2(-790f + i * 250f, 470f), new Vector2(236f, 60f), () => ShowPage(index));
+                tabs[i] = Kit.NewButton(root, TabNames[i], new Vector2(-800f + i * 232f, 470f), new Vector2(222f, 60f), () => ShowPage(index));
             }
             RectTransform money = HudUI.NewImage("Dinheiro", root, null, Kit.Style.Plate, new Vector2(560f, 60f), new Vector2(660f, 470f)).rectTransform;
             HudUI.NewImage("Ícone", money, neferiumIcon, Kit.Style.Neutral, Vector2.one * 34f, new Vector2(-250f, 0f)).preserveAspect = true;
@@ -92,7 +97,10 @@ namespace TesteFPS
             line = Kit.NewText(talk, "", new Vector2(-476f, -12f), 22, TextAnchor.MiddleLeft);
             line.horizontalOverflow = HorizontalWrapMode.Wrap;
             line.rectTransform.sizeDelta = new Vector2(952f, 60f);
-            Kit.NewButton(root, "VOLTAR", new Vector2(250f, -470f), new Vector2(280f, 72f), Close);
+            Kit.NewButton(root, "VOLTAR", new Vector2(250f, -452f), new Vector2(280f, 72f), Close);
+            MenuHints.Create(root, new Vector2(670f, -452f), "Q  E|LB  RB|Aba", "ENTER|A|Confirmar", "ESC|B|Voltar");
+            shownWallet = SaveSystem.Current.wallet;
+            shownDebt = SaveSystem.Current.debt;
         }
 
         public void Say(CrewLines.Line said)
@@ -105,11 +113,16 @@ namespace TesteFPS
 
         private void ShowPage(int index)
         {
-            if (root.gameObject.activeSelf && pages[page].Locked) return; // a Oficina espera a escolha de um dos dois
+            if (pages[page].Locked)
+            {
+                Kit.Deny("ESCOLHA UM DOS DOIS PRIMEIRO");
+                return;
+            }
             page = index;
             mecha.Show();
             for (int i = 0; i < tabs.Length; i++) tabs[i].GetComponentInChildren<Text>().color = i == page ? Kit.Style.Attention : Kit.Style.Neutral;
             pages[page].Enter();
+            enterAnimated = true;
             Redraw();
         }
 
@@ -123,14 +136,35 @@ namespace TesteFPS
             }
             Content = HudUI.NewRect("Conteúdo", root);
             SaveData save = SaveSystem.Current;
-            wallet.text = RunResultPanel.Money(save.wallet);
+            ShowMoney();
             wallet.color = SaveSystem.Failed ? Kit.Style.DangerText : Kit.Style.Neutral;
-            if (SaveSystem.Failed) wallet.text = "NÃO FOI POSSÍVEL SALVAR";
-            debt.text = SaveSystem.Failed ? "" : "DÍVIDA  " + save.debt.ToString("N0", RunResultPanel.Culture);
+            int fresh = save.items.FindAll(item => item.isNew).Count;
+            tabs[0].GetComponentInChildren<Text>().text = TabNames[0] + Badge(fresh, fresh == 1 ? "NOVO" : "NOVOS");
+            tabs[1].GetComponentInChildren<Text>().text = TabNames[1] + Badge(save.engrams.Count, "");
             pages[page].Draw(this);
+            if (enterAnimated) MenuFade.Play(Content);
+            enterAnimated = false;
             Selectable first = pages[page].First;
             MenuKit.Select(first != null ? first : tabs[page]);
             lastSelected = null;
+        }
+
+        private static string Badge(int count, string word) => count == 0 ? "" : "  <size=18><color=#FFC857>" + count + (word == "" ? "" : " " + word) + "</color></size>";
+
+        private void ShowMoney()
+        {
+            wallet.text = SaveSystem.Failed ? "NÃO FOI POSSÍVEL SALVAR" : RunResultPanel.Money(Mathf.RoundToInt(shownWallet));
+            debt.text = SaveSystem.Failed ? "" : "DÍVIDA  " + Mathf.RoundToInt(shownDebt).ToString("N0", RunResultPanel.Culture);
+        }
+
+        private void CountMoney()
+        {
+            SaveData save = SaveSystem.Current;
+            if (shownWallet == save.wallet && shownDebt == save.debt) return;
+            float dt = Time.deltaTime;
+            shownWallet = Mathf.MoveTowards(shownWallet, save.wallet, Mathf.Max(200f, Mathf.Abs(save.wallet - shownWallet) * 8f) * dt);
+            shownDebt = Mathf.MoveTowards(shownDebt, save.debt, Mathf.Max(200f, Mathf.Abs(save.debt - shownDebt) * 8f) * dt);
+            ShowMoney();
         }
 
         private void Update()
@@ -142,6 +176,14 @@ namespace TesteFPS
                 mecha.transform.localPosition = Vector3.right * shift;
             }
             if (!IsOpen || GameSession.IsLoading) return;
+            CountMoney();
+            int step = MenuKit.TabStep;
+            if (step != 0)
+            {
+                Kit.PlayConfirm();
+                ShowPage((page + step + pages.Length) % pages.Length);
+                return;
+            }
             GameObject selected = EventSystem.current.currentSelectedGameObject;
             if (selected == null) MenuKit.Select(pages[page].First != null ? pages[page].First : tabs[page]);
             else if (selected != lastSelected)
@@ -150,21 +192,27 @@ namespace TesteFPS
                 pages[page].Focus(selected);
             }
             if (!MenuKit.CancelPressed) return;
-            if (!pages[page].Back()) Close();
+            if (pages[page].Back()) Kit.PlayBack();
+            else Close();
         }
 
         public void SelectTab() => MenuKit.Select(tabs[page]);
         public void PlayDecode() => source.PlayOneShot(decodeSound, soundVolume);
         public void PlayEquip() => source.PlayOneShot(equipSound, soundVolume);
-        public void PlayDenied() => source.PlayOneShot(deniedSound, soundVolume);
         public void StartContract(GameMode mode) => onPlay(mode);
 
         private void Close()
         {
-            if (pages[page].Locked) return;
+            if (pages[page].Locked)
+            {
+                Kit.Deny("ESCOLHA UM DOS DOIS PRIMEIRO");
+                return;
+            }
+            Kit.PlayBack();
             SaveSystem.Save();
             mecha.Show();
             root.gameObject.SetActive(false);
+            Kit.PlaceToast(MenuToast.Normal);
             onClose();
         }
 
@@ -200,10 +248,11 @@ namespace TesteFPS
         public static string Describe(ItemInstance item)
         {
             string text = RarityStyle.NameOf(item.rarity);
-            if (!item.weapon)
+            if (item.weapon) text += "  " + PerkText.FamilyName(ItemCatalog.Instance.Weapon(item.id).family);
+            else
             {
                 PartData part = ItemCatalog.Instance.Part(item.id);
-                text += "  " + PerkText.LineName(part.line);
+                text += "  " + PerkText.LineName(part.line) + (part.IsPrototype ? "  PROTÓTIPO" : "");
             }
             return text + (item.level > 0 ? "  +" + item.level : "");
         }

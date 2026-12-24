@@ -16,8 +16,11 @@ namespace TesteFPS
         [Tooltip("Comum, incomum, raro e lendário.")]
         [SerializeField] private Material[] rarityMaterials;
         [Tooltip("Chance de um inimigo comum soltar um.")]
-        [SerializeField, Range(0f, 0.01f)] private float commonChance = 0.0001f;
-        [SerializeField, Range(0f, 1f)] private float eliteChance = 0.12f;
+        [SerializeField, Range(0f, 0.01f)] private float commonChance = 0f;
+        [SerializeField, Range(0f, 1f)] private float eliteChance = 0.01f;
+        [SerializeField, Range(0f, 1f)] private float minibossChance = 0.15f;
+        [Tooltip("Chefes intermediários grandes. O último de cada contrato sempre solta um.")]
+        [SerializeField, Range(0f, 1f)] private float bossChance = 0.45f;
         [Tooltip("Tantas partidas extraídas sem lendário garantem um no próximo chefe.")]
         [SerializeField] private int pityRuns = 5;
 
@@ -26,7 +29,6 @@ namespace TesteFPS
 
         private readonly List<Engram> items = new List<Engram>();
         private readonly List<EngramPickup> onGround = new List<EngramPickup>();
-        private bool firstBoss = true;
 
         private void Awake() => Instance = this;
         private void OnEnable() => Enemy.OnAnyDamaged += Enemy_Damaged;
@@ -44,13 +46,16 @@ namespace TesteFPS
                 Drop(hit.enemy.Center, new Engram { rarity = Economy.RollEngram(hit.enemy.IsElite ? Economy.Source.Elite : Economy.Source.Comum) });
         }
 
-        // Chefe sempre solta um. O primeiro de cada partida vira peça com certeza: é ele que apresenta o ciclo.
+        // O último chefe sempre solta um. Os outros, só às vezes.
+        // Enquanto a primeira peça não foi aberta, qualquer chefe solta um engrama de peça: é ele que apresenta o ciclo.
         public void BossKilled(Enemy enemy, RunDefinition.Boss boss)
         {
             Economy.Source source = boss.shadow ? Economy.Source.Sombra : boss.final || boss.bigCrate ? Economy.Source.Chefe : Economy.Source.Miniboss;
-            Engram engram = new Engram { rarity = Economy.RollEngram(source), forcePart = firstBoss };
-            firstBoss = false;
             SaveData save = SaveSystem.Current;
+            bool first = !save.freePartUsed && save.engrams.Count + items.Count + onGround.Count == 0;
+            float chance = first || boss.final || boss.shadow ? 1f : boss.bigCrate ? bossChance : minibossChance;
+            if (UnityEngine.Random.value > chance) return;
+            Engram engram = new Engram { rarity = Economy.RollEngram(source), forcePart = first };
             bool strong = source != Economy.Source.Miniboss;
             if (strong && save.runsWithoutLegendary >= pityRuns && !items.Exists(item => item.rarity == Rarity.Lendario)) engram.rarity = Rarity.Lendario;
             Drop(enemy.Center, engram);

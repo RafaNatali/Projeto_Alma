@@ -164,8 +164,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.ArenaPlace
   kind: 0
   title: EXTRAINDO JAZIDA
-  radius: 6
-  holdTime: 8
+  radius: 12
+  holdTime: 4
   fill: {fileID: 7236223987008632327}
   color: {r: 0.18039216, g: 0.9019608, b: 0.9490196, a: 1}
 --- !u!1001 &1062569347244443424
@@ -248,15 +248,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4321297973080855597, guid: ea16f335f275b6b4fa98c5844c05877b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 6
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 4321297973080855597, guid: ea16f335f275b6b4fa98c5844c05877b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 6
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 4321297973080855597, guid: ea16f335f275b6b4fa98c5844c05877b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 6
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 4321297973080855597, guid: ea16f335f275b6b4fa98c5844c05877b, type: 3}
       propertyPath: m_LocalPosition.x

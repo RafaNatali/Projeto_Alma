@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a4757cecd9e17d498983ea53ecc115f, type: 3}
+  m_Name: Sensores_Oraculo
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PartData
+  id: sensores_oraculo
+  title: "VISOR OR\xC1CULO"
+  slot: 0
+  line: 1
+  model: {fileID: 919132149155446097, guid: dddcf0df41bb6123c24370f567dcdb47, type: 3}
+  signature: 19
+  minimum: 2
+  icon: {fileID: 21300000, guid: b76f8bc0691463a408ca0f7d8980b7c6, type: 3}

@@ -30,3 +30,7 @@ Texto para a tela de créditos:
 ## O que foi mudado
 
 Peças separadas, giradas, redimensionadas e, em parte, simplificadas. Sem textura: a cor é por vértice e o alfa 1 marca o que emite luz.
+
+## Variações de 24/12
+
+As 12 variações (Precisao_*, Metralhadora_*, Escopeta_*, Rifle_Batedor, Rifle_Martelo e Rifle_Aurora) recombinam partes das 5 armas acima. Não têm fonte nova: valem os mesmos créditos.

@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
   id: canhao_precisao
   title: "CANH\xC3O DE PRECIS\xC3O"
+  family: 3
   description: "Um tiro enorme que atravessa 3 inimigos. Cabe\xE7a vale o dobro."
   minimum: 2
   model: {fileID: 919132149155446097, guid: 444a3a13a0a2ad245a31551519232601, type: 3}
   icon: {fileID: 21300000, guid: 7a6288b0831fa774e8a8abeb6c46c8e8, type: 3}
   cockpitScale: 0.8
-  damage: 6
+  damage: 7.5
   interval: 6.111111
   heat: 5.4
   spread: 0.3

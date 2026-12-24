@@ -125,6 +125,12 @@ namespace TesteFPS
         public void AddBonus(float damage, float health, float luck)
         {
             PendingDeposits--;
+            AddPermanent(damage, health, luck);
+        }
+
+        // Vale até o fim do contrato.
+        public void AddPermanent(float damage, float health, float luck = 0f)
+        {
             bonusDamage += damage;
             bonusHealth += health;
             bonusLuck += luck;
@@ -272,6 +278,7 @@ namespace TesteFPS
             RunStats.ExtraHealth += bonusHealth;
             RunStats.Luck += bonusLuck;
             loadout.Apply();
+            PilotUpgrades.Apply();
             if (PowerupEffects.Instance != null) PowerupEffects.Instance.ModifyStats();
             Player.Instance.SpeedScale = RunStats.Speed;
             Player.Instance.FuelScale = RunStats.Fuel;

@@ -14,6 +14,7 @@ namespace TesteFPS
         private RectTransform canvas, panel;
         private SettingsPanel settings;
         private Button first, settingsButton, leaveButton;
+        private Text build; // cartas desta partida
         private bool leaving;
         private bool confirmLeave; // abandonar pede dois cliques: quem pausa correndo pode cair no botão sem querer
 
@@ -37,6 +38,12 @@ namespace TesteFPS
             settingsButton = Item("CONFIGURAÇÕES", 14f, OpenSettings);
             leaveButton = Item(RunController.IsRunning ? "ABANDONAR CONTRATO" : "VOLTAR AO MENU", -72f, BackToMenu);
             if (RunController.IsRunning) kit.NewText(panel, "Abandonar não paga e perde os engramas da mochila.", new Vector2(0f, -136f), 20, TextAnchor.MiddleCenter);
+            MenuKit.LinkColumn(new[] { first, settingsButton, leaveButton });
+            build = kit.NewText(panel, "", new Vector2(0f, -250f), 21, TextAnchor.UpperCenter);
+            build.horizontalOverflow = HorizontalWrapMode.Wrap;
+            build.rectTransform.sizeDelta = new Vector2(1100f, 160f);
+            build.color = kit.Style.Label;
+            MenuHints.Create(panel, new Vector2(0f, -460f), "ENTER|A|Confirmar", "ESC|B|Continuar");
             settings = SettingsPanel.Create(canvas);
             canvas.gameObject.SetActive(false);
         }
@@ -69,9 +76,14 @@ namespace TesteFPS
             AudioListener.pause = value;
             CameraFeel.Instance.StopRumble();
             canvas.gameObject.SetActive(value);
+            if (!value) kit.PlayBack();
             if (!value) return;
             MenuKit.Select(first);
+            MenuFade.Play(panel);
             confirmLeave = false;
+            RunController run = RunController.Instance;
+            string cards = run == null ? "" : RunResultPanel.UpgradeList(run.Progress);
+            build.text = run == null ? "" : "NÍVEL " + run.Progress.Level + "     " + run.Kills + " ABATES" + (cards == "" ? "" : "\n\n" + cards);
             if (RunController.IsRunning) leaveButton.GetComponentInChildren<Text>().text = "ABANDONAR CONTRATO";
         }
 
@@ -94,6 +106,7 @@ namespace TesteFPS
             {
                 confirmLeave = true;
                 leaveButton.GetComponentInChildren<Text>().text = "CONFIRMAR: ABANDONAR";
+                kit.Deny("ABANDONAR PERDE O PAGAMENTO E OS ENGRAMAS. CLIQUE DE NOVO PARA CONFIRMAR");
                 return;
             }
             leaving = true;

@@ -30,6 +30,7 @@ namespace TesteFPS
         [SerializeField] private AudioMixerGroup interfaceGroup;
         [SerializeField] private AudioClip moveSound;
         [SerializeField] private AudioClip confirmSound;
+        [SerializeField] private AudioClip deniedSound;
         [SerializeField] [Range(0f, 1f)] private float soundVolume = 0.25f;
 
         // Parâmetros expostos no Mixer_Teste.
@@ -48,6 +49,22 @@ namespace TesteFPS
         public float DefaultFovFps => cameraDefaults.FpsFov;
 
         private AudioSource source;
+        private AudioSource backSource; // o mesmo clique, mais grave
+        private MenuToast toast;
+        private bool silent; // a seleção feita pelo código não faz som
+
+        // -1 ou 1 quando a pessoa pede a aba anterior ou a próxima: Q e E no teclado, LB e RB no controle.
+        public static int TabStep
+        {
+            get
+            {
+                Keyboard keys = Keyboard.current;
+                Gamepad pad = Gamepad.current;
+                if ((keys != null && keys.qKey.wasPressedThisFrame) || (pad != null && pad.leftShoulder.wasPressedThisFrame)) return -1;
+                if ((keys != null && keys.eKey.wasPressedThisFrame) || (pad != null && pad.rightShoulder.wasPressedThisFrame)) return 1;
+                return 0;
+            }
+        }
 
         public static bool CancelPressed =>
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
@@ -60,6 +77,12 @@ namespace TesteFPS
             source.playOnAwake = false;
             source.ignoreListenerPause = true; // os menus fazem som com o jogo pausado
             source.outputAudioMixerGroup = interfaceGroup;
+            backSource = gameObject.AddComponent<AudioSource>();
+            backSource.playOnAwake = false;
+            backSource.ignoreListenerPause = true;
+            backSource.outputAudioMixerGroup = interfaceGroup;
+            backSource.pitch = 0.72f;
+            toast = MenuToast.Create(this);
 
             GameObject events = new GameObject("EventSystem", typeof(EventSystem));
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
@@ -136,7 +159,36 @@ namespace TesteFPS
             if (Screen.width != width || Screen.height != height || Screen.fullScreenMode != mode) Screen.SetResolution(width, height, mode);
         }
 
-        public void PlayMove() => source.PlayOneShot(moveSound, soundVolume * 0.6f);
+        public void PlayMove()
+        {
+            if (!silent) source.PlayOneShot(moveSound, soundVolume * 0.6f);
+        }
+
+        public void PlayBack() => backSource.PlayOneShot(confirmSound, soundVolume);
+
+        // Aviso do que aconteceu.
+        public void PlaceToast(Vector2 position) => toast.Place = position;
+
+        public void Toast(string text) => toast.Show(text, false);
+
+        // Aviso de que não deu, com o motivo.
+        public void Deny(string reason)
+        {
+            source.PlayOneShot(deniedSound, soundVolume * 1.4f);
+            toast.Show(reason, true);
+        }
+
+        // Botão que não pode ser usado agora. Continua no caminho do direcional e, ao clicar, diz o motivo.
+        public void Block(Button button, string reason)
+        {
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(() => Deny(reason));
+            ColorBlock colors = button.colors;
+            colors.normalColor = colors.highlightedColor = HudStyle.Fade(style.Plate, 0.4f);
+            button.colors = colors;
+            foreach (Text text in button.GetComponentsInChildren<Text>()) text.color = HudStyle.Fade(text.color, 0.45f);
+        }
+
         public void PlayConfirm() => source.PlayOneShot(confirmSound, soundVolume);
 
         // ---------- Peças ----------
@@ -241,19 +293,36 @@ namespace TesteFPS
             selectable.targetGraphic = plate;
             ColorBlock colors = selectable.colors;
             colors.normalColor = style.Plate;
-            colors.highlightedColor = colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f);
+            colors.highlightedColor = colors.normalColor; // passar o mouse já seleciona: só a seleção muda de cor
+            colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f);
             colors.pressedColor = new Color(0.4f, 0.48f, 0.55f, 1f);
             colors.disabledColor = HudStyle.Fade(style.Plate, 0.4f);
             colors.fadeDuration = 0.06f;
             selectable.colors = colors;
-            hoverArea.AddComponent<MenuHover>().Target = selectable;
-            if (selectable.gameObject != hoverArea) selectable.gameObject.AddComponent<MenuHover>().Target = selectable;
+            AddHover(hoverArea, selectable, plate);
+            if (selectable.gameObject != hoverArea) AddHover(selectable.gameObject, selectable, plate);
+        }
+
+        private static void AddHover(GameObject area, Selectable selectable, Image plate)
+        {
+            MenuHover hover = area.AddComponent<MenuHover>();
+            hover.Target = selectable;
+            hover.Plate = plate.rectTransform;
+        }
+
+        // Coluna de botões em que descer do último volta para o primeiro.
+        public static void LinkColumn(System.Collections.Generic.IList<Button> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+                items[i].navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = items[(i + items.Count - 1) % items.Count], selectOnDown = items[(i + 1) % items.Count] };
         }
 
         public static void Select(Selectable selectable)
         {
+            Instance.silent = true;
             EventSystem.current.SetSelectedGameObject(null);
             if (selectable != null) EventSystem.current.SetSelectedGameObject(selectable.gameObject);
+            Instance.silent = false;
         }
     }
 }

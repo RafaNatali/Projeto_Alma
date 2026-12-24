@@ -33,3 +33,7 @@ Peças separadas, giradas, redimensionadas e, em parte, simplificadas. Sem textu
 ## O que foi feito do zero
 
 - Placas pretas embutidas nas peças lendárias (a borda clara é a face original por baixo).
+
+## Peças de 24/12
+
+Sensores_Coruja, Sensores_Oraculo, Nucleo_Pulsar, Nucleo_Supernova, Asas_Falcao, Asas_Serafim, Pernas_Lobo e Pernas_Colosso recombinam partes das peças acima. Não têm fonte nova: valem os mesmos créditos.

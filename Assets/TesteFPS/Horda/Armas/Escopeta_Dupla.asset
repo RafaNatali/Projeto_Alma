@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Escopeta_Dupla
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: escopeta_dupla
+  title: ESCOPETA DUPLA
+  family: 2
+  description: "Doze balas de uma vez. S\xF3 de perto, at\xE9 26 m."
+  minimum: 1
+  model: {fileID: 919132149155446097, guid: 5365bb8fa8e2b1cee3639e6546258249, type: 3}
+  icon: {fileID: 21300000, guid: be79925ed690589e1b38a9e4f14ce486, type: 3}
+  cockpitScale: 1
+  damage: 0.55
+  interval: 4.8
+  heat: 4
+  spread: 1
+  recoil: 3.6
+  pitch: 0.66
+  pellets: 12
+  cone: 9
+  range: 26
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0

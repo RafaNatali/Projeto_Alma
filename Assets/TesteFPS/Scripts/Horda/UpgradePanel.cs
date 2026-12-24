@@ -16,6 +16,7 @@ namespace TesteFPS
             public Image[] marks;
             public Outline border;
             public Text title, level, description, values;
+            public CanvasGroup fade;
         }
 
         [SerializeField] private RunProgress progress;
@@ -40,9 +41,14 @@ namespace TesteFPS
         private float locked;
         private int rerolls = 2;
         private bool open;
+        private int chosen = -1;     // carta confirmada, esperando a animação
+        private float chosenTime;
+        private const float ChooseTime = 0.16f; // s
+        private MenuHints hints;
 
         private void Start()
         {
+            rerolls += PilotUpgrades.Level(PilotUpgrade.Trocas);
             kit = MenuKit.Instance;
             canvas = kit.NewCanvas("Cartas", 60); // abaixo do pause
             group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -51,6 +57,7 @@ namespace TesteFPS
             for (int i = 0; i < cards.Length; i++) cards[i] = NewCard(i);
             reroll = kit.NewButton(canvas, "TROCAR CARTAS", new Vector2(-225f, -350f), new Vector2(420f, 64f), Reroll);
             ban = kit.NewButton(canvas, "BANIR UMA CARTA", new Vector2(225f, -350f), new Vector2(420f, 64f), ToggleBan);
+            hints = MenuHints.Create(canvas, new Vector2(0f, -286f));
             canvas.gameObject.SetActive(false);
         }
 
@@ -59,7 +66,8 @@ namespace TesteFPS
             Card card = new Card { button = kit.NewCard(canvas, "Carta " + (index + 1), new Vector2((index - 1) * (CardSize.x + 36f), 0f), CardSize, () => Choose(index)) };
             // Travada nos primeiros instantes, a carta continua legível.
             ColorBlock colors = card.button.colors;
-            colors.highlightedColor = colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f); // escuro o bastante para o azul do raro aparecer
+            colors.highlightedColor = colors.normalColor;
+            colors.selectedColor = new Color(0.18f, 0.24f, 0.3f, 0.96f); // escuro o bastante para o azul do raro aparecer
             colors.disabledColor = colors.normalColor;
             card.button.colors = colors;
             Transform parent = card.button.transform;
@@ -84,6 +92,7 @@ namespace TesteFPS
             card.marks = new Image[4];
             for (int i = 0; i < card.marks.Length; i++)
                 card.marks[i] = HudUI.NewImage("Marca", parent, null, style.Neutral, new Vector2(28f, 8f), new Vector2((i - 1.5f) * 36f, -CardSize.y * 0.5f + 22f));
+            card.fade = card.button.gameObject.AddComponent<CanvasGroup>();
             return card;
         }
 
@@ -102,11 +111,22 @@ namespace TesteFPS
             if (group.interactable != ready) group.interactable = ready;
             group.alpha = PauseMenu.IsPaused ? 0.12f : 1f;
             if (!ready) return;
+            if (chosen >= 0)
+            {
+                AnimateChoice();
+                return;
+            }
             if (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy) MenuKit.Select(cards[0].button);
 
             Keyboard keyboard = Keyboard.current;
+            Gamepad pad = Gamepad.current;
+            if (pad != null && banning && pad.buttonEast.wasPressedThisFrame) ToggleBan();
+            else if (pad != null && pad.buttonWest.wasPressedThisFrame && reroll.gameObject.activeSelf) reroll.onClick.Invoke();
+            else if (pad != null && pad.buttonNorth.wasPressedThisFrame && ban.gameObject.activeSelf) ban.onClick.Invoke();
             if (keyboard == null) return;
-            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Press(0);
+            if (keyboard.rKey.wasPressedThisFrame && reroll.gameObject.activeSelf) reroll.onClick.Invoke();
+            else if (keyboard.bKey.wasPressedThisFrame && ban.gameObject.activeSelf) ban.onClick.Invoke();
+            else if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) Press(0);
             else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Press(1);
             else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) Press(2);
         }
@@ -114,6 +134,31 @@ namespace TesteFPS
         private void Press(int index)
         {
             if (cards[index].button.gameObject.activeSelf) cards[index].button.onClick.Invoke();
+        }
+
+        // A carta escolhida cresce e as outras somem. Só depois o efeito acontece.
+        private void AnimateChoice()
+        {
+            chosenTime += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(chosenTime / ChooseTime);
+            for (int i = 0; i < cards.Length; i++)
+            {
+                cards[i].fade.alpha = i == chosen ? 1f : 1f - t;
+                if (i == chosen) cards[i].button.transform.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(t * Mathf.PI));
+            }
+            if (t < 1f) return;
+            int index = chosen;
+            chosen = -1;
+            cards[index].button.transform.localScale = Vector3.one;
+            Confirm(index);
+        }
+
+        private void Choose(int index)
+        {
+            if (!open || !group.interactable || chosen >= 0) return;
+            chosen = index;
+            chosenTime = 0f;
+            if (!banning) cards[index].edge.color = Color.white; // acende a faixa da raridade
         }
 
         private void Open()
@@ -158,6 +203,8 @@ namespace TesteFPS
             // Sozinho, o botão vai para o centro.
             ((RectTransform)reroll.transform).anchoredPosition = new Vector2(showBan ? -225f : 0f, -350f);
             ((RectTransform)ban.transform).anchoredPosition = new Vector2(showReroll ? 225f : 0f, -350f);
+            reroll.GetComponentInChildren<Text>().text = "TROCAR CARTAS (" + rerolls + ")";
+            ShowBanMode();
             Lock();
         }
 
@@ -178,6 +225,7 @@ namespace TesteFPS
             }
             reroll.gameObject.SetActive(false);
             ban.gameObject.SetActive(false);
+            hints.Set("1  2  3|A|Escolher");
             Lock();
         }
 
@@ -190,6 +238,8 @@ namespace TesteFPS
             locked = lockTime;
             group.interactable = false;
             MenuKit.Select(null);
+            for (int i = 0; i < cards.Length; i++)
+                if (cards[i].button.gameObject.activeSelf) MenuFade.Play((RectTransform)cards[i].button.transform, i * 0.06f, 40f);
         }
 
         private void Fill(Card card, UpgradeCard offer)
@@ -241,7 +291,28 @@ namespace TesteFPS
         {
             if (!open || !group.interactable || !progress.CanBan) return;
             banning = !banning;
-            header.text = banning ? "ESCOLHA A CARTA QUE NÃO VAI MAIS APARECER" : "NÍVEL " + (progress.Level - progress.PendingChoices + 1);
+            header.text = banning ? "ESCOLHA A CARTA QUE NÃO VAI MAIS APARECER" : progress.NextIsCrate ? "CAIXA DE CAMPO RECUPERADA" : "NÍVEL " + (progress.Level - progress.PendingChoices + 1);
+            ShowBanMode();
+            MenuKit.Select(cards[0].button);
+        }
+
+        // No modo de banir tudo fica vermelho, para ninguém jogar fora a carta que queria.
+        private void ShowBanMode()
+        {
+            header.color = banning ? kit.Style.DangerText : kit.Style.Neutral;
+            ban.GetComponentInChildren<Text>().text = banning ? "CANCELAR" : "BANIR UMA CARTA (1)";
+            ban.GetComponentInChildren<Text>().color = banning ? kit.Style.DangerText : kit.Style.Neutral;
+            foreach (Card card in cards)
+            {
+                ColorBlock colors = card.button.colors;
+                colors.selectedColor = banning ? new Color(0.36f, 0.1f, 0.12f, 0.97f) : new Color(0.18f, 0.24f, 0.3f, 0.96f);
+                card.button.colors = colors;
+            }
+            if (banning) hints.Set("1  2  3|A|Banir esta carta", "B|B|Cancelar");
+            else if (reroll.gameObject.activeSelf && ban.gameObject.activeSelf) hints.Set("1  2  3|A|Escolher", "R|X|Trocar", "B|Y|Banir");
+            else if (reroll.gameObject.activeSelf) hints.Set("1  2  3|A|Escolher", "R|X|Trocar");
+            else if (ban.gameObject.activeSelf) hints.Set("1  2  3|A|Escolher", "B|Y|Banir");
+            else hints.Set("1  2  3|A|Escolher");
         }
 
         private void Reroll()
@@ -251,9 +322,8 @@ namespace TesteFPS
             Deal();
         }
 
-        private void Choose(int index)
+        private void Confirm(int index)
         {
-            if (!open || !group.interactable) return;
             if (isDeposit)
             {
                 HordeSounds.Instance.cardChosen.Play();

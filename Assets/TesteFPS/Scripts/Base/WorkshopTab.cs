@@ -11,8 +11,13 @@ namespace TesteFPS
         private Engram chosen;
         private List<ItemInstance> results;
         private int pageIndex;
+        private bool confirmSell, focusReinforce;
 
-        public override void Enter() => chosen = null;
+        public override void Enter()
+        {
+            chosen = null;
+            confirmSell = false;
+        }
         public override bool Locked => results != null;
 
         protected override void DrawContent()
@@ -31,7 +36,7 @@ namespace TesteFPS
             kit.NewText(screen.Content, "Cofre: " + save.items.Count + " de " + Economy.VaultSize, new Vector2(-220f, 380f), 20, TextAnchor.MiddleRight).color = kit.Style.Label;
             if (save.engrams.Count == 0)
             {
-                screen.Wrapped(screen.Content, "Nenhum engrama. Chefes sempre soltam um; elites, de vez em quando.\nSó chegam aqui os que você extrair.", new Vector2(-905f, 330f), new Vector2(700f, 100f), 22).color = kit.Style.Label;
+                screen.Wrapped(screen.Content, "Nenhum engrama. O último chefe do contrato sempre solta um. Os outros, com sorte.\nSó chegam aqui os que você extrair.", new Vector2(-905f, 330f), new Vector2(700f, 100f), 22).color = kit.Style.Label;
                 return;
             }
             List<Engram> sorted = new List<Engram>(save.engrams);
@@ -46,6 +51,7 @@ namespace TesteFPS
                 Button card = kit.NewCard(screen.Content, "Engrama", new Vector2(-830f + place % 4 * 178f, 240f - place / 4 * 220f), new Vector2(166f, 206f), () =>
                 {
                     chosen = engram;
+                    confirmSell = false;
                     screen.Redraw();
                 });
                 Color color = RarityStyle.ColorOf(engram.rarity);
@@ -72,25 +78,83 @@ namespace TesteFPS
             HudUI.NewImage("Ícone", panel, screen.EngramIcon, color, Vector2.one * 150f, new Vector2(0f, 190f)).preserveAspect = true;
             kit.NewText(panel, "ENGRAMA " + RarityStyle.NameOf(chosen.rarity), new Vector2(0f, 84f), 32, TextAnchor.MiddleCenter, true);
 
+            MenuFade.Play(panel);
             bool full = save.items.Count >= Economy.VaultSize;
             bool blocked = chosen.rarity == Rarity.Lendario && Economy.LegendaryBlocked;
-            string note = full ? "O cofre está cheio. Desmonte algo no Hangar." : blocked ? "Dívida acima do limite: a Ponte bloqueou os lendários." : chosen.forcePart ? "A Oficina já reconheceu: este é de peça." : "O que a Oficina deve procurar aqui dentro?";
+            string note = full ? "O cofre está cheio. Venda algo no Hangar." : blocked ? "Dívida acima do limite: a Ponte bloqueou os lendários." : chosen.forcePart ? "A Oficina já reconheceu: este é de peça." : "O que a Oficina deve procurar aqui dentro?";
             kit.NewText(panel, note, new Vector2(0f, 38f), 22, TextAnchor.MiddleCenter).color = full || blocked ? kit.Style.DangerText : kit.Style.Label;
 
-            First = Option(panel, "PEÇA", 0f, save.freePartUsed ? Economy.DecodeCost(chosen.rarity) : 0, false, !full && !blocked);
-            Button weapon = Option(panel, "ARMA", -92f, Economy.DecodeCost(chosen.rarity), true, !full && !blocked && !chosen.forcePart);
-            if (!First.interactable) First = weapon.interactable ? weapon : null;
-            Button back = kit.NewButton(panel, "OUTRO ENGRAMA", new Vector2(0f, -240f), new Vector2(560f, 60f), () => Back());
-            if (First == null) First = back;
+            string problem = full ? "O COFRE ESTÁ CHEIO. VENDA ALGO NO HANGAR" : blocked ? "DÍVIDA ACIMA DO LIMITE: ABATA NA PONTE" : "";
+            First = Option(panel, "PEÇA", 0f, save.freePartUsed ? Economy.DecodeCost(chosen.rarity) : 0, false, problem);
+            Option(panel, "ARMA", -92f, Economy.DecodeCost(chosen.rarity), true, problem == "" && chosen.forcePart ? "ESTE ENGRAMA SÓ TEM PEÇA" : problem);
+            DrawReinforce(panel, save);
+            DrawSell(panel, save);
+            kit.NewButton(panel, "OUTRO ENGRAMA", new Vector2(0f, -278f), new Vector2(560f, 50f), () => Back());
         }
 
-        private Button Option(Transform panel, string label, float y, int cost, bool weapon, bool allowed)
+        // Paga para o engrama fechado subir uma raridade.
+        private void DrawReinforce(Transform panel, SaveData save)
+        {
+            bool top = chosen.rarity == Rarity.Lendario;
+            int cost = top ? 0 : Economy.ReinforceCost(chosen);
+            Button button = screen.Kit.NewButton(panel, top ? "RARIDADE MÁXIMA" : "REFORÇAR PARA " + RarityStyle.NameOf(chosen.rarity + 1) + "\n" + cost.ToString("N0", RunResultPanel.Culture) + " NFS-0", new Vector2(-142f, -214f), new Vector2(276f, 62f), () =>
+            {
+                Economy.Reinforce(chosen);
+                screen.PlayDecode();
+                screen.Kit.Toast("AGORA É UM ENGRAMA " + RarityStyle.NameOf(chosen.rarity));
+                focusReinforce = true;
+                confirmSell = false;
+                SaveSystem.Save();
+                screen.Redraw();
+            });
+            button.GetComponentInChildren<Text>().fontSize = 18;
+            if (top) screen.Kit.Block(button, "ESTE ENGRAMA JÁ É LENDÁRIO");
+            else if (chosen.rarity == Rarity.Raro && Economy.LegendaryBlocked) screen.Kit.Block(button, "DÍVIDA ACIMA DO LIMITE: ABATA NA PONTE");
+            else if (save.wallet < cost) screen.Kit.Block(button, "FALTAM " + RunResultPanel.Money(cost - save.wallet));
+            if (focusReinforce) First = button;
+            focusReinforce = false;
+        }
+
+        private void DrawSell(Transform panel, SaveData save)
+        {
+            string price = Economy.EngramPrice(chosen).ToString("N0", RunResultPanel.Culture) + " NFS-0";
+            Button button = screen.Kit.NewButton(panel, (confirmSell ? "CONFIRMAR VENDA" : "VENDER FECHADO") + "\n+" + price, new Vector2(142f, -214f), new Vector2(276f, 62f), () =>
+            {
+                if (!confirmSell)
+                {
+                    confirmSell = true;
+                    screen.Redraw();
+                    return;
+                }
+                Economy.SellEngram(chosen);
+                screen.Kit.Toast("ENGRAMA VENDIDO: +" + price);
+                screen.PlayEquip();
+                chosen = null;
+                confirmSell = false;
+                SaveSystem.Save();
+                screen.Redraw();
+            });
+            Text label = button.GetComponentInChildren<Text>();
+            label.fontSize = 18;
+            if (!save.freePartUsed) screen.Kit.Block(button, "ABRA A SUA PRIMEIRA PEÇA ANTES: ELA É GRÁTIS");
+            else if (confirmSell)
+            {
+                label.color = screen.Kit.Style.DangerText;
+                First = button; // no controle, o segundo A confirma a venda, e não abre o engrama
+            }
+        }
+
+        private Button Option(Transform panel, string label, float y, int cost, bool weapon, string problem)
         {
             bool canPay = SaveSystem.Current.wallet >= cost;
             string price = cost == 0 ? "GRÁTIS" : cost.ToString("N0", RunResultPanel.Culture) + " NFS-0";
             Button button = screen.Kit.NewButton(panel, label + "   " + price, new Vector2(0f, y - 50f), new Vector2(560f, 80f), () => Decode(cost, weapon));
-            button.interactable = allowed && canPay;
-            if (allowed && !canPay) button.GetComponentInChildren<Text>().color = screen.Kit.Style.DangerText;
+            if (problem == "" && !canPay)
+            {
+                button.GetComponentInChildren<Text>().color = screen.Kit.Style.DangerText;
+                problem = "FALTAM " + RunResultPanel.Money(cost - SaveSystem.Current.wallet);
+            }
+            if (problem != "") screen.Kit.Block(button, problem);
             return button;
         }
 
@@ -126,17 +190,20 @@ namespace TesteFPS
                 HudUI.NewImage("Raridade", card.transform, null, color, new Vector2(350f, 10f), new Vector2(0f, 295f));
                 HudUI.NewImage("Ícone", card.transform, ItemCatalog.Instance.IconOf(item), kit.Style.Neutral, Vector2.one * 110f, new Vector2(0f, 210f)).preserveAspect = true;
                 kit.NewText(card.transform, ItemCatalog.Instance.TitleOf(item), new Vector2(0f, 124f), 25, TextAnchor.MiddleCenter, true);
-                kit.NewText(card.transform, BaseScreen.Describe(item), new Vector2(0f, 92f), 19, TextAnchor.MiddleCenter).color = kit.Style.Label;
+                kit.NewText(card.transform, BaseScreen.Describe(item) + (AlreadyHas(item) ? "  REPETIDO" : ""), new Vector2(0f, 92f), 19, TextAnchor.MiddleCenter).color = kit.Style.Label;
                 List<string> lines = new List<string>();
                 if (!item.weapon)
                     for (int s = 0; s < item.points.Length; s++) if (item.points[s] > 0) lines.Add(PerkText.StatName((PartStat)s) + "  +" + item.points[s]);
                 string perks = BaseScreen.PerkList(item);
                 if (perks != "") lines.Add((lines.Count > 0 ? "\n" : "") + perks);
-                screen.Wrapped(card.transform, string.Join("\n", lines), new Vector2(-155f, 60f), new Vector2(310f, 340f), 20);
+                screen.Wrapped(card.transform, string.Join("\n", lines), new Vector2(-160f, 66f), new Vector2(320f, 360f), 18);
                 cards.Add(card.gameObject, item);
+                MenuFade.Play((RectTransform)card.transform, 0.1f + i * 0.18f, 60f);
                 if (First == null) First = card;
             }
         }
+
+        private bool AlreadyHas(ItemInstance item) => SaveSystem.Current.items.Exists(other => !results.Contains(other) && other.id == item.id);
 
         // Mostra no mecha o resultado em que o cursor está.
         public override void Focus(GameObject selected)
@@ -153,6 +220,7 @@ namespace TesteFPS
                 Economy.AddToVault(item);
             }
             results = null;
+            screen.Kit.Toast("NO COFRE: " + ItemCatalog.Instance.TitleOf(item));
             screen.Mecha.Show();
             screen.PlayEquip();
             SaveSystem.Save();

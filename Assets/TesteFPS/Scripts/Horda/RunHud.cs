@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,8 @@ namespace TesteFPS
         [SerializeField] private Sprite neferiumIcon;
         [SerializeField] private Sprite engramIcon;
         [SerializeField] private float noticeTime = 2.6f;
+        [SerializeField] private Sprite extractionIcon;
+        [SerializeField] private Sprite spareIcon;
 
         private RunController run;
         private Text clock, level, neferium, bossName;
@@ -18,8 +21,12 @@ namespace TesteFPS
         private RectTransform bossRoot, counter, bag;
         private Text bagText;
         private HudLabel notice;
+        private ExtractionMarker extraction;
+        private RectTransform spare;
+        private Text spareText;
+        private readonly Queue<string> waiting = new Queue<string>();
         private string noticeText = "";
-        private float noticeTimer;
+        private float noticeTimer, noticeAge;
         private float shownNeferium, pop, bossShown = 1f;
 
         // Powerup ativo: ícone, nome e barra do tempo que falta.
@@ -69,6 +76,13 @@ namespace TesteFPS
             HudUI.NewImage("Ícone", bag, engramIcon, style.Neutral, Vector2.one * 26f, new Vector2(-22f, 0f)).preserveAspect = true;
             bagText = HudUI.NewText(bag, style.Bold, "", new Vector2(30f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
             bag.gameObject.SetActive(false);
+
+            // Corpos reserva: só aparece quando há algum.
+            spare = HudUI.NewImage("Corpos reserva", root, null, style.Plate, new Vector2(84f, 40f), new Vector2(-165f, 502f)).rectTransform;
+            HudUI.NewImage("Ícone", spare, spareIcon, ArenaDirector.ExtractionColor, Vector2.one * 26f, new Vector2(-22f, 0f)).preserveAspect = true;
+            spareText = HudUI.NewText(spare, style.Bold, "", new Vector2(30f, 0f), style.NumberText, TextAnchor.MiddleRight, style.Neutral);
+            spare.gameObject.SetActive(false);
+            extraction = ExtractionMarker.Create(root, style, extractionIcon);
 
             bossRoot = HudUI.NewImage("Chefe", root, null, style.Plate, new Vector2(640f, 46f), new Vector2(0f, 398f)).rectTransform;
             bossName = HudUI.NewText(bossRoot, style.Bold, "", new Vector2(0f, 9f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
@@ -127,10 +141,18 @@ namespace TesteFPS
             placeFill.rectTransform.anchorMax = new Vector2(place.Progress, 1f);
         }
 
+        // Vários avisos juntos entram em fila, em vez de um apagar o outro.
         private void Run_Notice(string text)
+        {
+            if (noticeTimer <= 0f) ShowNotice(text);
+            else if (text != noticeText && !waiting.Contains(text)) waiting.Enqueue(text);
+        }
+
+        private void ShowNotice(string text)
         {
             noticeText = text;
             noticeTimer = noticeTime;
+            noticeAge = 0f;
         }
 
         private void LateUpdate()
@@ -157,6 +179,11 @@ namespace TesteFPS
             if (bag.gameObject.activeSelf != engrams > 0) bag.gameObject.SetActive(engrams > 0);
             if (engrams > 0) bagText.text = engrams.ToString();
 
+            int bodies = PowerupEffects.Instance.SpareBodies;
+            if (spare.gameObject.activeSelf != bodies > 0) spare.gameObject.SetActive(bodies > 0);
+            if (bodies > 0) spareText.text = bodies.ToString();
+            extraction.Show(ArenaDirector.Instance.Extraction);
+
             UpdateChips();
             Enemy boss = run.Boss;
             bool showBoss = boss != null && boss.IsAlive;
@@ -174,6 +201,8 @@ namespace TesteFPS
             }
 
             noticeTimer -= Time.deltaTime;
+            noticeAge += Time.deltaTime;
+            if (waiting.Count > 0 && (noticeTimer <= 0f || noticeAge > 1.4f)) ShowNotice(waiting.Dequeue()); // com fila, cada um fica menos tempo
             notice.Set(noticeTimer > 0f && !PlayerHealth.IsDead && !GameClock.IsStopped ? noticeText : "", style.Neutral, Mathf.Clamp01(noticeTimer * 3f));
         }
     }

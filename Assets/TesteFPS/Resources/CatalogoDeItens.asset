@@ -25,9 +25,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d28044cad5037f3439a4731c1bc3090e, type: 2}
   - {fileID: 11400000, guid: a7e0a0f12c567d4429cd86927e8d2d24, type: 2}
   - {fileID: 11400000, guid: 1b1782d53e78eda4bab6c023eaff8036, type: 2}
+  - {fileID: 11400000, guid: 038b57b172b468c4293bf76d41007fb7, type: 2}
+  - {fileID: 11400000, guid: f0a675f8ba9c5fa4da806e27a76b34f6, type: 2}
+  - {fileID: 11400000, guid: ddde0ad62dbc3ff4e8dfaf2dda443210, type: 2}
+  - {fileID: 11400000, guid: 8650a7ce5281b2e46a9d84e056498eef, type: 2}
+  - {fileID: 11400000, guid: 2969e162c93a1094aa9e87569ebbef6e, type: 2}
+  - {fileID: 11400000, guid: b74478747043aa341a9fc7f93aef61d2, type: 2}
+  - {fileID: 11400000, guid: 3d0a9dd11e4930449a5e35989ceac292, type: 2}
+  - {fileID: 11400000, guid: d34ac3c074c84d741a54431caa5306c4, type: 2}
   weapons:
   - {fileID: 11400000, guid: e2739c941564f384b8f136f2f90b72d0, type: 2}
   - {fileID: 11400000, guid: 08fff9f0f10393d428ca0ce118fe5ea1, type: 2}
   - {fileID: 11400000, guid: 76bed1eadb416274abd26b53962b0919, type: 2}
   - {fileID: 11400000, guid: 9b23921e3c5d56743a7e372248e818bc, type: 2}
+  - {fileID: 11400000, guid: 012334eb7d667114ca7704a47738d70f, type: 2}
+  - {fileID: 11400000, guid: 12c5436c23ac68c4a896a68a4b3ce014, type: 2}
+  - {fileID: 11400000, guid: 85e7a3f891dc3834bb78ec9d51cc827d, type: 2}
+  - {fileID: 11400000, guid: 3feffeb2623e2984e94ac651327db0c2, type: 2}
+  - {fileID: 11400000, guid: 01e94853047eb0941b8b02f32ac30b98, type: 2}
+  - {fileID: 11400000, guid: b1b37c545d642434084ba3c125ae7a90, type: 2}
+  - {fileID: 11400000, guid: 3e921e52b1bb5734aa3f0390951c9584, type: 2}
+  - {fileID: 11400000, guid: e6baea2558ba5084ea16ae80b4d5b68c, type: 2}
+  - {fileID: 11400000, guid: 024f2fdb2fe2f0244a86778bf13ee965, type: 2}
+  - {fileID: 11400000, guid: 91c7b1dcf6f25264f88663028548f5d5, type: 2}
+  - {fileID: 11400000, guid: fb23cc23f3645f64c82eeaae8986dbf9, type: 2}
+  - {fileID: 11400000, guid: 2c6dbb0823211fa468583b38b36474f9, type: 2}
   starter: {fileID: 11400000, guid: a732c5298563f3441ada1c9938dc6a79, type: 2}
