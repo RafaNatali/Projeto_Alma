@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace TesteFPS
@@ -8,19 +9,17 @@ namespace TesteFPS
     public class MainMenu : MonoBehaviour
     {
         [SerializeField] private AudioSource music;
-        [SerializeField] private Animator mecha;
 
-        [Header("Fundo: o mecha paira olhando a colônia")]
-        [Tooltip("Quanto ele sobe e desce (m) e quanto demora para ir e voltar (s).")]
-        [SerializeField] private float hoverHeight = 0.22f;
-        [SerializeField] private float hoverTime = 6f;
-        [Tooltip("Balanço para os lados (graus).")]
-        [SerializeField] private float hoverSway = 2.2f;
+        [Header("Fundo: a colônia da Lua numa TV antiga")]
         [SerializeField] private Transform view;
         [Tooltip("Onde a câmera fica na abertura. Depois ela anda até o lugar dela no menu.")]
         [SerializeField] private Transform titleView;
         [Tooltip("Quanto a câmera leva para ir da abertura ao menu (s).")]
         [SerializeField] private float viewTime = 2.2f;
+        [Tooltip("Filtro de TV de tubo, escuro e sem contraste, em cima da colônia.")]
+        [SerializeField] private Volume titleVolume;
+        [Tooltip("Quanto desse efeito continua no menu (0 a 1).")]
+        [SerializeField, Range(0f, 1f)] private float menuTube = 1f;
 
         [Header("Abertura")]
         [SerializeField] private Sprite logo;
@@ -43,8 +42,8 @@ namespace TesteFPS
         private CreditsPanel credits;
         private Button first, contractButton, baseButton, tutorialButton, settingsButton, creditsButton;
         private RectTransform canvas;
-        private Vector3 mechaHome, viewHome;
-        private Quaternion mechaHomeTurn, viewHomeTurn;
+        private Vector3 viewHome;
+        private Quaternion viewHomeTurn;
         private float viewStep = 1f; // 0 = abertura, 1 = menu
         private bool onTitle;
 
@@ -54,15 +53,13 @@ namespace TesteFPS
             kit.Input.SetGameplayEnabled(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            mechaHome = mecha.transform.parent.position;
-            mechaHomeTurn = mecha.transform.parent.rotation;
             viewHome = view.position;
             viewHomeTurn = view.rotation;
 
             canvas = kit.NewCanvas("Menu", 10);
             UIGrid.Create(canvas, HudStyle.Fade(kit.Style.Line, 0.22f));
             buttons = HudUI.NewRect("Botões", canvas, new Vector2(-560f, 0f));
-            HudUI.NewImage("Logo", buttons, logo, Color.white, new Vector2(470f, 298f), new Vector2(0f, 366f)).preserveAspect = true;
+            HudUI.NewImage("Logo", buttons, logo, Color.white, new Vector2(360f, 140f), new Vector2(-40f, 330f)).preserveAspect = true;
             HudUI.AddEdge(kit.NewText(buttons, "VERSÃO DE TESTE", new Vector2(1420f, 480f), 22, TextAnchor.MiddleRight), 1f);
             first = contractButton = Item("CONTRATO", 160f, () => OpenContracts(ReturnFromContracts), "Escolher o lugar, a duração e a ameaça da próxima missão.");
             baseButton = Item("BASE", 80f, OpenBase, "Trocar equipamento, abrir engramas, comprar melhorias e pagar a dívida.");
@@ -137,25 +134,19 @@ namespace TesteFPS
 
         private void Update()
         {
-            if (!baseScreen.ShowsShip) Hover();
+            if (!baseScreen.ShowsShip) MoveView();
             if (loading.gameObject.activeSelf) loading.text = "CARREGANDO" + new string('.', 1 + Mathf.FloorToInt(Time.unscaledTime * 3f) % 3);
             if (buttons.gameObject.activeSelf) ShowInfo();
             // Clicar no vazio tira a seleção; sem isto o teclado e o controle parariam de funcionar.
             if (!settings.IsOpen && EventSystem.current.currentSelectedGameObject == null && buttons.gameObject.activeSelf) MenuKit.Select(first);
         }
 
-        // Parado no ar: sobe e desce devagar, com um balanço leve. A câmera chega perto depois da abertura.
-        private void Hover()
+        // A câmera anda da abertura até o menu e fica balançando de leve.
+        private void MoveView()
         {
-            mecha.SetBool("Grounded", false);
-            mecha.SetBool("Hovering", true);
-            float angle = Time.time * Mathf.PI * 2f / hoverTime;
-            Vector3 position = mechaHome + Vector3.up * (Mathf.Sin(angle) * hoverHeight);
-            Quaternion sway = Quaternion.Euler(Mathf.Sin(angle * 0.7f) * hoverSway * 0.6f, Mathf.Sin(angle * 0.31f) * hoverSway, Mathf.Sin(angle * 0.53f) * hoverSway);
-            mecha.transform.parent.SetPositionAndRotation(position, mechaHomeTurn * sway);
-
             if (!onTitle) viewStep = Mathf.MoveTowards(viewStep, 1f, Time.deltaTime / viewTime);
             float eased = Mathf.SmoothStep(0f, 1f, viewStep);
+            titleVolume.weight = Mathf.Lerp(1f, menuTube, eased);
             Vector3 drift = new Vector3(Mathf.Sin(Time.time * 0.13f) * 0.12f, Mathf.Sin(Time.time * 0.17f) * 0.06f, 0f);
             view.SetPositionAndRotation(Vector3.Lerp(titleView.position, viewHome, eased) + drift, Quaternion.Slerp(titleView.rotation, viewHomeTurn, eased));
         }

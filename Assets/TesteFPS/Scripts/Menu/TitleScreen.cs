@@ -33,13 +33,13 @@ namespace TesteFPS
             // Sombra pintada entre o logo e a colônia, que continua aparecendo atrás.
             RawImage picture = HudUI.NewRect("Fundo", root).gameObject.AddComponent<RawImage>();
             picture.texture = backgroundPicture;
-            picture.color = new Color(1f, 1f, 1f, 0.55f);
+            picture.color = new Color(1f, 1f, 1f, 0.3f);
             screen.background = picture.rectTransform;
             screen.background.anchorMin = Vector2.zero;
             screen.background.anchorMax = Vector2.one;
             screen.background.sizeDelta = Vector2.zero;
 
-            HudUI.NewImage("Logo", root, logo, Color.white, new Vector2(1010f, 640f), new Vector2(0f, 90f)).preserveAspect = true;
+            HudUI.NewImage("Logo", root, logo, Color.white, new Vector2(620f, 242f), new Vector2(0f, 70f)).preserveAspect = true;
             screen.prompt = kit.NewText(root, "APERTE QUALQUER BOTÃO", new Vector2(0f, -350f), 30, TextAnchor.MiddleCenter);
             return screen;
         }

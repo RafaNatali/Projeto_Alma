@@ -63,13 +63,18 @@ namespace TesteFPS
         private Color homeAmbientLight;
         private float homeReflection;
 
-        private void Awake() => ship.SetActive(false);
+        private void Awake()
+        {
+            ship.SetActive(false);
+            mecha.gameObject.SetActive(false); // o mecha só aparece dentro da nave
+        }
 
         public void Show(bool show)
         {
             if (show == IsShown) return;
             IsShown = show;
             ship.SetActive(show);
+            mecha.gameObject.SetActive(show);
             foreach (GameObject item in outside) item.SetActive(!show);
             if (show) Enter();
             else Leave();

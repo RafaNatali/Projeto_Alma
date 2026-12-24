@@ -4,7 +4,7 @@ Modelos "Ross", "Richie" e "Robert", de joney_lol, via Poly Pizza, sob licença 
 Modelo "Gatelng Gun Turret", de Zsky, via Poly Pizza, sob licença CC BY 3.0, usado em armas e nos ícones delas. Peças separadas, remontadas, redimensionadas, simplificadas e recoloridas.
 Licença CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 
-Fontes: Antonio (Vernon Adams) e Saira (Omnibus-Type), licença SIL OFL 1.1. Subconjuntos e pesos ajustados
+Fontes: Antonio (Vernon Adams) e Saira (Omnibus-Type), licença SIL OFL 1.1. Pesos e medidas ajustados. Letras japonesas do logo: M PLUS 1 (The M+ FONTS Project Authors), licença SIL OFL 1.1
 
 DOMÍNIO PÚBLICO (CC0), COM AGRADECIMENTO
 Modelos, sons e interface: Kenney, kenney.nl

@@ -39,5 +39,9 @@ namespace TesteFPS
         [Tooltip("Desfoque nas bordas da tela.")]
         public ClampedFloatParameter defocus = new ClampedFloatParameter(0f, 0f, 1f);
         public ClampedFloatParameter grain = new ClampedFloatParameter(0f, 0f, 1f);
+
+        [Header("TV de tubo")]
+        [Tooltip("Imagem de televisão antiga: poucas linhas, vidro curvo, chiado e uma faixa que desce. Usado atrás do logo.")]
+        public ClampedFloatParameter tube = new ClampedFloatParameter(0f, 0f, 1f);
     }
 }

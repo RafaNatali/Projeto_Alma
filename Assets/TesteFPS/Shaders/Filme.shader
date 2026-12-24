@@ -17,6 +17,7 @@ Shader "Hidden/TesteFPS/Filme"
         half4 _LineColor;
         float4 _HaloData;   // força, limiar
         half4 _HaloTint;
+        float4 _TubeData;   // força, chiado, tempo
         float4 _LensData;   // separação de cores, desfoque, grão, quadro do grão
 
         float Hash(float2 p)
@@ -301,6 +302,72 @@ Shader "Hidden/TesteFPS/Filme"
                         total += weight;
                     }
                 return sum / total;
+            }
+            ENDHLSL
+        }
+
+        Pass // 9: TV de tubo
+        {
+            Name "Tubo"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+
+            half3 Line(float2 uv, float2 size)
+            {
+                // Uma linha da TV: pontos largos, borrados para os lados, com vermelho e azul fora do lugar.
+                float2 at = float2(uv.x, (floor(uv.y * size.y) + 0.5) / size.y);
+                float dot1 = 1 / size.x;
+                half3 sum = 0;
+                float total = 0;
+                for (int i = -3; i <= 3; i++)
+                {
+                    float w = exp(-i * i * 0.22);
+                    float2 p = at + float2(i * dot1, 0);
+                    sum += w * half3(Read(p + float2(dot1 * 1.6, 0)).r, Read(p).g, Read(p - float2(dot1 * 1.6, 0)).b);
+                    total += w;
+                }
+                return sum / total;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float power = _TubeData.x;
+                float live = _TubeData.y;
+                float time = _TubeData.z;
+                float frame = floor(time * 24);
+                half3 clean = Read(input.texcoord).rgb;
+
+                // Vidro curvo
+                float2 p = input.texcoord * 2 - 1;
+                p *= 1 + 0.055 * p.yx * p.yx;
+                float2 uv = p * 0.5 + 0.5;
+                float2 size = float2(560, 240); // pontos e linhas da TV
+
+                // Tremor de linha e a faixa que desce, puxando a imagem para o lado
+                float row = floor(uv.y * size.y);
+                float band = frac(uv.y + time * 0.09);
+                float pull = smoothstep(0.86, 0.97, band) * (1 - smoothstep(0.97, 1, band));
+                uv.x += live * ((Hash(float2(row, frame)) - 0.5) * 0.0022 + pull * (0.012 + 0.02 * (Hash(float2(row, frame + 7)) - 0.5)));
+
+                half3 color = Line(uv, size);
+                half3 shown = sqrt(max(color, 0));
+                half light = dot(shown, half3(0.3, 0.59, 0.11));
+                shown = lerp(shown, light * half3(0.62, 1.12, 0.95), 0.55); // fósforo esverdeado
+                shown = shown / (1 + shown * 0.75) * 0.9 + 0.012;                               // preto lavado, pouco contraste
+
+                float beam = abs(frac(uv.y * size.y) - 0.5) * 2;
+                shown *= lerp(1.25, 0.25, beam * beam);                      // linhas escuras entre uma e outra
+                int column = (int)fmod(input.texcoord.x * _ScreenParams.x / max(1, _ScreenParams.y / 1080), 3);
+                shown *= 0.8 + 0.5 * half3(column == 0, column == 1, column == 2); // grade de cor do tubo
+
+                shown += live * (Hash(float2(floor(uv.x * size.x), row) + frame * 3.7) - 0.5) * 0.055;
+                shown += pull * 0.03;
+                shown *= 1 + live * (Hash(float2(frame, 3)) - 0.5) * 0.04;
+                float2 border = smoothstep(1, 0.93, abs(p));
+                shown *= border.x * border.y * (1 - 0.35 * dot(p, p) * 0.5);
+                shown = max(shown, 0);
+                return half4(lerp(clean, shown * shown, power), 1);
             }
             ENDHLSL
         }

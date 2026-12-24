@@ -31,6 +31,7 @@ namespace TesteFPS
         private MistPass mist;
         private HalationPass halation;
         private LensPass lens;
+        private TubePass tube;
 
         private static readonly int BlitTexture = Shader.PropertyToID("_BlitTexture");
         private static readonly int BlitScaleBias = Shader.PropertyToID("_BlitScaleBias");
@@ -40,7 +41,8 @@ namespace TesteFPS
         private static readonly int HaloData = Shader.PropertyToID("_HaloData");
         private static readonly int HaloTint = Shader.PropertyToID("_HaloTint");
         private static readonly int LensData = Shader.PropertyToID("_LensData");
-        private const int MaskPass = 0, OutlineShaderPass = 1, BrightPass = 2, BlurXPass = 3, BlurYPass = 4, HaloPass = 5, LensShaderPass = 6, MistShaderPass = 7, MistBlendPass = 8;
+        private static readonly int TubeData = Shader.PropertyToID("_TubeData");
+        private const int MaskPass = 0, OutlineShaderPass = 1, BrightPass = 2, BlurXPass = 3, BlurYPass = 4, HaloPass = 5, LensShaderPass = 6, MistShaderPass = 7, MistBlendPass = 8, TubeShaderPass = 9;
         private static readonly int MistData = Shader.PropertyToID("_MistData");
         private static readonly int MistColor = Shader.PropertyToID("_MistColor");
 
@@ -53,6 +55,7 @@ namespace TesteFPS
             mist = new MistPass(material) { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
             halation = new HalationPass(material) { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
             lens = new LensPass(material) { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true };
+            tube = new TubePass(material) { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true };
         }
 
         protected override void Dispose(bool disposing) => CoreUtils.Destroy(material);
@@ -86,6 +89,11 @@ namespace TesteFPS
             {
                 lens.look = look;
                 renderer.EnqueuePass(lens);
+            }
+            if (look.tube.value > 0f)
+            {
+                tube.look = look;
+                renderer.EnqueuePass(tube);
             }
         }
 
@@ -251,6 +259,29 @@ namespace TesteFPS
                 copy.clearBuffer = false;
                 TextureHandle target = graph.CreateTexture(copy);
                 AddScreenPass(graph, "Filme: lente e grao", material, LensShaderPass, source, target);
+                resources.cameraColor = target;
+            }
+        }
+
+        private class TubePass : ScriptableRenderPass
+        {
+            public FilmLook look;
+            private readonly Material material;
+            public TubePass(Material material) => this.material = material;
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
+            {
+                UniversalResourceData resources = frame.Get<UniversalResourceData>();
+                if (resources.isActiveTargetBackBuffer) return;
+                // O chiado e o tremor seguem a opção de grão: quem desliga fica só com as linhas e o vidro.
+                material.SetVector(TubeData, new Vector4(look.tube.value, LensStrength, Time.unscaledTime % 600f, 0f));
+
+                TextureHandle source = resources.activeColorTexture;
+                TextureDesc copy = graph.GetTextureDesc(source);
+                copy.name = "_Tubo";
+                copy.clearBuffer = false;
+                TextureHandle target = graph.CreateTexture(copy);
+                AddScreenPass(graph, "Filme: TV de tubo", material, TubeShaderPass, source, target);
                 resources.cameraColor = target;
             }
         }
