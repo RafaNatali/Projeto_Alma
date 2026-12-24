@@ -12373,6 +12373,8 @@ GameObject:
   - component: {fileID: 1447898712}
   - component: {fileID: 1447898711}
   - component: {fileID: 1447898720}
+  - component: {fileID: 1447898722}
+  - component: {fileID: 1447898721}
   m_Layer: 0
   m_Name: Contrato
   m_TagString: Untagged
@@ -12696,6 +12698,10 @@ MonoBehaviour:
   progress: {fileID: 1447898716}
   repairIcon: {fileID: 21300000, guid: 33e344d76e7456a49b1fe53091318292, type: 3}
   neferiumIcon: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
+  depositIcons:
+  - {fileID: 21300000, guid: 3103dc52b7f892c43a10568ad4a79d3e, type: 3}
+  - {fileID: 21300000, guid: 011e0310b51c14a46a77244dbd24b564, type: 3}
+  - {fileID: 21300000, guid: 95d8fa7bab47dcd49915026478ba02b8, type: 3}
   lockTime: 0.35
   repairAmount: 50
 --- !u!114 &1447898716
@@ -12750,6 +12756,7 @@ MonoBehaviour:
   moduleByChoice: 3
   overloadPerLevel: 0.02
   seed: 0
+  magnetEvery: 45
 --- !u!114 &1447898717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12851,6 +12858,135 @@ MonoBehaviour:
   - {fileID: 1875094499441597599, guid: 53c636a44e32414418e944ae90817e9d, type: 3}
   - {fileID: 4596851362832163947, guid: cbbb700afc73bca47994295fb8abb7e7, type: 3}
   - {fileID: 3555297634724881315, guid: bcb7636f41c51a24781e10acffdada95, type: 3}
+--- !u!114 &1447898721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447898710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 843cbb893c88e154fa45c6318eef1697, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.ArenaDirector
+  music: {fileID: 1447898711}
+  souls: {fileID: 1447898717}
+  worldMask:
+    serializedVersion: 2
+    m_Bits: 65
+  halfSize: 95
+  containerPrefab: {fileID: 2140673788781805552, guid: cef9ae7a2f7b00b44820eb99d1318925, type: 3}
+  depositPrefab: {fileID: 267366135902665693, guid: 70799562e17dd0049af841d7bba0637f, type: 3}
+  magnetPrefab: {fileID: 6360989096770150459, guid: 6d47cbbafb24dee459b33351807b001c, type: 3}
+  terminalPrefab: {fileID: 6070748209495279640, guid: 6ccfd3c6408c5e847bf40ad7b8db95cc, type: 3}
+  extractionPrefab: {fileID: 2641545651269347543, guid: 8dee18088ecf8014d856df21d2d4821c, type: 3}
+  silhouettePrefab: {fileID: 112758043741203565, guid: 8e48c114e466f0746b5b532e045e5cf6, type: 3}
+  containerReturn: 20
+  finalContainerEvery: 45
+  extractionWarning: 15
+  extractionOpen: 60
+  silhouetteTime: 5
+  sun: {fileID: 410087040}
+  darkSun: {r: 0.62, g: 0.5, b: 0.85, a: 1}
+  darkIntensity: 0.55
+  darkenTime: 12
+--- !u!114 &1447898722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447898710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d2cda9496f02d744bcab63c60561115, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.PowerupEffects
+  progress: {fileID: 1447898716}
+  souls: {fileID: 1447898717}
+  prefab: {fileID: 1160461662254617345, guid: 24498396c129e574d972a0b9614b928a, type: 3}
+  infos:
+  - kind: 0
+    rarity: 0
+    title: REPARO
+    icon: {fileID: 21300000, guid: 33e344d76e7456a49b1fe53091318292, type: 3}
+    duration: 0
+    amount: 25
+  - kind: 1
+    rarity: 0
+    title: "C\xC9LULA"
+    icon: {fileID: 21300000, guid: 833e64db34f8bf14cbec1249e6daa957, type: 3}
+    duration: 0
+    amount: 0
+  - kind: 2
+    rarity: 0
+    title: FRAGMENTO
+    icon: {fileID: 21300000, guid: 3a33beb6309cbc4469c6036fa320e168, type: 3}
+    duration: 0
+    amount: 15
+  - kind: 3
+    rarity: 1
+    title: DISSIPADOR
+    icon: {fileID: 21300000, guid: d080fe0a3d31ef14a9a0b24cb25749e6, type: 3}
+    duration: 10
+    amount: 0
+  - kind: 4
+    rarity: 1
+    title: "PROPULS\xC3O LIVRE"
+    icon: {fileID: 21300000, guid: e3f42a450e4542c4da497520bd0e4a33, type: 3}
+    duration: 8
+    amount: 0
+  - kind: 5
+    rarity: 1
+    title: CARGA PERFURANTE
+    icon: {fileID: 21300000, guid: 75da312ebcb08e646846bccbfd889506, type: 3}
+    duration: 10
+    amount: 0
+  - kind: 6
+    rarity: 2
+    title: "SUC\xC7\xC3O"
+    icon: {fileID: 21300000, guid: 03e385d504e41e2498ed30a1090da00f, type: 3}
+    duration: 0
+    amount: 0
+  - kind: 7
+    rarity: 2
+    title: "INTERFER\xCANCIA"
+    icon: {fileID: 21300000, guid: e10062420e649e74584c0c20af292e7d, type: 3}
+    duration: 6
+    amount: 0
+  - kind: 8
+    rarity: 2
+    title: PLACA EXTRA
+    icon: {fileID: 21300000, guid: 011e0310b51c14a46a77244dbd24b564, type: 3}
+    duration: 20
+    amount: 60
+  - kind: 9
+    rarity: 3
+    title: PULSO ORBITAL
+    icon: {fileID: 21300000, guid: 18bf3633cf6ccd44ca8dde1cfbc25df5, type: 3}
+    duration: 0
+    amount: 1000
+  - kind: 10
+    rarity: 3
+    title: SINCRONIA
+    icon: {fileID: 21300000, guid: fdd4762f3b3cb5f46a5a0c2a5bd4402e, type: 3}
+    duration: 8
+    amount: 0
+  - kind: 11
+    rarity: 3
+    title: BLINDAGEM DE FASE
+    icon: {fileID: 21300000, guid: 85b416e3776f1244b8e35cfaba2d046f, type: 3}
+    duration: 6
+    amount: 0
+  weights:
+  - 62
+  - 25
+  - 10
+  - 3
+  dropChance: 0.002
+  maxActive: 3
+  orbitalRadius: 40
 --- !u!1 &1471940032
 GameObject:
   m_ObjectHideFlags: 0

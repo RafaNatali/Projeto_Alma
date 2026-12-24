@@ -20,6 +20,18 @@ namespace TesteFPS
         private float noticeTimer;
         private float shownNeferium, pop, bossShown = 1f;
 
+        // Powerup ativo: ícone, nome e barra do tempo que falta.
+        private class Chip
+        {
+            public RectTransform root;
+            public Image icon, fill;
+            public Text title;
+        }
+        private readonly Chip[] chips = new Chip[3];
+        private RectTransform placeRoot;
+        private Text placeName;
+        private Image placeFill;
+
         private void Start()
         {
             run = RunController.Instance;
@@ -56,6 +68,12 @@ namespace TesteFPS
             bossTrail = HudUI.NewFill(slot, style.Neutral);
             bossFill = HudUI.NewFill(slot, style.EnemyHealth);
 
+            for (int i = 0; i < chips.Length; i++) chips[i] = NewChip(root, new Vector2(130f, 120f - i * 52f));
+            placeRoot = HudUI.NewImage("Lugar", root, null, style.Plate, new Vector2(360f, 46f), new Vector2(0f, -250f)).rectTransform;
+            placeName = HudUI.NewText(placeRoot, style.Bold, "", new Vector2(0f, 8f), style.SmallText, TextAnchor.MiddleCenter, style.Neutral);
+            RectTransform placeSlot = HudUI.NewImage("Progresso", placeRoot, null, style.Track, new Vector2(336f, 8f), new Vector2(0f, -14f)).rectTransform;
+            placeFill = HudUI.NewFill(placeSlot, style.Neutral);
+
             notice = new HudLabel("Aviso do contrato", root, style, new Vector2(0f, 330f), 28, true);
             run.OnNotice += Run_Notice;
             Run_Notice(run.Title);
@@ -64,6 +82,40 @@ namespace TesteFPS
         private void OnDestroy()
         {
             if (run != null) run.OnNotice -= Run_Notice;
+        }
+
+        private Chip NewChip(RectTransform root, Vector2 position)
+        {
+            Chip chip = new Chip { root = HudUI.NewImage("Powerup", root, null, style.Plate, new Vector2(210f, 44f), position).rectTransform };
+            chip.root.anchorMin = chip.root.anchorMax = new Vector2(0f, 0.5f); // preso na borda esquerda, em qualquer proporção de tela
+            chip.root.anchoredPosition = position;
+            chip.icon = HudUI.NewImage("Ícone", chip.root, null, style.Neutral, Vector2.one * 30f, new Vector2(-84f, 0f));
+            chip.icon.preserveAspect = true;
+            chip.title = HudUI.NewText(chip.root, style.Bold, "", new Vector2(-62f, 6f), style.SmallText, TextAnchor.MiddleLeft, style.Neutral);
+            RectTransform slot = HudUI.NewImage("Tempo", chip.root, null, style.Track, new Vector2(156f, 5f), new Vector2(17f, -14f)).rectTransform;
+            chip.fill = HudUI.NewFill(slot, style.Neutral);
+            chip.root.gameObject.SetActive(false);
+            return chip;
+        }
+
+        private void UpdateChips()
+        {
+            for (int i = 0; i < chips.Length; i++)
+            {
+                PowerupEffects.Active item = i < PowerupEffects.Instance.Current.Count ? PowerupEffects.Instance.Current[i] : null;
+                if (chips[i].root.gameObject.activeSelf != (item != null)) chips[i].root.gameObject.SetActive(item != null);
+                if (item == null) continue;
+                chips[i].icon.sprite = item.info.icon;
+                chips[i].title.text = item.info.title;
+                chips[i].fill.rectTransform.anchorMax = new Vector2(item.left / item.info.duration, 1f);
+                chips[i].fill.color = item.left < 2f ? style.Attention : style.Neutral;
+            }
+
+            ArenaPlace place = ArenaDirector.Instance.Inside;
+            if (placeRoot.gameObject.activeSelf != (place != null)) placeRoot.gameObject.SetActive(place != null);
+            if (place == null) return;
+            placeName.text = place.Title;
+            placeFill.rectTransform.anchorMax = new Vector2(place.Progress, 1f);
         }
 
         private void Run_Notice(string text)
@@ -92,6 +144,7 @@ namespace TesteFPS
             counter.localScale = Vector3.one * (1f + pop * 0.08f);
             neferium.text = Mathf.FloorToInt(shownNeferium).ToString();
 
+            UpdateChips();
             Enemy boss = run.Boss;
             bool showBoss = boss != null && boss.IsAlive;
             if (bossRoot.gameObject.activeSelf != showBoss)

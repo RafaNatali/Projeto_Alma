@@ -78,6 +78,28 @@ namespace TesteFPS
         public Siege[] sieges;
         public Boss[] bosses;
 
+        [Serializable]
+        public class Extraction
+        {
+            public float time;
+            [Tooltip("Parte do pagamento do contrato.")]
+            [Range(0f, 1f)] public float pay = 0.25f;
+        }
+
+        [Header("Arena")]
+        [Tooltip("Contêineres espalhados. 0 = nenhum.")]
+        public int containers;
+        [Tooltip("Quando cada lugar aparece (s).")]
+        public float[] depositTimes = { };
+        public float[] magnetTimes = { };
+        public float[] terminalTimes = { };
+        [Tooltip("Janelas para sair antes do fim.")]
+        public Extraction[] extractions = { };
+        [Tooltip("A Sombra observa de longe (s). 0 = não acontece.")]
+        public float silhouetteTime;
+        [Tooltip("O céu escurece (s). 0 = não acontece.")]
+        public float darkenTime;
+
         [Header("Quantidade")]
         [Tooltip("Teto de inimigos vivos.")]
         public int maxAlive = 120;

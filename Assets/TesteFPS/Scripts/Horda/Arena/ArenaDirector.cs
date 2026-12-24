@@ -1,0 +1,277 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TesteFPS
+{
+    // Cuida do que aparece no mapa durante o contrato: contêineres, lugares, janelas de extração e os dois momentos estranhos da Sombra.
+    public class ArenaDirector : MonoBehaviour
+    {
+        public static ArenaDirector Instance { get; private set; }
+
+        [SerializeField] private RunMusic music;
+        [SerializeField] private SoulOrbs souls;
+        [SerializeField] private LayerMask worldMask = 65; // Default + Ground
+        [Tooltip("Metade do lado da área onde as coisas aparecem (m).")]
+        [SerializeField] private float halfSize = 95f;
+
+        [Header("Modelos")]
+        [SerializeField] private SupplyContainer containerPrefab;
+        [SerializeField] private ArenaPlace depositPrefab;
+        [SerializeField] private ArenaPlace magnetPrefab;
+        [SerializeField] private ArenaPlace terminalPrefab;
+        [SerializeField] private ArenaPlace extractionPrefab;
+        [Tooltip("A Sombra só olhando, sem lutar.")]
+        [SerializeField] private GameObject silhouettePrefab;
+
+        [Header("Tempos (s)")]
+        [Tooltip("Um contêiner quebrado volta em outro lugar depois disto.")]
+        [SerializeField] private float containerReturn = 20f;
+        [Tooltip("Na luta final aparece um a cada tanto.")]
+        [SerializeField] private float finalContainerEvery = 45f;
+        [SerializeField] private float extractionWarning = 15f;
+        [SerializeField] private float extractionOpen = 60f;
+        [SerializeField] private float silhouetteTime = 5f;
+
+        [Header("Céu da Sombra")]
+        [SerializeField] private Light sun;
+        [SerializeField] private Color darkSun = new Color(0.62f, 0.5f, 0.85f);
+        [SerializeField, Range(0f, 1f)] private float darkIntensity = 0.55f;
+        [SerializeField] private float darkenTime = 12f;
+
+        public List<ArenaPlace> Places { get; } = new List<ArenaPlace>();
+        public ArenaPlace Inside => Places.Find(place => place.PlayerInside); // onde o jogador está agora
+
+        private RunController run;
+        private RunDefinition contract;
+        private int nextDeposit, nextMagnet, nextTerminal, nextWindow;
+        private bool warned, sawSilhouette, darkened;
+        private ArenaPlace extraction;
+        private float finalTimer;
+
+        private void Awake() => Instance = this;
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void Start()
+        {
+            run = RunController.Instance;
+            contract = run.Definition;
+            for (int i = 0; i < contract.containers; i++) SpawnContainer(12f);
+        }
+
+        private void Update()
+        {
+            if (run.Current != RunController.State.EmCombate) return;
+            float time = run.Elapsed;
+            if (run.IsFinalBoss)
+            {
+                UpdateFinalFight();
+                return;
+            }
+            if (IsDue(contract.depositTimes, ref nextDeposit, time)) AddPlace(depositPrefab, "JAZIDA DE NEFERIUM LOCALIZADA");
+            if (IsDue(contract.magnetTimes, ref nextMagnet, time)) AddPlace(magnetPrefab, null);
+            if (IsDue(contract.terminalTimes, ref nextTerminal, time)) AddPlace(terminalPrefab, "TERMINAL DE RISCO ATIVO");
+            UpdateExtraction(time);
+
+            if (!sawSilhouette && contract.silhouetteTime > 0f && time >= contract.silhouetteTime)
+            {
+                sawSilhouette = true;
+                StartCoroutine(ShowSilhouette());
+            }
+            if (!darkened && contract.darkenTime > 0f && time >= contract.darkenTime)
+            {
+                darkened = true;
+                StartCoroutine(Darken());
+            }
+        }
+
+        private static bool IsDue(float[] times, ref int next, float time)
+        {
+            if (next >= times.Length || time < times[next]) return false;
+            next++;
+            return true;
+        }
+
+        // ---- Contêineres ----
+
+        public void ContainerBroken()
+        {
+            if (!run.IsFinalBoss) StartCoroutine(ReturnContainer());
+        }
+
+        private IEnumerator ReturnContainer()
+        {
+            yield return new WaitForSeconds(containerReturn);
+            if (!run.IsFinalBoss) SpawnContainer(35f);
+        }
+
+        private void SpawnContainer(float awayFromPlayer)
+        {
+            if (FindSpot(awayFromPlayer, 2f, out Vector3 point)) Instantiate(containerPrefab, point, Quaternion.Euler(0f, Random.value * 360f, 0f));
+        }
+
+        // Socorro: na luta final o mapa se esvazia e só vem um contêiner de tempos em tempos.
+        private void UpdateFinalFight()
+        {
+            for (int i = Places.Count - 1; i >= 0; i--) RemovePlace(Places[i]);
+            if (contract.containers == 0) return;
+            finalTimer += Time.deltaTime;
+            if (finalTimer < finalContainerEvery) return;
+            finalTimer = 0f;
+            SpawnContainer(15f);
+        }
+
+        // ---- Lugares ----
+
+        private ArenaPlace AddPlace(ArenaPlace prefab, string notice)
+        {
+            if (!FindSpot(25f, 5f, out Vector3 point)) return null;
+            ArenaPlace place = Instantiate(prefab, point, Quaternion.identity);
+            place.OnFilled += Place_Filled;
+            Places.Add(place);
+            if (notice != null) run.Notify(notice);
+            return place;
+        }
+
+        private void RemovePlace(ArenaPlace place)
+        {
+            Places.Remove(place);
+            Destroy(place.gameObject);
+        }
+
+        private void Place_Filled(ArenaPlace place)
+        {
+            HordeSounds.Instance.engramCollected.Play();
+            switch (place.Kind)
+            {
+                case PlaceKind.Jazida:
+                    run.Progress.AddDeposit();
+                    break;
+                case PlaceKind.Coletor:
+                    souls.PullNow();
+                    HordeVfx.Play(HordeVfx.Instance.vortex, place.transform.position + Vector3.up * 0.3f, 2f, 1f);
+                    run.Notify("CAMPO MAGNÉTICO LIBERADO");
+                    break;
+                case PlaceKind.Terminal:
+                    run.Waves.RateScale += 0.25f;
+                    run.Progress.NeferiumScale += 0.25f;
+                    run.Notify("RISCO AUMENTADO: +25% DE INIMIGOS E DE NEFERIUM");
+                    break;
+                case PlaceKind.Extracao:
+                    run.ExtractEarly(place.Pay);
+                    break;
+            }
+            RemovePlace(place);
+        }
+
+        // ---- Extração antecipada ----
+
+        private void UpdateExtraction(float time)
+        {
+            if (extraction != null)
+            {
+                bool closed = extraction.TimeLeft <= 0f && !extraction.PlayerInside; // quem já está dentro termina
+                if (!closed) return;
+                RemovePlace(extraction);
+                extraction = null;
+                run.Notify("JANELA DE EXTRAÇÃO FECHADA");
+                return;
+            }
+            if (nextWindow >= contract.extractions.Length) return;
+            RunDefinition.Extraction window = contract.extractions[nextWindow];
+            if (!warned && time >= window.time - extractionWarning)
+            {
+                warned = true;
+                bool last = nextWindow == contract.extractions.Length - 1;
+                run.Notify(last ? "ÚLTIMA EXTRAÇÃO EM 15 s. DEPOIS DELA, SÓ VENCENDO" : "EXTRAÇÃO DISPONÍVEL EM 15 s");
+            }
+            if (time < window.time) return;
+            float left = window.time + extractionOpen - time;
+            if (left > 0f && run.Boss != null) return; // com chefe na arena ela não abre
+            nextWindow++;
+            warned = false;
+            if (left <= 0f) return;
+            extraction = AddPlace(extractionPrefab, "EXTRAÇÃO ABERTA: " + Mathf.RoundToInt(window.pay * 100f) + "% DO PAGAMENTO");
+            if (extraction == null) return;
+            extraction.Pay = window.pay;
+            extraction.TimeLeft = left;
+        }
+
+        // ---- A Sombra observa ----
+
+        private IEnumerator ShowSilhouette()
+        {
+            Transform view = Camera.main.transform;
+            Vector3 player = Player.Instance.transform.position;
+            Vector3 best = Vector3.zero;
+            float bestHeight = 4f; // mais baixo que isto não chama atenção
+            // O ponto mais alto à frente do jogador.
+            for (int i = 0; i < 900; i++)
+            {
+                // Primeiro só à frente; se não houver nada alto ali, abre a busca para os lados.
+                if (i >= 300 && best != Vector3.zero) break;
+                float spread = i < 300 ? 28f : i < 600 ? 70f : 180f;
+                Vector3 direction = Quaternion.Euler(0f, view.eulerAngles.y + Random.Range(-spread, spread), 0f) * Vector3.forward;
+                Vector3 from = player + direction * Random.Range(30f, 75f) + Vector3.up * 80f;
+                if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 100f, worldMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.9f || hit.point.y < bestHeight) continue;
+                bestHeight = hit.point.y;
+                best = hit.point;
+            }
+            music.Silence(silhouetteTime);
+            if (best == Vector3.zero) yield break; // sem nada alto à vista: só o silêncio
+            Vector3 toPlayer = player - best;
+            toPlayer.y = 0f;
+            GameObject shadow = Instantiate(silhouettePrefab, best, Quaternion.LookRotation(toPlayer));
+            yield return new WaitForSeconds(silhouetteTime);
+            HordeVfx.Play(HordeVfx.Instance.shadowBorn, best + Vector3.up * 3f, 2f, 1.4f);
+            HordeSounds.Instance.shadowArrives.Play(best);
+            Destroy(shadow);
+        }
+
+        private IEnumerator Darken()
+        {
+            Color color = sun.color;
+            float intensity = sun.intensity, ambient = RenderSettings.ambientIntensity;
+            Material sky = RenderSettings.skybox != null ? new Material(RenderSettings.skybox) : null; // cópia: não muda o arquivo do projeto
+            float exposure = sky != null && sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : -1f;
+            Color fog = RenderSettings.fogColor;
+            Color tint = exposure > 0f ? sky.GetColor("_Tint") : Color.white;
+            if (exposure > 0f) RenderSettings.skybox = sky;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / darkenTime)
+            {
+                sun.color = Color.Lerp(color, darkSun, t);
+                sun.intensity = Mathf.Lerp(intensity, intensity * darkIntensity, t);
+                RenderSettings.ambientIntensity = Mathf.Lerp(ambient, ambient * darkIntensity, t);
+                RenderSettings.fogColor = Color.Lerp(fog, fog * darkSun * darkIntensity, t);
+                if (exposure > 0f)
+                {
+                    sky.SetFloat("_Exposure", Mathf.Lerp(exposure, exposure * darkIntensity * 0.7f, t));
+                    sky.SetColor("_Tint", Color.Lerp(tint, tint * darkSun, t));
+                }
+                yield return null;
+            }
+        }
+
+        // Lugar livre no chão, longe do jogador e dos outros.
+        private bool FindSpot(float awayFromPlayer, float clearRadius, out Vector3 point)
+        {
+            Vector3 player = Player.Instance.transform.position;
+            for (int i = 0; i < 60; i++)
+            {
+                point = new Vector3(Random.Range(-halfSize, halfSize), 0f, Random.Range(-halfSize, halfSize));
+                if ((point - player).sqrMagnitude < awayFromPlayer * awayFromPlayer) continue;
+                if (Physics.CheckSphere(point + Vector3.up * (clearRadius + 0.5f), clearRadius, worldMask, QueryTriggerInteraction.Ignore)) continue;
+                bool taken = false;
+                foreach (ArenaPlace place in Places) if ((place.transform.position - point).sqrMagnitude < 400f) taken = true;
+                foreach (SupplyContainer other in SupplyContainer.All) if ((other.transform.position - point).sqrMagnitude < 400f) taken = true;
+                if (!taken) return true;
+            }
+            point = Vector3.zero;
+            return false;
+        }
+    }
+}

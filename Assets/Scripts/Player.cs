@@ -24,6 +24,7 @@
         public float MaxSpeed => maxSpeed * SpeedScale;
         public bool IsGrounded => isGrounded;
         public bool IsHovering => isHovering;
+        public void RefillFuel() => currentFuel = maxFuel * FuelScale;
         public float FuelNormalized => maxFuel > 0f ? currentFuel / (maxFuel * FuelScale) : 0f;
 
         [Header("Componentes")]

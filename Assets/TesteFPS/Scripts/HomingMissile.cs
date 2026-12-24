@@ -71,6 +71,7 @@ namespace TesteFPS
                 if (distance > blastRadius * RunStats.BlastRadius) continue;
                 enemy.TakeDamage(enemy == target ? damage : damage * 0.5f, point, DamageSource.Missil);
             }
+            SupplyContainer.Blast(point, blastRadius * RunStats.BlastRadius);
             assets.Release(assets.missile.gameObject, gameObject);
         }
     }

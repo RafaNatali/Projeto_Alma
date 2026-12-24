@@ -181,6 +181,34 @@ MonoBehaviour:
     health: 58500
     bigCrate: 0
     opensModuleSlot: 0
+  containers: 8
+  depositTimes:
+  - 120
+  - 300
+  - 480
+  - 660
+  - 840
+  magnetTimes:
+  - 150
+  - 390
+  - 630
+  - 870
+  terminalTimes:
+  - 300
+  - 720
+  extractions:
+  - time: 420
+    pay: 0.25
+  - time: 600
+    pay: 0.25
+  - time: 750
+    pay: 0.5
+  - time: 915
+    pay: 0.6
+  - time: 1095
+    pay: 0.75
+  silhouetteTime: 615
+  darkenTime: 900
   maxAlive: 300
   minAliveByMinute:
     serializedVersion: 2

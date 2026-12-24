@@ -23,6 +23,9 @@ namespace TesteFPS
         public float Normalized => Mathf.Clamp01(health / MaxHealth);
         public float Current => Mathf.Max(0f, health);
 
+        public float Shield { get; set; }    // powerup Placa extra: absorve antes da vida
+        public bool IsPhased { get; set; }   // powerup Blindagem de fase: nada acerta
+
         private const float ContactGap = 0.35f; // s
         private float health;
         private float lastContactTime = float.NegativeInfinity;
@@ -66,8 +69,10 @@ namespace TesteFPS
 
         public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
-            if (IsDead || RunController.IsSafe) return;
-            health -= amount;
+            if (IsDead || IsPhased || RunController.IsSafe) return;
+            float absorbed = Mathf.Min(Shield, amount);
+            Shield -= absorbed;
+            health -= amount - absorbed;
             lastHitTime = Time.time;
             TesteAssets.Instance.PlayImportant(TesteAssets.Instance.playerHurt, 0.6f);
             CameraFeel.Instance.Shake(0.6f);

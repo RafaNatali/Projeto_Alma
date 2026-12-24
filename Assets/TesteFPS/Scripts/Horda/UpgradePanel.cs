@@ -20,6 +20,8 @@ namespace TesteFPS
         [SerializeField] private RunProgress progress;
         [SerializeField] private Sprite repairIcon;
         [SerializeField] private Sprite neferiumIcon;
+        [Tooltip("Dano, vida e sorte.")]
+        [SerializeField] private Sprite[] depositIcons;
         [Tooltip("Tempo travado ao abrir, para o tiro em andamento não escolher sozinho (s).")]
         [SerializeField] private float lockTime = 0.35f;
         [SerializeField] private float repairAmount = 50f;
@@ -29,7 +31,9 @@ namespace TesteFPS
         private RectTransform canvas;
         private CanvasGroup group;
         private Text header;
-        private Button reroll;
+        private Button reroll, ban;
+        private bool banning;    // a próxima carta clicada será banida
+        private bool isDeposit;  // as cartas são os três bônus da jazida
         private readonly Card[] cards = new Card[3];
         private List<UpgradeCard> options;
         private float locked;
@@ -44,7 +48,8 @@ namespace TesteFPS
             kit.NewShade(canvas, 0.6f);
             header = kit.NewText(canvas, "", new Vector2(0f, 350f), 44, TextAnchor.MiddleCenter, true);
             for (int i = 0; i < cards.Length; i++) cards[i] = NewCard(i);
-            reroll = kit.NewButton(canvas, "TROCAR CARTAS", new Vector2(0f, -350f), new Vector2(420f, 64f), Reroll);
+            reroll = kit.NewButton(canvas, "TROCAR CARTAS", new Vector2(-225f, -350f), new Vector2(420f, 64f), Reroll);
+            ban = kit.NewButton(canvas, "BANIR UMA CARTA", new Vector2(225f, -350f), new Vector2(420f, 64f), ToggleBan);
             canvas.gameObject.SetActive(false);
         }
 
@@ -82,7 +87,7 @@ namespace TesteFPS
             RunController run = RunController.Instance;
             if (!open)
             {
-                if (progress.PendingChoices > 0 && !PauseMenu.IsPaused && !PlayerHealth.IsDead && run.Current == RunController.State.EmCombate) Open();
+                if (progress.PendingChoices + progress.PendingDeposits > 0 && !PauseMenu.IsPaused && !PlayerHealth.IsDead && run.Current == RunController.State.EmCombate) Open();
                 return;
             }
 
@@ -111,7 +116,7 @@ namespace TesteFPS
             open = true;
             GameClock.Stop(this);
             canvas.gameObject.SetActive(true);
-            if (!progress.NextIsCrate)
+            if (!progress.NextIsCrate && progress.PendingChoices > 0)
             {
                 HordeSounds.Instance.levelUp.Play();
                 HordeVfx.Play(HordeVfx.Instance.levelUp, Player.Instance.transform.position + Vector3.up * 0.2f, 1f, 1f, Player.Instance.transform);
@@ -121,6 +126,13 @@ namespace TesteFPS
 
         private void Deal()
         {
+            banning = false;
+            isDeposit = progress.PendingChoices == 0;
+            if (isDeposit)
+            {
+                DealDeposit();
+                return;
+            }
             header.text = progress.NextIsCrate ? "CAIXA DE CAMPO RECUPERADA" : "NÍVEL " + (progress.Level - progress.PendingChoices + 1);
             options = progress.Draw();
             bool maxed = options.Count == 0;
@@ -130,10 +142,46 @@ namespace TesteFPS
                 bool used = maxed ? i < 2 : i < options.Count;
                 card.button.gameObject.SetActive(used);
                 if (!used) continue;
+                Place(card, i, maxed ? 2 : options.Count);
                 if (maxed) FillSpare(card, i);
                 else Fill(card, options[i]);
             }
-            reroll.gameObject.SetActive(rerolls > 0 && !maxed);
+            bool canChange = !maxed && !options[0].evolution;
+            bool showReroll = canChange && rerolls > 0, showBan = canChange && progress.CanBan;
+            reroll.gameObject.SetActive(showReroll);
+            ban.gameObject.SetActive(showBan);
+            // Sozinho, o botão vai para o centro.
+            ((RectTransform)reroll.transform).anchoredPosition = new Vector2(showBan ? -225f : 0f, -350f);
+            ((RectTransform)ban.transform).anchoredPosition = new Vector2(showReroll ? 225f : 0f, -350f);
+            Lock();
+        }
+
+        private void DealDeposit()
+        {
+            header.text = "JAZIDA EXTRAÍDA";
+            for (int i = 0; i < cards.Length; i++)
+            {
+                Card card = cards[i];
+                card.button.gameObject.SetActive(true);
+                Place(card, i, cards.Length);
+                SetRarity(card, kit.Style.Label, 0);
+                card.icon.sprite = depositIcons[i];
+                card.level.text = "";
+                card.title.text = i == 0 ? "FORÇA" : i == 1 ? "ESTRUTURA" : "SORTE";
+                card.description.text = i == 0 ? "Todas as armas causam mais dano." : i == 1 ? "Mais vida, e conserta o mesmo tanto agora." : "Cartas raras aparecem mais.";
+                card.values.text = i == 0 ? "Dano  +8%" : i == 1 ? "Vida  +15" : "Sorte  +10%";
+            }
+            reroll.gameObject.SetActive(false);
+            ban.gameObject.SetActive(false);
+            Lock();
+        }
+
+        // Uma, duas ou três cartas, sempre centralizadas.
+        private static void Place(Card card, int index, int count) =>
+            ((RectTransform)card.button.transform).anchoredPosition = new Vector2((index - (count - 1) * 0.5f) * (CardSize.x + 36f), 0f);
+
+        private void Lock()
+        {
             locked = lockTime;
             group.interactable = false;
             MenuKit.Select(null);
@@ -183,6 +231,13 @@ namespace TesteFPS
             card.values.text = index == 0 ? "Vida  +" + repairAmount : "Dano  +2%";
         }
 
+        private void ToggleBan()
+        {
+            if (!open || !group.interactable || !progress.CanBan) return;
+            banning = !banning;
+            header.text = banning ? "ESCOLHA A CARTA QUE NÃO VAI MAIS APARECER" : "NÍVEL " + (progress.Level - progress.PendingChoices + 1);
+        }
+
         private void Reroll()
         {
             if (!open || !group.interactable || rerolls <= 0) return;
@@ -193,7 +248,19 @@ namespace TesteFPS
         private void Choose(int index)
         {
             if (!open || !group.interactable) return;
-            if (options.Count > 0)
+            if (isDeposit)
+            {
+                HordeSounds.Instance.cardChosen.Play();
+                progress.AddBonus(index == 0 ? 0.08f : 0f, index == 1 ? 15f : 0f, index == 2 ? 0.1f : 0f);
+            }
+            else if (banning)
+            {
+                HordeSounds.Instance.cardChosen.Play(default, 0.7f);
+                progress.Ban(options[index]);
+                Deal();
+                return;
+            }
+            else if (options.Count > 0)
             {
                 Sound sound = options[index].evolution ? HordeSounds.Instance.evolution : HordeSounds.Instance.cardChosen;
                 sound.Play();
@@ -211,7 +278,7 @@ namespace TesteFPS
                 }
             }
 
-            if (progress.PendingChoices > 0)
+            if (progress.PendingChoices + progress.PendingDeposits > 0)
             {
                 Deal();
                 return;

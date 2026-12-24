@@ -10,15 +10,24 @@ Plano completo: `Plano_Vertical_Slice.md`. Etapa atual: `Etapa_1_loop_minimo.md`
 - Correções da seção 3 da etapa 1 (dono único do tempo, grade de vizinhos, pool, contato, limites de aviso e som).
 - Raridade nas cartas: estrutura pronta, tudo sai comum. Sorteio só no `UpgradeRoller`.
 - Chefe final chega quando o relógio zera, sem limite de tempo.
-- 34 ícones do game-icons.net (CC BY 3.0). **Falta mostrar o crédito dentro do jogo.**
+- 34 ícones do game-icons.net (CC BY 3.0). Créditos na tela do menu.
+- Modelos da horda, 12 peças do mecha e 5 armas (peças ainda não ligadas ao corpo).
+- 37 sons, 4 músicas novas e 22 efeitos visuais ligados no jogo.
+- Treino, tutorial, cartas e pause testados. Build em 1080p: 300 inimigos a 236 qps (TPS) e 207 (FPS); 500 a 146 e 124.
+- QA: achados graves e médios corrigidos.
+- Game designer, rodada 1 (27 partidas): não aprovado. As 4 mudanças pedidas foram aplicadas (`Balanceamento.md`).
 
 **Falta**
-- Integrar modelos, sons e músicas dos agentes.
-- Testar: treino e tutorial iguais, pause com cartas abertas, só controle, três partidas seguidas.
-- Medir a build em 1080p com 300 e 500 inimigos, FPS e TPS.
-- Revisões: `qa`, `game-designer`, `ui-designer`, `art-director`, `narrative-writer`. Depois, build.
+- Rodada 2 de 27 partidas e aprovação do game designer.
+- Mixagem dos sons novos. Ninguém ouviu os sons ainda.
+- Testar só com controle e três partidas seguidas.
+- Revisões: `ui-designer`, `art-director`, `narrative-writer`. Depois, build.
 
-**Próximo passo:** partidas automáticas nos dois modos de câmera e commit.
+## Etapa 2, adiantada
+
+**Feito:** 6 módulos, evoluções, 12 protocolos, raridades, 7 inimigos novos, chefes Bateria, Bastião, Eco e Sombra, contrato de 20 minutos (`Contrato_S01_20min.asset`). O de 5 minutos é o `CONTRATO CURTO` do menu.
+
+**Falta:** confirmar a evolução pela caixa, botão de banir carta, nível 3 do Coletor, pontos de interesse, contêineres e powerups, evento da silhueta, extração antecipada, partidas automáticas de 20 minutos.
 
 ## Decisões
 | Data | Decisão | Motivo |

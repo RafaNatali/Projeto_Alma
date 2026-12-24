@@ -47,6 +47,7 @@ namespace TesteFPS
         public RunProgress Progress => progress;
 
         private RunDefinition definition;
+        public float Pay { get; private set; } = 1f; // parte do contrato que é paga
         private bool finalBossDead;
         private bool died;
         private float endTimer;
@@ -62,6 +63,7 @@ namespace TesteFPS
             Instance = this;
             definition = GameSession.Mode == GameMode.ContratoCurto ? shortContract : fullContract;
             RunStats.Reset();
+            Enemy.FrozenUntil = 0f;
             foreach (GameObject item in trainingOnly) item.SetActive(false);
         }
 
@@ -138,6 +140,14 @@ namespace TesteFPS
         }
 
         public void Notify(string text) => OnNotice?.Invoke(text);
+
+        // Saiu numa janela, antes de terminar: leva o que juntou e recebe só parte do contrato.
+        public void ExtractEarly(float pay)
+        {
+            Pay = pay;
+            Enemy.RemoveAll();
+            Extract();
+        }
 
         private void Extract()
         {

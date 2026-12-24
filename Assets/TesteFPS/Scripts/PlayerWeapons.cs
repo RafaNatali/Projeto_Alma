@@ -128,7 +128,7 @@ namespace TesteFPS
 
         private void AddHeat()
         {
-            if (furnaceOn) return;
+            if (furnaceOn || HeatPerShot <= 0f) return; // powerup Dissipador
             Temperature += HeatPerShot;
             if (Temperature < 1f) return;
             Temperature = 1f;

@@ -32,6 +32,10 @@ namespace TesteFPS
         [Tooltip("Semente do sorteio das cartas. 0 = cada partida é diferente.")]
         [SerializeField] private int seed;
 
+        [Tooltip("Coletor no nível máximo: puxa tudo a cada tanto (s).")]
+        [SerializeField] private float magnetEvery = 45f;
+        private float magnetTimer;
+
         public event Action OnChanged;            // a build mudou
         public event Action<Owned> OnEvolved;
 
@@ -42,12 +46,16 @@ namespace TesteFPS
         public bool NextIsCrate => crates.Count > 0;
         public IReadOnlyList<Owned> Upgrades => owned;
         public int Overload { get; private set; }
+        public float NeferiumScale { get; set; } = 1f; // terminal de risco
+        public int PendingDeposits { get; private set; } // jazidas esperando a escolha do bônus
+        public bool CanBan { get; private set; } = true;
 
         private int Cost => RunController.Instance.Definition.CostOf(Level);
         private readonly List<Owned> owned = new List<Owned>();
         private readonly HashSet<UpgradeKind> banned = new HashSet<UpgradeKind>();
         private readonly Queue<Rarity> crates = new Queue<Rarity>(); // raridade mínima de cada caixa aberta
         private int experience;
+        private float fraction; // resto do Neferium que ainda não deu 1
         private int choicesMade;
         private int extraModuleSlots;
         private float bonusDamage, bonusHealth, bonusLuck; // jazidas
@@ -62,10 +70,24 @@ namespace TesteFPS
         private void OnEnable() => souls.OnCollected += AddNeferium;
         private void OnDisable() => souls.OnCollected -= AddNeferium;
 
+        // Coletor no nível máximo: puxa todas as almas de tempos em tempos.
+        private void Update()
+        {
+            Owned magnet = Find(UpgradeKind.Coletor);
+            if (magnet == null || magnet.level < magnet.data.maxLevel) return;
+            magnetTimer += Time.deltaTime;
+            if (magnetTimer < magnetEvery) return;
+            magnetTimer = 0f;
+            souls.PullNow();
+        }
+
         public void AddNeferium(int value)
         {
-            Neferium += value;
-            experience += value;
+            fraction += value * NeferiumScale;
+            int gained = Mathf.FloorToInt(fraction);
+            fraction -= gained;
+            Neferium += gained;
+            experience += gained;
             while (experience >= Cost)
             {
                 experience -= Cost;
@@ -84,9 +106,12 @@ namespace TesteFPS
 
         public void OpenModuleSlot() => extraModuleSlots++;
 
+        public void AddDeposit() => PendingDeposits++;
+
         // Prêmio das jazidas.
         public void AddBonus(float damage, float health, float luck)
         {
+            PendingDeposits--;
             bonusDamage += damage;
             bonusHealth += health;
             bonusLuck += luck;
@@ -153,7 +178,14 @@ namespace TesteFPS
             return weight;
         }
 
-        public void Ban(UpgradeCard card) => banned.Add(card.data.kind);
+        // Uma vez por partida: a carta nunca mais aparece.
+        public void Ban(UpgradeCard card)
+        {
+            CanBan = false;
+            banned.Add(card.data.kind);
+        }
+
+        public void Recalculate() => ApplyAll(); // um powerup começou ou acabou
 
         public void Choose(UpgradeCard card)
         {
@@ -226,6 +258,7 @@ namespace TesteFPS
             RunStats.Damage = damage;
             RunStats.ExtraHealth += bonusHealth;
             RunStats.Luck += bonusLuck;
+            if (PowerupEffects.Instance != null) PowerupEffects.Instance.ModifyStats();
             Player.Instance.SpeedScale = RunStats.Speed;
             Player.Instance.FuelScale = RunStats.Fuel;
             PlayerHealth.Instance.HealthScale = Has(UpgradeKind.MargemDeRisco) ? 0.75f : 1f;

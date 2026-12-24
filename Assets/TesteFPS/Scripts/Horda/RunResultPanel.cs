@@ -23,7 +23,7 @@ namespace TesteFPS
             canvas = kit.NewCanvas("Resultado", 80);
             kit.NewShade(canvas, 0.82f);
 
-            Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : "CONTRATO CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
+            Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : run.Pay < 1f ? "EXTRAÇÃO ANTECIPADA" : "CONTRATO CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
             if (died) title.color = kit.Style.DangerText;
             kit.NewText(canvas, run.Title, new Vector2(0f, 345f), 22, TextAnchor.MiddleCenter).color = kit.Style.Label;
 
@@ -38,7 +38,9 @@ namespace TesteFPS
                 Row("CARGA NÃO EXTRAÍDA: PERDIDA", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
             }
             else Row("NEFERIUM EXTRAÍDO", Money(run.Progress.Neferium), ref y, kit.Style.Attention);
-            Row("Tempo em operação", Clock(run.Elapsed), ref y);
+            if (!died && run.Pay < 1f) Row("Pagamento do contrato", Mathf.RoundToInt(run.Pay * 100f) + "%", ref y);
+            Row("Tempo em operação", Clock(Mathf.Min(run.Elapsed, run.Definition.duration)), ref y);
+            if (run.IsFinalBoss) Row("Luta final", Clock(run.BossTime), ref y);
             Row("Abates", run.Kills.ToString(), ref y);
             Row("Nível", run.Progress.Level.ToString(), ref y);
 

@@ -66,6 +66,11 @@ namespace TesteFPS
                 dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 5f : 3.5f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f));
             }
             if (RunController.IsRunning) foreach (RunCrate crate in RunController.Instance.Crates) AddSpot(crate.transform.position, yaw, range, 8f, style.Attention);
+            if (ArenaDirector.Instance != null) foreach (ArenaPlace place in ArenaDirector.Instance.Places) AddSpot(place.transform.position, yaw, range, 9f, place.Color);
+            // Powerup raro ou melhor.
+            if (PowerupEffects.Instance != null)
+                foreach (Powerup item in PowerupEffects.Instance.OnGround)
+                    if (item.Info.rarity >= Rarity.Raro) AddSpot(item.transform.position, yaw, range, 7f, RarityStyle.ColorOf(item.Info.rarity));
             dots.Draw();
 
             if (shownKills != spawner.Kills)

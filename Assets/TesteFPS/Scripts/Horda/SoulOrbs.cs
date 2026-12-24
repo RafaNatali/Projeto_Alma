@@ -59,6 +59,17 @@ namespace TesteFPS
         // Fim do contrato: tudo o que ficou no chão vem para o mecha.
         public void PullAll() => pullAll = true;
 
+        // Tudo o que está no chão agora. O que cair depois fica esperando.
+        public void PullNow()
+        {
+            for (int i = 0; i < orbs.Count; i++)
+            {
+                Orb orb = orbs[i];
+                if (orb.speed <= 0f) orb.speed = 4f;
+                orbs[i] = orb;
+            }
+        }
+
         public void CollectAll()
         {
             foreach (Orb orb in orbs) OnCollected?.Invoke(orb.value);

@@ -90,6 +90,7 @@ namespace TesteFPS
         // Acerta todos os vivos dentro do raio. Devolve quantos.
         public static int Blast(Vector3 point, float radius, float damage, DamageSource source)
         {
+            SupplyContainer.Blast(point, radius);
             int count = 0;
             for (int i = Enemy.Active.Count - 1; i >= 0; i--)
             {
