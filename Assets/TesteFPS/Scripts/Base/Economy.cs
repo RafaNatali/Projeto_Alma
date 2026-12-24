@@ -123,7 +123,10 @@ namespace TesteFPS
             int slot = (int)ItemCatalog.Instance.Part(item.id).slot;
             if (item.rarity == Rarity.Lendario)
                 for (int i = 0; i < save.equippedParts.Length; i++)
-                    if (i != slot && save.equippedParts[i] != 0 && save.Find(save.equippedParts[i]).rarity == Rarity.Lendario) save.equippedParts[i] = 0;
+                    {
+                    ItemInstance other = save.Find(save.equippedParts[i]);
+                    if (i != slot && other != null && other.rarity == Rarity.Lendario) save.equippedParts[i] = 0;
+                }
             save.equippedParts[slot] = item.uid;
         }
 

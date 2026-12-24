@@ -33,6 +33,7 @@ Material:
     - _BaseColor: {r: 0.7882353, g: 0.81960785, b: 0.8392157, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _GlowTint: {r: 0, g: 0, b: 0, a: 0}
+    - _MinColor: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 1.1035295, g: 1.1474509, b: 1.174902, a: 1.4}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

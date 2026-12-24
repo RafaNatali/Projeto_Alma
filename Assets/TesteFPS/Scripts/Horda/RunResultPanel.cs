@@ -20,7 +20,7 @@ namespace TesteFPS
             kit = MenuKit.Instance;
             GameClock.Stop(this);
             canvas = kit.NewCanvas("Resultado", 80);
-            kit.NewShade(canvas, 0.82f);
+            kit.NewShade(canvas, 0.9f);
 
             Text title = kit.NewText(canvas, died ? "FATURA DE ÓBITO OPERACIONAL" : run.Pay < 1f ? "EXTRAÇÃO ANTECIPADA" : "CONTRATO CUMPRIDO", new Vector2(0f, 400f), 54, TextAnchor.MiddleCenter, true);
             if (died) title.color = kit.Style.DangerText;
@@ -86,7 +86,7 @@ namespace TesteFPS
             foreach (RunProgress.Owned owned in progress.Upgrades)
             {
                 if (text.Length > 0) text.Append("   |   ");
-                text.Append(owned.data.title).Append(' ').Append(owned.level);
+                text.Append(owned.data.title.Replace(' ', '\u00A0')).Append('\u00A0').Append(owned.level);
             }
             return text.ToString();
         }

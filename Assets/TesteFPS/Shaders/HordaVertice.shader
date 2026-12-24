@@ -5,6 +5,7 @@ Shader "TesteFPS/HordaVertice"
     Properties
     {
         _BaseColor ("Tinta", Color) = (1, 1, 1, 1)
+        _MinColor ("Cor mais escura permitida", Color) = (0, 0, 0, 0)
         [HDR] _EmissionColor ("Brilho extra (piscada e aviso)", Color) = (0, 0, 0, 1)
         _GlowTint ("Cor da luz (alfa 0 = a do modelo)", Color) = (0, 0, 0, 0)
         _GlowStrength ("Força do olho", Range(0, 8)) = 2.6
@@ -24,6 +25,7 @@ Shader "TesteFPS/HordaVertice"
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
             half4 _EmissionColor;
+            half4 _MinColor;
             half4 _RimColor;
             half4 _GlowTint;
             half _GlowStrength;
@@ -70,7 +72,7 @@ Shader "TesteFPS/HordaVertice"
                 // Três faixas: sombra, meio-tom e luz.
                 half lit = dot(normal, light.direction) * light.shadowAttenuation;
                 half band = smoothstep(0.02, 0.06, lit) * 0.55 + smoothstep(0.5, 0.54, lit) * 0.45;
-                half3 base = input.color.rgb * _BaseColor.rgb;
+                half3 base = max(input.color.rgb * _BaseColor.rgb, _MinColor.rgb);
                 half3 color = base * (SampleSH(normal) + light.color * band);
 
                 half rim = smoothstep(_RimStart, _RimStart + 0.08, 1 - saturate(dot(normal, view))) * lerp(1, _RimTop, smoothstep(0.7, 0.95, normal.y));

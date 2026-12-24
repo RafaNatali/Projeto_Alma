@@ -15,7 +15,7 @@ MonoBehaviour:
   id: escopeta
   title: ESCOPETA
   description: "Oito balas em leque. S\xF3 de perto, at\xE9 30 m."
-  minimum: 2
+  minimum: 0
   model: {fileID: 919132149155446097, guid: 693a08bff794f9041892330b85987d1b, type: 3}
   icon: {fileID: 21300000, guid: 9a936f4c5f6f70744934fdeff645f5d5, type: 3}
   cockpitScale: 1

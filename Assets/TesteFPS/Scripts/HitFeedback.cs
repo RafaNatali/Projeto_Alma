@@ -82,7 +82,7 @@ namespace TesteFPS
             number.world = hit.point;
             number.drift = new Vector2(side * Random.Range(55f, 95f), Random.Range(-25f, 10f));
             number.age = 0f;
-            number.text.fontSize = strong ? strongSize : bodySize;
+            number.text.fontSize = Mathf.RoundToInt((strong ? strongSize : bodySize) * GameSettings.Current.numberSize);
             number.text.text = Mathf.RoundToInt(hit.amount).ToString();
             number.text.color = color;
 

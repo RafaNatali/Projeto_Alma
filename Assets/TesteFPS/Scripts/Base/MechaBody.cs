@@ -36,7 +36,7 @@ namespace TesteFPS
                 if (preview != null && !preview.weapon && ItemCatalog.Instance.Part(preview.id).slot == (PartSlot)i) item = preview;
                 Wear(i, item);
             }
-            if (weapon != null) weapon.Show(preview != null && preview.weapon ? preview : save.Weapon);
+            if (weapon != null) weapon.Show(preview != null && preview.weapon ? preview : GameSession.InTraining ? null : save.Weapon);
         }
 
         private void Wear(int slot, ItemInstance item)

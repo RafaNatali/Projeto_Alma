@@ -13,6 +13,7 @@ namespace TesteFPS
         private int pageIndex;
 
         public override void Enter() => chosen = null;
+        public override bool Locked => results != null;
 
         protected override void DrawContent()
         {

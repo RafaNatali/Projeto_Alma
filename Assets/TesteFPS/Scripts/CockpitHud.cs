@@ -82,7 +82,7 @@ namespace TesteFPS
         private void BuildWeapon()
         {
             // Arma da Oficina: o ícone dela é quadrado, então fica um pouco menor para ocupar o mesmo lugar.
-            ItemInstance equipped = SaveSystem.Current.Weapon;
+            ItemInstance equipped = GameSession.InTraining ? null : SaveSystem.Current.Weapon;
             Sprite icon = equipped != null ? ItemCatalog.Instance.IconOf(equipped) : weaponIcon;
             float width = equipped != null ? weaponWidth * 0.7f : weaponWidth;
             Vector2 size = new Vector2(width, width * icon.rect.height / icon.rect.width);

@@ -34,6 +34,9 @@ namespace TesteFPS
             public float cameraEffects = 1f; // FOV do dash e clarões
             public bool startFirstPerson;
             public bool aimAssist = true;
+            public float numberSize = 1f;     // números de dano
+            public bool fewerEffects;         // corta os efeitos repetidos da horda
+            public bool altWarning;           // avisos do chão em magenta
         }
 
         private const string Key = "TesteFPS.Configuracoes";

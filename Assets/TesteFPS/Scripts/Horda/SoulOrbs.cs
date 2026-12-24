@@ -53,13 +53,13 @@ namespace TesteFPS
             if (!hit.died || !RunController.IsRunning) return;
             // Na luta final só o chefe dá alma: demorar não rende nada.
             if (RunController.Instance.IsFinalBoss && !hit.enemy.IsBoss) return;
-            Add(hit.enemy.Center, hit.enemy.Neferium);
+            int added = Add(hit.enemy.Center, hit.enemy.Neferium);
             // Fuzil NFS: a alma já sai puxada.
-            if (hit.source == DamageSource.Rifle && PlayerWeapons.PullsSouls && orbs.Count > 0)
+            if (hit.source == DamageSource.Rifle && PlayerWeapons.PullsSouls && added >= 0)
             {
-                Orb orb = orbs[orbs.Count - 1];
+                Orb orb = orbs[added];
                 orb.speed = 4f;
-                orbs[orbs.Count - 1] = orb;
+                orbs[added] = orb;
             }
         }
 
@@ -83,9 +83,10 @@ namespace TesteFPS
             orbs.Clear();
         }
 
-        public void Add(Vector3 position, int value)
+        // Devolve a posição da alma na lista, ou -1 se não valia nada.
+        public int Add(Vector3 position, int value)
         {
-            if (value <= 0) return;
+            if (value <= 0) return -1;
             if (orbs.Count >= maxOrbs)
             {
                 int near = 0;
@@ -94,10 +95,11 @@ namespace TesteFPS
                 Orb merged = orbs[near];
                 merged.value += value;
                 orbs[near] = merged;
-                return;
+                return near;
             }
             float ground = Physics.Raycast(position, Vector3.down, out RaycastHit hit, 60f, worldMask, QueryTriggerInteraction.Ignore) ? hit.point.y : 0f;
             orbs.Add(new Orb { position = position, ground = ground + 1f, value = value });
+            return orbs.Count - 1;
         }
 
         private void Update()

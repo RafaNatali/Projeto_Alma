@@ -200,6 +200,9 @@ namespace TesteFPS
             Percent("Tremor de tela", 0f, 2f, data.shake, v => data.shake = v);
             Percent("Efeitos de câmera (dash e clarões)", 0f, 1f, data.cameraEffects, v => data.cameraEffects = v);
             Choice("Assistência ao mirar", OnOff, data.aimAssist ? 1 : 0, i => data.aimAssist = i == 1);
+            Percent("Tamanho dos números de dano", 0.5f, 2f, data.numberSize, v => data.numberSize = v);
+            Choice("Efeitos da horda", new[] { "Todos", "Reduzidos" }, data.fewerEffects ? 1 : 0, i => data.fewerEffects = i == 1);
+            Choice("Cor dos avisos no chão", new[] { "Laranja", "Magenta" }, data.altWarning ? 1 : 0, i => data.altWarning = i == 1);
         }
 
         private void BuildKeys()

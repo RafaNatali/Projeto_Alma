@@ -13,6 +13,7 @@ namespace TesteFPS
         private int pageIndex;
         private int focusedUid; // 0 = o padrão
         private bool focusSlots = true;
+        private bool focusMore;
         private readonly Dictionary<GameObject, ItemInstance> rows = new Dictionary<GameObject, ItemInstance>();
         private GameObject standardRow;
         private RectTransform details;
@@ -108,12 +109,15 @@ namespace TesteFPS
                 hint.color = kit.Style.Label;
             }
             if (pageCount < 2) return;
-            kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(-400f, -330f), new Vector2(400f, 54f), () =>
+            Button more = kit.NewButton(screen.Content, "MAIS (" + (pageIndex + 1) + "/" + pageCount + ")", new Vector2(-400f, -330f), new Vector2(400f, 54f), () =>
             {
                 pageIndex = (pageIndex + 1) % pageCount;
                 focusedUid = 0;
+                focusMore = true;
                 screen.Redraw();
             });
+            if (focusMore) First = more; // folhear várias páginas sem equipar nada por engano
+            focusMore = false;
         }
 
         private bool InSlot(ItemInstance item) =>
@@ -166,7 +170,7 @@ namespace TesteFPS
             for (int i = 0; i < now.points.Length; i++) Stat(PerkText.StatName((PartStat)i), now.points[i], next.points[i], ref y, "", 1);
             Stat("Peso (" + ClassName(next.Class) + ")", now.weight, next.weight, ref y, "", 0);
             y -= 10f;
-            Stat("Vida", 100f + now.Health, 100f + next.Health, ref y, "", 1);
+            Stat("Vida", screen.BaseHealth + now.Health, screen.BaseHealth + next.Health, ref y, "", 1);
             Stat("Custo do dash", now.DashCost, next.DashCost, ref y, "", -1);
             Stat("Velocidade", now.Speed * 100f, next.Speed * 100f, ref y, "%", 1);
             WeaponData a = now.WeaponData, b = next.WeaponData;
@@ -183,7 +187,7 @@ namespace TesteFPS
                 Refresh(item);
             });
             bool sure = confirming == "calibrar";
-            string calibrate = sure ? "CONFIRMAR: GASTAR " + ItemCatalog.Instance.TitleOf(fodder) : item.level >= Economy.MaxLevel ? "CALIBRAGEM MÁXIMA" : fodder == null ? "CALIBRAR: FALTA OUTRO ITEM" : "CALIBRAR (GASTA " + ItemCatalog.Instance.TitleOf(fodder) + ")";
+            string calibrate = sure ? "GASTAR " + ItemCatalog.Instance.TitleOf(fodder) + " " + BaseScreen.Describe(fodder) + "?" : item.level >= Economy.MaxLevel ? "CALIBRAGEM MÁXIMA" : fodder == null ? "CALIBRAR: FALTA OUTRO ITEM" : "CALIBRAR (GASTA 1 " + RarityStyle.NameOf(fodder.rarity) + ")";
             Button calibrateButton = kit.NewButton(details, "", new Vector2(0f, -300f), new Vector2(390f, 46f), () =>
             {
                 if (!Confirm("calibrar", 1)) return;
@@ -191,7 +195,8 @@ namespace TesteFPS
                 Refresh(item);
             });
             calibrateButton.GetComponentInChildren<Text>().text = calibrate;
-            calibrateButton.GetComponentInChildren<Text>().fontSize = 18;
+            calibrateButton.GetComponentInChildren<Text>().fontSize = 17;
+            if (sure && fodder != null) calibrateButton.GetComponentInChildren<Text>().color = RarityStyle.ColorOf(fodder.rarity);
             calibrateButton.interactable = fodder != null;
             string scrapText = !Economy.CanScrap(item) ? "DESMONTAR: EM USO OU FAVORITO" : confirming == "desmontar" ? "CONFIRMAR: DESMONTAR" : "DESMONTAR (+" + Economy.ScrapValue(item) + ")";
             Button scrap = kit.NewButton(details, scrapText, new Vector2(0f, -352f), new Vector2(390f, 46f), () =>
@@ -199,6 +204,7 @@ namespace TesteFPS
                 if (!Confirm("desmontar", 2)) return;
                 Economy.Scrap(item);
                 Refresh(null);
+                screen.SelectTab(); // longe dos itens: um clique a mais não troca o equipamento
             });
             scrap.GetComponentInChildren<Text>().fontSize = 18;
             scrap.interactable = Economy.CanScrap(item);

@@ -16,10 +16,13 @@ namespace TesteFPS
         public static bool OpenBase { get; set; }
         public static GameMode Mode { get; private set; }
 
+        // Treino e tutorial usam sempre o rifle padrão, para testar com os valores de fábrica.
+        public static bool InTraining => Mode == GameMode.Treino && SceneManager.GetActiveScene().name == GameScene;
         public static bool IsLoading { get; private set; }
 
         public static void Load(string scene, GameMode mode = GameMode.Treino, bool tutorial = false)
         {
+            if (IsLoading) return; // dois cliques no mesmo botão
             Mode = mode;
             Tutorial = tutorial;
             GameClock.Reset();

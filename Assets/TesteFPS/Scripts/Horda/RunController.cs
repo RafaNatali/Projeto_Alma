@@ -177,6 +177,11 @@ namespace TesteFPS
         private void Settle()
         {
             settled = true;
+            if (!died)
+            {
+                souls.CollectAll(); // o que ainda vinha de longe também conta
+                EngramBag.Instance.CollectAll();
+            }
             SaveData save = SaveSystem.Current;
             save.runs++;
             save.kills += Kills;
@@ -195,7 +200,8 @@ namespace TesteFPS
                 save.wallet += Earned;
                 save.engrams.AddRange(EngramBag.Instance.Items);
                 save.lastEngrams = EngramBag.Instance.Items.Count;
-                bool legendary = save.engrams.Exists(item => item.rarity == Rarity.Lendario);
+                bool legendary = false;
+                foreach (Engram engram in EngramBag.Instance.Items) if (engram.rarity == Rarity.Lendario) legendary = true;
                 save.runsWithoutLegendary = legendary ? 0 : save.runsWithoutLegendary + 1;
                 if (Pay >= 1f) save.wins++;
                 save.lastRun = Pay >= 1f ? LastRun.Vitoria : LastRun.Extracao;
@@ -224,13 +230,14 @@ namespace TesteFPS
             SaveSystem.Save();
         }
 
+        // Fechar o jogo antes da tela final não pula a conta.
+        private void OnApplicationQuit()
+        {
+            if (Current == State.Extraindo || Current == State.Fim || PlayerHealth.IsDead) Leave();
+        }
+
         private void ShowResult()
         {
-            if (!died)
-            {
-                souls.CollectAll(); // o que ainda vinha de longe também conta
-                EngramBag.Instance.CollectAll();
-            }
             Settle();
             log.Finish(this, died);
             Current = State.Fim;

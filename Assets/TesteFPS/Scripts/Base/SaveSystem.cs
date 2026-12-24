@@ -26,6 +26,7 @@ namespace TesteFPS
         public LastRun lastRun;
         public int lastEngrams;                  // quantos vieram na última volta
         public bool sawShadow, commentedShadow;
+        public int hintsSeen; // um bit por dica do primeiro contrato
         public int milestone;                    // último marco da dívida comentado: 0 a 3
         public bool pendingWelcome = true;       // ainda não falaram desta volta
         public List<string> lastLines = new List<string>();
@@ -46,6 +47,7 @@ namespace TesteFPS
         private static string FilePath => Path.Combine(string.IsNullOrEmpty(Folder) ? Application.persistentDataPath : Folder, "alma_teste.json");
         private static string BackupPath => FilePath + ".bak";
 
+        public static bool Failed { get; private set; } // a última gravação não funcionou: a base avisa
         private static SaveData current;
         public static SaveData Current
         {
@@ -66,11 +68,30 @@ namespace TesteFPS
 
         public static void Load()
         {
-            current = Read(FilePath) ?? Read(BackupPath) ?? new SaveData();
+            current = Read(FilePath) ?? Read(BackupPath);
+            if (current == null)
+            {
+                current = new SaveData();
+                KeepUnreadable();
+            }
             current.items.RemoveAll(item => !ItemCatalog.Instance.Exists(item));
             if (current.Weapon == null) current.equippedWeapon = 0;
             for (int i = 0; i < current.equippedParts.Length; i++)
                 if (current.Find(current.equippedParts[i]) == null) current.equippedParts[i] = 0;
+        }
+
+        // O arquivo existe mas não abriu: guarda uma cópia antes que o jogo novo grave por cima.
+        private static void KeepUnreadable()
+        {
+            try
+            {
+                foreach (string path in new[] { FilePath, BackupPath })
+                    if (File.Exists(path)) File.Copy(path, path + ".ruim", true);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Não deu para guardar o jogo salvo que não abriu: " + error.Message);
+            }
         }
 
         private static SaveData Read(string path)
@@ -99,13 +120,16 @@ namespace TesteFPS
                 if (Read(FilePath) != null) File.Copy(FilePath, BackupPath, true);
                 File.Copy(temporary, FilePath, true);
                 File.Delete(temporary);
+                Failed = false;
             }
             catch (IOException error)
             {
+                Failed = true;
                 Debug.LogWarning("Não deu para salvar: " + error.Message);
             }
             catch (UnauthorizedAccessException error)
             {
+                Failed = true;
                 Debug.LogWarning("Não deu para salvar: " + error.Message);
             }
         }

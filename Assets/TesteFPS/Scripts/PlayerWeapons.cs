@@ -69,8 +69,8 @@ namespace TesteFPS
         {
             instance = this;
             Loadout loadout = Loadout.Equipped;
-            profile = loadout.WeaponData;
-            profilePower = loadout.WeaponPower;
+            profile = GameSession.InTraining ? ItemCatalog.Instance.starter : loadout.WeaponData;
+            profilePower = GameSession.InTraining ? 1f : loadout.WeaponPower;
         }
 
         private void OnDestroy()

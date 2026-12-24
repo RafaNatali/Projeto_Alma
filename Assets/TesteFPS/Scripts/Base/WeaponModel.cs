@@ -23,7 +23,7 @@ namespace TesteFPS
         private void Start()
         {
             // No cockpit ninguém manda: ele mesmo veste a arma equipada.
-            if (!ready) Show(SaveSystem.Current.Weapon);
+            if (!ready) Show(GameSession.InTraining ? null : SaveSystem.Current.Weapon);
         }
 
         public void Show(ItemInstance item)

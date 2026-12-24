@@ -9,6 +9,7 @@ namespace TesteFPS
         public enum Shape { Circulo, Faixa, Anel }
 
         [SerializeField] private Renderer view;
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int FillId = Shader.PropertyToID("_Fill");
         private static readonly int ShapeId = Shader.PropertyToID("_Shape");
         private static readonly int SizeId = Shader.PropertyToID("_Size");
@@ -18,12 +19,14 @@ namespace TesteFPS
         private Vector2 size;
         private float strikeDamage; // > 0 = explode no fim
         private static float lastStrike;
+        public static bool WasShown { get; private set; } // para a dica do primeiro contrato
 
         // size: diâmetro no círculo e no anel; largura e comprimento na faixa (m).
         public static DangerMark Show(Shape shape, Vector3 center, Quaternion rotation, Vector2 size, float duration)
         {
             DangerMark prefab = TesteAssets.Instance.dangerMark;
             DangerMark mark = TesteAssets.Instance.Get(prefab, center + Vector3.up * 0.08f, rotation);
+            WasShown = true;
             mark.shape = shape;
             mark.duration = duration;
             mark.strikeDamage = 0f;
@@ -75,7 +78,11 @@ namespace TesteFPS
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => lastStrike = -9f;
+        private static void ResetStatics()
+        {
+            lastStrike = -9f;
+            WasShown = false;
+        }
 
         private void Refresh()
         {
@@ -83,6 +90,8 @@ namespace TesteFPS
             block.SetFloat(FillId, Mathf.Clamp01(time / duration));
             block.SetFloat(ShapeId, (float)shape);
             block.SetVector(SizeId, size);
+            if (GameSettings.Current.altWarning) block.SetColor(ColorId, new Color(2.1f, 0.3f, 1.7f, 1f)); // magenta: quem confunde vermelho e verde ainda vê
+            else block.SetColor(ColorId, view.sharedMaterial.GetColor(ColorId));
             view.SetPropertyBlock(block);
         }
     }

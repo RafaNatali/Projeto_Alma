@@ -44,7 +44,7 @@ namespace TesteFPS
                 }
             }
             // Dois cliques, para ninguém apagar sem querer.
-            screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(-20f, -345f), new Vector2(320f, 60f), () =>
+            Button erase = screen.Kit.NewButton(screen.Content, confirmErase ? "CONFIRMAR: APAGA TUDO" : "APAGAR PROGRESSO", new Vector2(-20f, -345f), new Vector2(320f, 60f), () =>
             {
                 if (confirmErase)
                 {
@@ -54,6 +54,11 @@ namespace TesteFPS
                 confirmErase = !confirmErase;
                 screen.Redraw();
             });
+            if (confirmErase)
+            {
+                erase.GetComponentInChildren<Text>().color = kit.Style.DangerText;
+                First = erase; // no controle, o segundo A cai aqui, e não em pagar a dívida
+            }
             if (save.history.Count == 0) kit.NewText(history, "Nenhum contrato ainda.", new Vector2(-335f, 104f), 20, TextAnchor.MiddleLeft).color = kit.Style.Label;
         }
 

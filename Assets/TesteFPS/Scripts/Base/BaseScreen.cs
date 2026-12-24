@@ -38,6 +38,9 @@ namespace TesteFPS
         private Text wallet, debt, speaker, line;
         private CrewLines crew;
         private AudioSource source;
+        [Tooltip("Vida do mecha sem peças, igual à do prefab do jogador.")]
+        [SerializeField] private float baseHealth = 200f;
+        public float BaseHealth => baseHealth;
         [Tooltip("Quanto o mecha vai para a direita para não ficar atrás dos painéis (m).")]
         [SerializeField] private float mechaShift = 0.9f;
 
@@ -102,6 +105,7 @@ namespace TesteFPS
 
         private void ShowPage(int index)
         {
+            if (root.gameObject.activeSelf && pages[page].Locked) return; // a Oficina espera a escolha de um dos dois
             page = index;
             mecha.Show();
             for (int i = 0; i < tabs.Length; i++) tabs[i].GetComponentInChildren<Text>().color = i == page ? Kit.Style.Attention : Kit.Style.Neutral;
@@ -120,7 +124,9 @@ namespace TesteFPS
             Content = HudUI.NewRect("Conteúdo", root);
             SaveData save = SaveSystem.Current;
             wallet.text = RunResultPanel.Money(save.wallet);
-            debt.text = "DÍVIDA  " + save.debt.ToString("N0", RunResultPanel.Culture);
+            wallet.color = SaveSystem.Failed ? Kit.Style.DangerText : Kit.Style.Neutral;
+            if (SaveSystem.Failed) wallet.text = "NÃO FOI POSSÍVEL SALVAR";
+            debt.text = SaveSystem.Failed ? "" : "DÍVIDA  " + save.debt.ToString("N0", RunResultPanel.Culture);
             pages[page].Draw(this);
             Selectable first = pages[page].First;
             MenuKit.Select(first != null ? first : tabs[page]);
@@ -135,7 +141,7 @@ namespace TesteFPS
                 shift = Mathf.MoveTowards(shift, target, Time.deltaTime * 4f);
                 mecha.transform.localPosition = Vector3.right * shift;
             }
-            if (!IsOpen) return;
+            if (!IsOpen || GameSession.IsLoading) return;
             GameObject selected = EventSystem.current.currentSelectedGameObject;
             if (selected == null) MenuKit.Select(pages[page].First != null ? pages[page].First : tabs[page]);
             else if (selected != lastSelected)
@@ -147,6 +153,7 @@ namespace TesteFPS
             if (!pages[page].Back()) Close();
         }
 
+        public void SelectTab() => MenuKit.Select(tabs[page]);
         public void PlayDecode() => source.PlayOneShot(decodeSound, soundVolume);
         public void PlayEquip() => source.PlayOneShot(equipSound, soundVolume);
         public void PlayDenied() => source.PlayOneShot(deniedSound, soundVolume);
@@ -154,6 +161,7 @@ namespace TesteFPS
 
         private void Close()
         {
+            if (pages[page].Locked) return;
             SaveSystem.Save();
             mecha.Show();
             root.gameObject.SetActive(false);
@@ -214,6 +222,7 @@ namespace TesteFPS
     {
         protected BaseScreen screen;
         public Selectable First { get; protected set; }
+        public virtual bool Locked => false; // true = não deixa trocar de aba nem sair
 
         public virtual void Enter() { }
         public void Draw(BaseScreen owner)

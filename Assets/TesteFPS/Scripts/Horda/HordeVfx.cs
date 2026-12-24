@@ -34,8 +34,12 @@ namespace TesteFPS
             if (Instance == this) Instance = null;
         }
 
-        public static void Play(GameObject prefab, Vector3 position, float scale = 1f, float life = 1.5f, Transform follow = null) =>
+        public static void Play(GameObject prefab, Vector3 position, float scale = 1f, float life = 1.5f, Transform follow = null)
+        {
+            // Opção "Efeitos reduzidos": corta o que mais se repete. Avisos e ataques inimigos nunca somem.
+            if (GameSettings.Current.fewerEffects && (prefab == Instance.critical || prefab == Instance.arcHit || prefab == Instance.death)) return;
             TesteAssets.Instance.Vfx(prefab, position, Quaternion.identity, scale, life, follow);
+        }
 
         // Crítico dos módulos: no máximo 10 por segundo, para não cobrir a tela.
         private void Enemy_Damaged(EnemyHit hit)
