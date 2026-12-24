@@ -68,6 +68,7 @@ Plano completo: `Plano_Vertical_Slice.md`. Valores e aprovações: `Balanceament
 
 **Provisório**
 - Todos os preços, chances e forças novos. Precisam de gente jogando.
+- Duas partidas automáticas do contrato de 20 minutos, a 2x, com peças raras, METRALHADORA ROLO rara e PILOTO no nível 2: Médio e Bom venceram, aos 20:33 e 20:40, com vida alta quase o tempo todo. Antes ninguém passava de 15:19. Cada vitória rende uns 14 mil. Sem equipamento ainda não foi medido.
 
 **Pesquisa (progresso permanente)**
 - Fraco demais não tem graça, forte demais tira o desafio da partida: por isso bônus de 4% a 8% por nível e o preço crescente. Fonte: bugnet.io/blog/how-to-design-a-roguelite-meta-progression
