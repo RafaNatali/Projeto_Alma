@@ -9,13 +9,11 @@ namespace TesteFPS
     public class OrbitLimit : MonoBehaviour
     {
         [Tooltip("Divisões de cada lado do domo. Mais = triângulos menores.")]
-        [SerializeField] [Range(2, 16)] private int detail = 11;
-        [Tooltip("Distância do mecha em que as linhas estão todas acesas (x) e em que somem (y), em metros.")]
-        [SerializeField] private Vector2 showRange = new Vector2(12f, 38f);
-        [Tooltip("A esta distância do limite, as linhas começam a ficar laranja (m).")]
-        [SerializeField] private float warnDistance = 10f;
+        [SerializeField] [Range(2, 60)] private int detail = 40;
+        [Tooltip("As linhas aparecem a menos desta distância do mecha (m). Quanto mais longe, mais transparentes.")]
+        [SerializeField] private float showDistance = 7.6f;
 
-        private static readonly int PlayerId = Shader.PropertyToID("_Player"), RangeId = Shader.PropertyToID("_Range"), WarnId = Shader.PropertyToID("_Warn");
+        private static readonly int PlayerId = Shader.PropertyToID("_Player"), RangeId = Shader.PropertyToID("_Range");
         private MeshRenderer view;
         private MaterialPropertyBlock block;
         private Mesh mesh;
@@ -34,16 +32,15 @@ namespace TesteFPS
 
         private void LateUpdate()
         {
-            Vector3 player = Player.Instance.transform.position;
+            Vector3 player = Player.Instance.transform.position + Vector3.up * 1.6f; // meio do corpo
             float edge = ZeroGravity.EdgeOf(player);
             // Quanto falta até a borda, na direção do centro para o mecha. Negativo = já passou.
             float left = edge < 0.01f ? float.MaxValue : (player - ZeroGravity.Center).magnitude * (1f / edge - 1f);
             // O domo é achatado, então a borda mais próxima pode estar mais perto do que "left". Metade cobre essa diferença.
-            view.enabled = left * 0.5f < showRange.y;
+            view.enabled = left * 0.5f < showDistance;
             if (!view.enabled) return;
             block.SetVector(PlayerId, player);
-            block.SetVector(RangeId, showRange);
-            block.SetFloat(WarnId, 1f - Mathf.Clamp01(left / warnDistance));
+            block.SetFloat(RangeId, showDistance);
             view.SetPropertyBlock(block);
         }
 
@@ -76,7 +73,7 @@ namespace TesteFPS
             }
             int[] order = new int[points.Count];
             for (int i = 0; i < order.Length; i++) order[i] = i;
-            Mesh dome = new Mesh { name = "Limite da Órbita" };
+            Mesh dome = new Mesh { name = "Limite da Órbita", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; // mais de 65 mil vértices
             dome.SetVertices(points);
             dome.SetUVs(0, corners);
             dome.SetTriangles(order, 0);

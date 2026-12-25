@@ -14811,9 +14811,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e40b5714d398f01409fbc98eb34e9703, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.OrbitLimit
-  detail: 11
-  showRange: {x: 12, y: 38}
-  warnDistance: 10
+  detail: 40
+  showDistance: 7.6
 --- !u!23 &556314123
 MeshRenderer:
   m_ObjectHideFlags: 0
