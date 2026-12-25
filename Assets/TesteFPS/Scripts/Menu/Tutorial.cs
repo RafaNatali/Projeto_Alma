@@ -88,7 +88,7 @@ namespace TesteFPS
             Add("ANDAR", () => "Ande com " + BindingNames.Movement(kit.Input.Actions["Move"], Pad) + ".", () => walked / 15f);
             Add("PULAR", () => "Aperte " + Key("Jump") + " para pular.", () => jumps);
             Add("PULO DUPLO", () => "No ar, aperte " + Key("Jump") + " outra vez para subir mais.", () => airJumps);
-            Add("PLANAR", () => "Com PROPULSOR, o mecha cai devagar. No ar, segure " + Key("Jump") + " para quase parar. Gasta mais e recarrega no chão.", () => hovered / 1f);
+            Add("PLANAR", () => "No ar, segure " + Key("Jump") + " para ligar o PROPULSOR e cair devagar. Um toque curto só pula. Ele gasta e recarrega no chão.", () => hovered / 1f);
             Add("DASH", () => "Aperte " + Key("Dash") + " para dar um dash na direção em que anda. Gasta ENERGIA, que volta sozinha. Faça 2.", () => dashes / 2f);
             Add("MIRA AUTOMÁTICA", () => "Vire para um boneco. Quem entra no círculo é travado sozinho. Segure " + Key("Fire") + " e acerte 5 tiros sem mirar.", () => autoHits / 5f);
             Add("MIRA FOCADA", () => "Segure " + Key("Aim") + ": agora a mira é sua, mais precisa. Acerte 5 tiros. Na cabeça o dano é maior.", () => aimedHits / 5f);
@@ -135,7 +135,7 @@ namespace TesteFPS
             if (Time.deltaTime <= 0f) return; // pausado
             turned += look.LookDelta.magnitude;
             if (Player.Instance.IsGrounded) walked += new Vector2(Player.Instance.Velocity.x, Player.Instance.Velocity.z).magnitude * Time.deltaTime;
-            if (Player.Instance.IsHovering && kit.Input.JumpHeld) hovered += Time.deltaTime;
+            if (Player.Instance.IsHovering) hovered += Time.deltaTime;
 
             Step step = steps[index];
             bool done = doneTimer >= 0f;

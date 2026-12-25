@@ -187,6 +187,7 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 25/12 | Na Órbita, os objetos escurecem com a distância: começa a 40 m e fica preto a 600 m, sem névoa | Pedido do Rafael, aprovado depois do antes e depois. Com 240 e 450 m a colônia ao fundo sumia |
 | 25/12 | Parado e sem atirar, só a câmera gira. O mecha vira quando anda, dá dash, mira, atira, marca mísseis ou golpeia | Pedido do Rafael. O giro constante tinha ficado do teste em primeira pessoa (23/12) |
 | 25/12 | Medidor de FPS em Configurações, aba Gráficos, desligado por padrão | Pedido do Rafael |
+| 25/12 | Com gravidade, o propulsor só liga segurando o pulo por 0,25 s (provisório, `thrusterHoldTime` no Player). A queda lenta automática saiu | Pedido do Rafael |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.
