@@ -51,7 +51,7 @@ Fontes: [ZOE 2](https://almarsguides.com/retro/walkthroughs/ps2/games/zoneofthee
 
 ## 5. Arena "Cemitério de Colônias" (concept C28)
 
-Céu preto com estrelas, sem névoa, sol branco e duro. Um cilindro de colônia partido, costelas de treliça, blocos de prédios deitados e estilhaços de espelho solar. O centro é aberto para lutar, e as coberturas ficam em três camadas de altura.
+Céu preto com estrelas, sem névoa, sol branco e duro. Um cilindro de colônia partido, costelas de treliça, blocos de prédios deitados e estilhaços de espelho solar. O centro é aberto para lutar, e as coberturas ficam em três camadas de altura. Os objetos escurecem aos poucos com a distância, de 40 m até o preto a 600 m (`Orbit Fade` em `ContractArena`).
 
 | Inimigo | Papel |
 | --- | --- |

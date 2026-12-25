@@ -184,6 +184,7 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 24/12 | No mouse, só o clique troca o lugar mostrado no cartão | Passar por cima trocaria o cartão no caminho até o botão de aceitar |
 | 24/12 | Fundo das placas com 80% de opacidade | Com 70%, o texto se perdia em cima do cenário claro |
 | 24/12 | O contorno fino vale só para quem se move, e o efeito de filme não passa na interface | Direção de arte combinada com o Antigravity |
+| 25/12 | Na Órbita, os objetos escurecem com a distância: começa a 40 m e fica preto a 600 m, sem névoa | Pedido do Rafael, aprovado depois do antes e depois. Com 240 e 450 m a colônia ao fundo sumia |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.

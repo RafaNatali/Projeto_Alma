@@ -31,7 +31,7 @@ namespace TesteFPS
         [SerializeField] private float orbitSunIntensity = 3.8f;
         [Tooltip("Luz das sombras. No vácuo o céu é preto, então ela não vem dele.")]
         [SerializeField] private Color orbitAmbient = new Color(0.34f, 0.39f, 0.48f);
-        [Tooltip("Teste: objetos longe escurecem aos poucos até o preto. Desligado, tudo aparece com a mesma luz.")]
+        [Tooltip("Objetos longe escurecem aos poucos até o preto. Desligado, tudo aparece com a mesma luz.")]
         [SerializeField] private bool orbitFade = true;
         [Tooltip("De que distância começa a escurecer (x) e onde já está preto (y), em metros.")]
         [SerializeField] private Vector2 orbitFadeRange = new Vector2(40f, 600f);
