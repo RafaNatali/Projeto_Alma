@@ -191,6 +191,7 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 25/12 | Descida com impacto no mesmo botão de descer da Órbita (CTRL ou X), só no ar e com gravidade. Dano de 30 a 90 e raio de 5 a 9 m, conforme a altura (provisórios, no `SlamAttack`). Sem custo de energia | Pedido do Rafael; o botão estava livre nos mapas com gravidade |
 | 25/12 | Velocidade do mecha no chão e no ar de 10 para 20 m/s. O voo da Órbita (24 m/s) e os inimigos não mudaram | Pedido do Rafael |
 | 25/12 | A recarga dos mísseis tem mostrador próprio ao lado do DASH, com anel e segundos, e saiu da faixa de baixo. Apertar antes da hora mostra SEM MÍSSEIS | Pedido do Rafael. Antes o aviso dizia SEM ENERGIA mesmo quando o motivo era a recarga |
+| 25/12 | Domo de linhas no limite da Órbita (`OrbitLimit`), aceso só a menos de 38 m do mecha. Azul, e laranja nos últimos 10 m | Pedido do Rafael, com imagem de referência. Não é verde porque verde é só da extração |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.
