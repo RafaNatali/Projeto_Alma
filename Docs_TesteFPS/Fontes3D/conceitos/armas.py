@@ -100,7 +100,7 @@ def fuzil_nfs():
     perfil(p, [(-.10, .255), (-.07, .330), (.30, .330), (.40, .270), (-.05, .300), (.28, .300)][:4], .040, T, .006); perfil(p, [(-.03, .262), (.26, .262), (.0, .312), (.25, .312)], .044, PRETO, 0); trilho(p, -.03, .27, .328)
     for s in (1, -1):                                          # dois garfos que se fecham na ponta
         y = lambda d: Y + s*d
-        perfil(p, [(.340, y(.045)), (.340, y(.090)), (.560, y(.150)), (.760, y(.140)), (.560, y(.105)), (.480, y(.060))], .070, T, .007, painel=.012); perfil(p, [(.640, y(.148)), (.640, y(.110)), (1.02, y(.060)), (1.02, y(.050)), (.800, y(.078))], .056, T, .006, painel=.010); perfil(p, [(.700, y(.106)), (.980, y(.052)), (.720, y(.092)), (.960, y(.044))], .034, FERRO, .002)
+        perfil(p, [(.340, y(.045)), (.340, y(.105)), (.540, y(.178)), (.760, y(.170)), (.560, y(.108)), (.480, y(.060))], .084, T, .007, painel=.012); perfil(p, [(.640, y(.176)), (.640, y(.112)), (.780, y(.160)), (1.02, y(.062)), (1.02, y(.046)), (.800, y(.074))], .070, T, .006, painel=.010); perfil(p, [(.700, y(.106)), (.980, y(.052)), (.720, y(.092)), (.960, y(.044))], .034, FERRO, .002)
     b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=.072)
     for v in b.verts: v.co += V(0, Y, .640)
     p._junta(b, NEFERIUM, 0, tom=False)                        # esfera de vazio
@@ -127,9 +127,9 @@ def cabo_tras(p, z=-.30, y=.17):
     for s in (y+.085, y-.090): perfil(p, [(z+.05, s+.012), (z-.04, s+.012), (z+.05, s-.010), (z-.05, s-.010)], .030, FERRO, .003)
 
 
-def cinta(p, x, z, y0, y1, n=9):
+def cinta(p, x, z, y0, y1, n=14):
     """Fita de munição pendurada em curva, da arma até o tambor."""
-    for k in range(n): t = k/(n-1); c = V(x - .065*math.sin(math.pi*t), y0 + (y1-y0)*t, z); r = (0, 0, 65*math.cos(math.pi*t)); placa(p, bloco(c, (.020, .024, .100), r=r), LATAO, .003); placa(p, bloco(c, (.024, .012, .030), r=r), FERRO, 0)
+    for k in range(n): t = k/(n-1); c = V(x - .135*math.sin(math.pi*t), y0 + (y1-y0)*t, z); r = (0, 0, 65*math.cos(math.pi*t)); placa(p, bloco(c, (.020, .024, .100), r=r), LATAO, .003); placa(p, bloco(c, (.024, .012, .030), r=r), FERRO, 0)
 
 
 def metralhadora():
@@ -216,7 +216,7 @@ def canhao_precisao():
     for y in (.252, .098): perfil(p, [(.380, y+.030), (1.230, y+.022), (.380, y-.026), (1.230, y-.022)], .098, T, .010, painel=.012)
     for s in (1, -1): placa(p, bloco((s*.028, Y, .800), (.008, .052, .800)), CIANO, 0, 1)
     dentes(p, .42, 1.20, .215, .012); dentes(p, .42, 1.20, .135, .012); cz(p, .39, 1.24, .022, .022, PRETO); cz(p, 1.22, 1.32, .046, .046, FERRO); cz(p, 1.30, 1.50, .080, .080, ACO_E, n=12); furos(p, 1.31, 1.48, Y, .158, 3, .034, .040); cz(p, 1.495, 1.506, .050, .050, PRETO, n=12)
-    luneta(p); cil(p, (.03, .08, -.20), (.05, -.10, -.26), .011, .011, 6, PRETO); cil(p, (-.01, .08, -.22), (.0, -.12, -.30), .011, .011, 6, PRETO); return p, (0, Y, 1.51)
+    luneta(p); cil(p, (.03, .17, -.19), (.05, -.10, -.26), .011, .011, 6, PRETO); cil(p, (-.01, .17, -.21), (.0, -.12, -.30), .011, .011, 6, PRETO); return p, (0, Y, 1.51)
 
 
 def precisao_agulha():
