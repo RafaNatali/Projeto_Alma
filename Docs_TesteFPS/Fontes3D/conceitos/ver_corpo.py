@@ -19,5 +19,6 @@ def folha(listas, saida, fundo="#D5D8DC", vistas=((0, .05, 1), (.62, .12, 1), (1
         ims.append(np.concatenate(lin, 1))
     a = np.concatenate(ims[::-1], 0); im = bpy.data.images.new("x", a.shape[1], a.shape[0]); im.pixels = a.ravel(); im.filepath_raw = saida; im.file_format = "PNG"; im.save(); os.remove(saida + ".tmp.png")
 if __name__ == "__main__":
+    DOBRA[0], GRANDE[0] = .42, 6
     zera(); ps = [p for f in BASE.values() for p in f()]; print("TRIS", sum(p.tris for p in ps), {k: sum(p.tris for p in f()) for k, f in BASE.items()})
     folha([ps], sys.argv[sys.argv.index("--")+1])

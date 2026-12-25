@@ -68,10 +68,10 @@ def grade(p, cor=G):
 
 
 def nucleo_de(casca, detalhe=None, luzes=False, ponta=.455, baixo=None, costas=None):
-    p = Peca("Chest"); q = Peca("Shoulder_R"); tronco(p, casca, em=1 if luzes else 0); mochila(p, costas or casca); junta_ombro(q); ombreira(q, casca, ponta=ponta, baixo=baixo)
+    p = Peca("Chest"); q = Peca("Shoulder_R"); tronco(p, casca, em=1 if luzes else 0); junta_ombro(q); ombreira(q, casca, ponta=ponta, baixo=baixo)
     if not luzes: grade(p)
     if detalhe: detalhe(p, q)
-    return [p, *pares(q)]
+    peitudo(p, costas or casca); return [p, *pares(q)]
 
 
 def n_comum(): return nucleo_de(CINZA_P, ponta=.420)
@@ -218,6 +218,7 @@ PECAS = {"Sensores_Comum": s_comum, "Sensores_Raro": s_raro, "Sensores_Lendario"
          "Pernas_Comum": p_comum, "Pernas_Raro": p_raro, "Pernas_Lendario": p_lendario, "Pernas_Lobo": p_lobo, "Pernas_Colosso": p_colosso}
 
 if __name__ == "__main__":
+    DOBRA[0], GRANDE[0] = .42, 6
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     if args and args[0] == "ver":
         from ver_corpo import folha

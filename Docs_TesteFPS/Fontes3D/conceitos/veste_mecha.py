@@ -64,6 +64,7 @@ def troca(nome, pecas):
     falta = set(dono) - set(cl); print("%-16s triangulos %5d ossos %s %s" % (nome, k//3, len(dono), "FALTA " + str(falta) if falta else "")); assert not falta
 
 
+DOBRA[0], GRANDE[0] = .42, 6
 for nome, f in BASE.items(): troca(nome, f() + (maos() if nome == "Mecha_Blockout" else []))
 
 
