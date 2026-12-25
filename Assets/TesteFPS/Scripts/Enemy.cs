@@ -323,7 +323,7 @@ namespace TesteFPS
             flash -= dt / 0.12f;
             if (block == null) block = new MaterialPropertyBlock();
             float amount = Mathf.Clamp01(flash);
-            block.SetColor(EmissionColor, Color.white * (amount * 1.4f) + warningGlow * (boss ? charge * 0.18f : charge) + (frozen ? FrozenGlow : Color.clear)); // chefe é grande: brilho cheio esconde o modelo
+            block.SetColor(EmissionColor, Color.white * (amount * 0.7f) + warningGlow * (boss ? charge * 0.18f : charge) + (frozen ? FrozenGlow : Color.clear)); // chefe é grande: brilho cheio esconde o modelo
             if (IsElite)
             {
                 block.SetFloat(RimStrength, 1f);

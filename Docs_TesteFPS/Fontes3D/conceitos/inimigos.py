@@ -266,6 +266,21 @@ def missil():
     return [p]
 
 
+def destroco(k):
+    """Pedaço de blindagem solto na explosão. Cabe em 1 m; o jogo encolhe e gira."""
+    def f():
+        p = Peca("Destroco_%d" % k)
+        C = [(-.5, -.35), (-.15, -.5), (.42, -.28), (.5, .1), (.1, .5), (-.38, .3)] if k == 1 else [(-.5, -.12), (.2, -.2), (.5, -.05), (.32, .16), (-.42, .14)] if k == 2 else [(-.4, -.4), (.38, -.46), (.12, .06), (-.08, .5), (-.44, .18)]
+        n = len(C); cx = sum(c[0] for c in C)/n; cz = sum(c[1] for c in C)/n; h = (.30, .42, .36)[k-1]
+        alto = [V(cx+(x-cx)*.8, h + x*.35, cz+(z-cz)*.8) for x, z in C]; meio = [V(x, x*.35, z) for x, z in C]; baixo = [V(cx+(x-cx)*.86, -h*.6 + x*.35, cz+(z-cz)*.86) for x, z in C]
+        i0 = len(p.v); p.v += alto + meio + baixo
+        p.f.append((tuple(i0+i for i in reversed(range(n))), srgb(O), 0)); p.f.append((tuple(i0+2*n+i for i in range(n)), srgb(FE), 0))
+        for i in range(n):
+            j = (i+1) % n; p.f.append(((i0+i, i0+j, i0+n+j, i0+n+i), srgb(E) if i % 2 else srgb(O), 0)); p.f.append(((i0+n+i, i0+n+j, i0+2*n+j, i0+2*n+i), srgb(F), 0))
+        return [p]
+    return f
+
+
 RX, OURO = "#C44DFF", "#FFE066"
 
 
@@ -293,7 +308,7 @@ def aneis():
     aro(p, (0, 0, 0), (1, 0, 0), (0, 1, 0), .36, .05, .02, 0, 2*math.pi, 20, OURO); return [p]
 
 
-TUDO = dict(Drone_T12=drone_t12, Atirador=atirador, Pesado=pesado, Rastejador=rastejador, Artilharia=artilharia, Bateria=lambda: artilharia(True), Blindado=blindado, Bastiao=lambda: blindado(True), Gerador=gerador, Lamina=lamina_orbital, Torreta=torreta, Bomba=bomba, Alma=alma, Engrama=engrama, Caixa=caixa, Powerup=powerup, Powerup_Lendario=lambda: powerup(True), Sombra_Halo=halo, Missil=missil, Sombra_Aneis=aneis)
+TUDO = dict(Drone_T12=drone_t12, Atirador=atirador, Pesado=pesado, Rastejador=rastejador, Artilharia=artilharia, Bateria=lambda: artilharia(True), Blindado=blindado, Bastiao=lambda: blindado(True), Gerador=gerador, Lamina=lamina_orbital, Torreta=torreta, Bomba=bomba, Alma=alma, Engrama=engrama, Caixa=caixa, Powerup=powerup, Powerup_Lendario=lambda: powerup(True), Sombra_Halo=halo, Missil=missil, Destroco_1=destroco(1), Destroco_2=destroco(2), Destroco_3=destroco(3), Sombra_Aneis=aneis)
 TAM = dict(Drone_T12=2.9, Atirador=3.1, Pesado=4.2, Rastejador=2.1, Artilharia=4.9, Bateria=4.9, Blindado=4.9, Bastiao=5.0, Torreta=1.05, Caixa=2.1, Bomba=1.9, Powerup=1.7, Powerup_Lendario=1.7, Sombra_Halo=2.5, Sombra_Aneis=3.4)
 if __name__ == "__main__":
     from ver_corpo import folha
