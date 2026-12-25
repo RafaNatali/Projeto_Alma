@@ -26103,7 +26103,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: maxSpeed
-      value: 10
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 7414299375890961472, guid: 1609b9d82629e6c4ea6dbbe4769e5d9e, type: 3}
       propertyPath: jumpHeight

@@ -87,6 +87,7 @@ namespace TesteFPS
 
         // Pontos mais baixos do pé, medidos no modelo a partir do osso: a ponta e os dois lados do calcanhar.
         private static readonly Vector3[] Sole = { new Vector3(0f, 0.193f, -0.295f), new Vector3(0.05f, 0.175f, 0.068f), new Vector3(-0.05f, 0.175f, 0.068f) };
+        private const float FlightLeanSpeed = 10f; // velocidade de voo que dá a inclinação base (m/s); não depende da velocidade no chão
         private const float FootClearance = 0.03f; // folga entre o pé e o chão (m)
         private readonly Transform[] feet = new Transform[2];
         private Vector3 modelRest;
@@ -242,7 +243,7 @@ namespace TesteFPS
             lastYaw = yaw;
 
             // Voando em gravidade zero, o corpo se deita na direção do voo.
-            Vector3 flight = player.IsFlying ? player.transform.InverseTransformDirection(player.Velocity) / player.MaxSpeed : Vector3.zero;
+            Vector3 flight = player.IsFlying ? player.transform.InverseTransformDirection(player.Velocity) / (FlightLeanSpeed * player.SpeedScale) : Vector3.zero;
             float follow = 1f - Mathf.Exp(-6f * dt);
             flyPitch = Mathf.Lerp(flyPitch, Mathf.Clamp(flight.z * 26f - flight.y * 14f, -30f, 34f), follow);
             flyRoll = Mathf.Lerp(flyRoll, Mathf.Clamp(-flight.x * 16f, -18f, 18f), follow);
