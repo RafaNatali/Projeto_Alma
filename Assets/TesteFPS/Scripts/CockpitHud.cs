@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace TesteFPS
 {
     // Estado do mecha nas bordas da tela, com o mesmo lugar para cada coisa nos dois modos:
-    // lugar e abates em cima à esquerda, vida em cima no meio, dash embaixo à esquerda, calor da arma embaixo à direita.
+    // lugar e abates em cima à esquerda, vida em cima no meio, dash e mísseis embaixo à esquerda, calor da arma embaixo à direita.
     // Em 1ª pessoa fica projetado no vidro (balança com a cabine) e a fileira de baixo está no painel físico.
     [DefaultExecutionOrder(192)]
     public class CockpitHud : MonoBehaviour
@@ -23,6 +23,7 @@ namespace TesteFPS
         [SerializeField] private Vector2 sectorPlace = new Vector2(-762f, 453f);
         [SerializeField] private Vector2 mapPlace = new Vector2(-800f, 276f);
         [SerializeField] private Vector2 dashPlace = new Vector2(-852f, -440f);
+        [SerializeField] private Vector2 missilePlace = new Vector2(-716f, -440f);
         [SerializeField] private Vector2 weaponPlace = new Vector2(742f, -450f);
         [Tooltip("Abaixo desta fração a blindagem fica vermelha.")]
         [SerializeField, Range(0f, 1f)] private float criticalArmor = 0.3f;
@@ -31,10 +32,14 @@ namespace TesteFPS
         public RectTransform SectorSlot { get; private set; } // placa do lugar; quem escreve nela é o HudRadar
 
         private const float DashRadius = 56f;
-        private RectTransform glass, dash, gun, strip;
+        private RectTransform glass, dash, missile, gun, strip;
         private Image healthImage, weaponFill;
         private Text healthText, shieldText, dashText, heatText;
-        private UIArc dashArc;
+        private UIArc dashArc, missileArc;
+        private Image missileImage;
+        private Text missileText;
+        private float missilePulse, missileShake; // 1 = acabou de ficar pronto / apertou antes da hora
+        private bool wasRecharging;
         private MechaRow row;
         private float shownHealth = 1f;
 
@@ -45,23 +50,28 @@ namespace TesteFPS
             SectorSlot = HudUI.NewPlate("Lugar", glass, style, new Vector2(308f, 94f)).rectTransform;
             BuildArmor();
             BuildDash();
+            BuildMissiles();
             BuildWeapon();
 
             strip = HudUI.NewPlate("Faixa", glass, style, new Vector2(100f, 60f), new Vector2(0f, -474f)).rectTransform;
-            row = new MechaRow(strip, style, Vector2.zero, 1.2f, missileIcon);
+            row = new MechaRow(strip, style, Vector2.zero, 1.2f);
             strip.sizeDelta = new Vector2(row.Width + 44f, 60f);
         }
 
         private void Start()
         {
             PlayerEnergy.Instance.OnDenied += row.ShowDenied;
+            missiles.OnNotReady += Missiles_NotReady;
             HudBoot.Play(glass, 0.15f);
         }
 
         private void OnDestroy()
         {
             if (PlayerEnergy.Instance != null) PlayerEnergy.Instance.OnDenied -= row.ShowDenied;
+            if (missiles != null) missiles.OnNotReady -= Missiles_NotReady;
         }
+
+        private void Missiles_NotReady() => missileShake = 1f;
 
         private void BuildArmor()
         {
@@ -80,6 +90,37 @@ namespace TesteFPS
             HudUI.NewArc("Trilho", dash, style.Track, DashRadius, 5f, 90f, -360f);
             dashArc = HudUI.NewArc("Carga", dash, style.Attention, DashRadius, 5f, 90f, -360f);
             dashText = HudUI.NewText(dash, style.Bold, "DASH", Vector2.zero, 28, TextAnchor.MiddleCenter, style.Neutral);
+        }
+
+        // Igual ao dash: o anel enche durante a recarga. No meio, os segundos que faltam ou quantos mísseis dá para lançar.
+        private void BuildMissiles()
+        {
+            missile = HudUI.NewRect("Mísseis", glass);
+            HudUI.NewArc("Fundo", missile, style.Plate, DashRadius * 0.5f, DashRadius, 0f, 360f);
+            HudUI.NewArc("Trilho", missile, style.Track, DashRadius, 5f, 90f, -360f);
+            missileArc = HudUI.NewArc("Recarga", missile, style.Attention, DashRadius, 5f, 90f, -360f);
+            missileImage = HudUI.NewImage("Ícone dos mísseis", missile, missileIcon, style.Neutral, Vector2.one * 36f, new Vector2(0f, 20f));
+            missileImage.preserveAspect = true;
+            missileText = HudUI.NewText(missile, style.Mono, "", new Vector2(0f, -17f), 34, TextAnchor.MiddleCenter, style.Neutral);
+        }
+
+        private void UpdateMissiles()
+        {
+            bool recharging = missiles.CooldownLeft > 0f;
+            if (wasRecharging && !recharging) missilePulse = 1f;
+            wasRecharging = recharging;
+            missilePulse = Mathf.MoveTowards(missilePulse, 0f, Time.unscaledDeltaTime / 0.45f);
+            missileShake = Mathf.MoveTowards(missileShake, 0f, Time.unscaledDeltaTime / 0.35f);
+
+            int count = missiles.IsLocking ? missiles.Locks.Count : Mathf.Min(missiles.MaxLocks, PlayerEnergy.Instance.AffordableMissiles);
+            bool empty = !recharging && !missiles.IsLocking && count == 0; // recarregou, mas falta energia
+            missileArc.Set(DashRadius, missiles.Ready);
+            missileArc.color = empty || missileShake > 0f ? style.Danger : recharging ? style.Neutral : style.Attention;
+            missileImage.color = recharging || empty ? style.Label : style.Neutral;
+            missileText.color = empty ? style.DangerText : missiles.IsLocking ? style.Attention : style.Neutral;
+            SetText(missileText, recharging ? missiles.CooldownLeft.ToString("0.0").Replace('.', ',') : count.ToString());
+            missile.localScale = Vector3.one * (1f + 0.22f * missilePulse);
+            missile.anchoredPosition += Vector2.right * (Mathf.Sin(missileShake * 40f) * 7f * missileShake);
         }
 
         // Silhueta que enche conforme o calor, com o número ao lado.
@@ -107,8 +148,10 @@ namespace TesteFPS
             Place(SectorSlot, sectorPlace, side);
             Place(RadarSlot, mapPlace, side);
             Place(dash, dashPlace, side);
+            Place(missile, missilePlace, side);
             Place(gun, weaponPlace, side);
-            row.Refresh(missiles);
+            row.Refresh();
+            UpdateMissiles();
 
             shownHealth = Mathf.Lerp(shownHealth, PlayerHealth.Instance.Normalized, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
             healthImage.rectTransform.anchorMax = new Vector2(shownHealth, 1f);

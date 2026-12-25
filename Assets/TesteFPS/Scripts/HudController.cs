@@ -70,7 +70,7 @@ namespace TesteFPS
         private readonly List<Image> markers = new List<Image>();
         private readonly Dictionary<Enemy, float> markTime = new Dictionary<Enemy, float>();
         private float hintTimer = 14f;
-        private float energyDenied, armorNotice, combatNotice;
+        private float energyDenied, missileDenied, armorNotice, combatNotice;
         private bool wasCritical;
 
         private void Awake()
@@ -132,6 +132,7 @@ namespace TesteFPS
             PlayerHealth.Instance.OnDamaged += Player_Damaged;
             spawner.OnCombatChanged += Spawner_CombatChanged;
             PlayerEnergy.Instance.OnDenied += Energy_Denied;
+            missiles.OnNotReady += Missiles_NotReady;
         }
 
         private void OnDestroy()
@@ -139,10 +140,12 @@ namespace TesteFPS
             if (PlayerHealth.Instance != null) PlayerHealth.Instance.OnDamaged -= Player_Damaged;
             if (spawner != null) spawner.OnCombatChanged -= Spawner_CombatChanged;
             if (PlayerEnergy.Instance != null) PlayerEnergy.Instance.OnDenied -= Energy_Denied;
+            if (missiles != null) missiles.OnNotReady -= Missiles_NotReady;
         }
 
         private void Spawner_CombatChanged(bool inCombat) => combatNotice = 1.8f;
         private void Energy_Denied() => energyDenied = warningTime;
+        private void Missiles_NotReady() => missileDenied = warningTime;
 
         private void Player_Damaged(Vector3 origin)
         {
@@ -347,6 +350,7 @@ namespace TesteFPS
 
             if (armorNotice > 0f && !PlayerHealth.IsDead) warning.Set("VIDA CRÍTICA", style.Neutral, 1f, true);
             else if (weapons.IsOverheated) warning.Set("SUPERAQUECIDA", style.Neutral, 1f, true);
+            else if (missileDenied > 0f && missiles.CooldownLeft > 0f) warning.Set("MÍSSEIS PRONTOS EM " + Mathf.CeilToInt(missiles.CooldownLeft) + " s", style.Attention);
             else warning.Set(energyDenied > 0f ? "SEM ENERGIA" : "", style.Attention);
             warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 38f);
 
@@ -358,6 +362,7 @@ namespace TesteFPS
             if (!GameClock.IsStopped) hintTimer -= dt;
             armorNotice -= dt;
             energyDenied -= dt;
+            missileDenied -= dt;
             combatNotice -= dt;
         }
 

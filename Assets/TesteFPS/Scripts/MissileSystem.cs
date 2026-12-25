@@ -11,6 +11,7 @@ namespace TesteFPS
     {
         public event Action OnLaunched;      // começo da salva
         public event Action OnMissileFired;  // cada míssil
+        public event Action OnNotReady;      // apertou durante a recarga
 
         [Header("Componentes")]
         [SerializeField] private GameInput gameInput;
@@ -40,10 +41,10 @@ namespace TesteFPS
         public float CandidateProgress => Mathf.Clamp01(lockTimer / LockInterval);
         public int MaxLocks => maxLocks + RunStats.ExtraLocks;
         public float LockRadius => lockRadius;
-        public float Ready => 1f - Mathf.Clamp01(cooldownTimer / cooldown);
+        public float Ready => cooldownTimer > 0f ? 1f - cooldownTimer / cooldownTotal : 1f; // 0 a 1
         public float CooldownLeft => cooldownTimer; // s
 
-        private float cooldownTimer;
+        private float cooldownTimer, cooldownTotal; // o total muda com a habilidade e as melhorias
         private MissileModes.Info mode;
 
         private void Awake() => mode = GameSession.InTraining ? MissileModes.All[0] : MissileModes.Chosen;
@@ -64,7 +65,13 @@ namespace TesteFPS
 
         private void MissilePressed(object sender, EventArgs e)
         {
-            if (cooldownTimer > 0f || PlayerHealth.IsDead || PlayerEnergy.Instance.AffordableMissiles < 1)
+            if (cooldownTimer > 0f && !PlayerHealth.IsDead)
+            {
+                TesteAssets.Instance.Play2D(TesteAssets.Instance.denied, 0.5f, 0f);
+                OnNotReady?.Invoke();
+                return;
+            }
+            if (PlayerHealth.IsDead || PlayerEnergy.Instance.AffordableMissiles < 1)
             {
                 PlayerEnergy.Instance.Deny();
                 return;
@@ -162,7 +169,7 @@ namespace TesteFPS
 
         private IEnumerator LaunchAll(Enemy[] targets)
         {
-            cooldownTimer = cooldown * mode.cooldown * RunStats.MissileCooldown;
+            cooldownTimer = cooldownTotal = cooldown * mode.cooldown * RunStats.MissileCooldown;
             OnLaunched?.Invoke();
             TesteAssets assets = TesteAssets.Instance;
             int joined = 1;
