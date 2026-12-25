@@ -350,7 +350,7 @@ namespace TesteFPS
 
             if (armorNotice > 0f && !PlayerHealth.IsDead) warning.Set("VIDA CRÍTICA", style.Neutral, 1f, true);
             else if (weapons.IsOverheated) warning.Set("SUPERAQUECIDA", style.Neutral, 1f, true);
-            else if (missileDenied > 0f && missiles.CooldownLeft > 0f) warning.Set("MÍSSEIS PRONTOS EM " + Mathf.CeilToInt(missiles.CooldownLeft) + " s", style.Attention);
+            else if (missileDenied > 0f && missiles.CooldownLeft > 0f) warning.Set("SEM MÍSSEIS", style.Attention);
             else warning.Set(energyDenied > 0f ? "SEM ENERGIA" : "", style.Attention);
             warning.rect.anchoredPosition = Vector2.down * (Mathf.Max(aim.RadiusFraction * HudUI.ScreenHeight, gaugeRadius) + 38f);
 
