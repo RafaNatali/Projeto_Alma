@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -71,7 +72,7 @@ namespace TesteFPS
         // Solta um item no chão, desta raridade ou melhor.
         public void Drop(Vector3 position, Rarity minimum)
         {
-            position.y = 0f;
+            if (!ZeroGravity.Active) position.y = 0f; // sem gravidade, flutua onde caiu
             // Na luta final, metade é Reparo ou Célula e a outra metade ajuda de verdade.
             bool final = RunController.Instance.IsFinalBoss;
             Info info = final && UnityEngine.Random.value < 0.5f ? infos[UnityEngine.Random.Range(0, 2)] : Roll(final ? Rarity.Incomum : minimum);
@@ -160,6 +161,38 @@ namespace TesteFPS
                     PlayerHealth.Instance.IsPhased = true;
                     HordeVfx.Play(vfx.phaseShield, feet + Vector3.up * 0.3f, 1f, info.duration, Player.Instance.transform);
                     break;
+                case PowerupKind.SucataBoa:
+                    progress.AddCargo(Mathf.RoundToInt(info.amount));
+                    break;
+                case PowerupKind.OndaDeChoque:
+                    foreach (Enemy enemy in Enemy.Active)
+                        if ((enemy.Center - feet).magnitude < 18f) enemy.Push((enemy.Center - feet).normalized * 26f);
+                    Protocols.Burst(18f, info.amount, 2.4f);
+                    Projectile.DestroyEnemyBullets(feet, 30f);
+                    break;
+                case PowerupKind.TempoMorto:
+                    Enemy.SlowUntil = Time.time + info.duration;
+                    HordeVfx.Play(vfx.freeze, feet + Vector3.up * 0.3f, 1f, 1f);
+                    break;
+                case PowerupKind.OficinaDeCampo:
+                    PlayerHealth.Instance.Heal(info.amount);
+                    PlayerEnergy.Instance.Refill();
+                    PlayerWeapons weapons = Player.Instance.GetComponentInChildren<PlayerWeapons>();
+                    if (weapons != null) weapons.CoolDown();
+                    HordeVfx.Play(vfx.repair, feet, 1f, 1f, Player.Instance.transform);
+                    break;
+                case PowerupKind.TrevoDeMetal:
+                    progress.AddPermanent(0f, 0f, info.amount);
+                    break;
+                case PowerupKind.PacoteDuplo:
+                    progress.AddCrate(Rarity.Raro, 2);
+                    break;
+                case PowerupKind.ChuvaDeMorteiros:
+                    StartCoroutine(Shells(info.amount));
+                    break;
+                case PowerupKind.BuracoNegro:
+                    StartCoroutine(BlackHole(info.amount));
+                    break;
             }
             if (info.duration > 0f) StartTimer(info);
         }
@@ -199,6 +232,74 @@ namespace TesteFPS
             if (item.info.kind == PowerupKind.PlacaExtra) PlayerHealth.Instance.Shield = 0f;
             if (item.info.kind == PowerupKind.BlindagemDeFase) PlayerHealth.Instance.IsPhased = false;
             if (item.info.kind == PowerupKind.Interferencia) Enemy.FrozenUntil = 0f;
+            if (item.info.kind == PowerupKind.TempoMorto) Enemy.SlowUntil = 0f;
+        }
+
+        // Doze explosões em cima dos grupos mais próximos.
+        private IEnumerator Shells(float damage)
+        {
+            for (int i = 0; i < 12 && !PlayerHealth.IsDead; i++)
+            {
+                Vector3 player = Player.Instance.transform.position;
+                List<Enemy> near = Enemy.Active.FindAll(enemy => (enemy.Center - player).sqrMagnitude < 45f * 45f);
+                if (near.Count > 0)
+                {
+                    Vector3 point = near[UnityEngine.Random.Range(0, near.Count)].Center;
+                    HordeVfx.Play(HordeVfx.Instance.blast, point, 7f, 1f);
+                    HordeSounds.Instance.mortarBlast.Play(point);
+                    CameraFeel.Instance.ShakeAt(point, 0.3f, 50f);
+                    WeaponModule.Blast(point, 7f, damage * RunStats.Damage, DamageSource.Protocolo);
+                }
+                yield return new WaitForSeconds(0.3f);
+            }
+        }
+
+        // Puxa a horda para um ponto por três segundos e estoura.
+        private IEnumerator BlackHole(float damage)
+        {
+            Vector3 forward = Camera.main.transform.forward;
+            if (!ZeroGravity.Active) forward = new Vector3(forward.x, 0f, forward.z).normalized;
+            Vector3 point = Player.Instance.transform.position + Vector3.up * 3f + forward * 16f;
+            HordeVfx.Play(HordeVfx.Instance.vortex, point, 5f, 3f);
+            for (float time = 0f; time < 3f; time += Time.deltaTime)
+            {
+                foreach (Enemy enemy in Enemy.Active)
+                {
+                    Vector3 to = point - enemy.transform.position;
+                    if (enemy.IsBoss || to.magnitude > 38f || to.magnitude < 1.5f) continue;
+                    if (enemy.IsGrounded) to.y = 0f;
+                    enemy.transform.position += to.normalized * (22f * Time.deltaTime);
+                }
+                yield return null;
+            }
+            HordeVfx.Play(HordeVfx.Instance.blast, point, 14f, 1f);
+            TesteAssets.Instance.PlayExplosion(point, 0.9f);
+            CameraFeel.Instance.Shake(0.9f);
+            WeaponModule.Blast(point, 14f, damage * RunStats.Damage, DamageSource.Protocolo);
+        }
+
+        // Adrenalina: quanto menos vida, mais dano.
+        public float Adrenaline
+        {
+            get
+            {
+                foreach (Active item in Current) if (item.info.kind == PowerupKind.Adrenalina) return 1f + item.info.amount * (1f - PlayerHealth.Instance.Normalized);
+                return 1f;
+            }
+        }
+
+        private float stormTimer;
+
+        // Os que agem o tempo todo enquanto duram.
+        private void TickActive(PowerupKind kind, float amount)
+        {
+            Vector3 chest = Player.Instance.transform.position + Vector3.up * 2f;
+            if (kind == PowerupKind.RedomaCortaBalas) Projectile.DestroyEnemyBullets(chest, amount);
+            if (kind != PowerupKind.Tempestade) return;
+            stormTimer -= Time.deltaTime;
+            if (stormTimer > 0f) return;
+            stormTimer = 0.45f;
+            if (ChainArc.Strike(chest, null, 4, amount * RunStats.Damage, DamageSource.Protocolo, 24f) > 0) HordeSounds.Instance.arc.Play(chest);
         }
 
         private void Update()
@@ -208,6 +309,7 @@ namespace TesteFPS
             {
                 Active item = Current[i];
                 item.left -= Time.deltaTime;
+                if (!PlayerHealth.IsDead) TickActive(item.info.kind, item.info.amount);
                 if (item.left > 0f && !(item.info.kind == PowerupKind.PlacaExtra && PlayerHealth.Instance.Shield <= 0f)) continue;
                 Finish(item);
                 changed = true;
@@ -248,6 +350,27 @@ namespace TesteFPS
                     case PowerupKind.Sincronia:
                         RunStats.HeatPerShot = 0f;
                         RunStats.FireInterval *= 0.5f;
+                        break;
+                    case PowerupKind.Lubrificante: RunStats.Speed *= 1f + item.info.amount; break;
+                    case PowerupKind.BateriaDeBolso: RunStats.EnergyRegen *= 1f + item.info.amount; break;
+                    case PowerupKind.LenteDeAumento:
+                        RunStats.AimCircle *= 1.3f;
+                        RunStats.LockInterval *= 0.5f;
+                        break;
+                    case PowerupKind.PolvoraSeca: RunStats.ExplosiveShot += item.info.amount; break;
+                    case PowerupKind.GatilhoDuplo: RunStats.DoubleShot += item.info.amount; break;
+                    case PowerupKind.Elastico: RunStats.Bounces += 2; break;
+                    case PowerupKind.CascaGrossa: RunStats.DamageTaken *= 1f - item.info.amount; break;
+                    case PowerupKind.ImaPotente: RunStats.SoulRange *= 1f + item.info.amount; break;
+                    case PowerupKind.Refluxo:
+                        RunStats.HeatPerShot *= 0.5f;
+                        RunStats.Cooling *= 2.5f;
+                        break;
+                    case PowerupKind.SalvaExtra: RunStats.MissilesPerLock++; break;
+                    case PowerupKind.Frenesi:
+                        RunStats.FireInterval *= 0.6f;
+                        RunStats.Speed *= 1.3f;
+                        RunStats.HealOnKill += item.info.amount;
                         break;
                 }
             }

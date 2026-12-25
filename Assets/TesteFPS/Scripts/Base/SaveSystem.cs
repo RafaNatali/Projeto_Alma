@@ -31,6 +31,7 @@ namespace TesteFPS
         public int milestone;                    // último marco da dívida atingido: 0 a 4. Vale para as vantagens da Ponte
         public bool pendingWelcome = true;       // ainda não falaram desta volta
         public bool debtCleared;                 // já quitou uma vez e recebeu o prêmio
+        public int missileMode;                  // habilidade dos mísseis escolhida: MissileMode
         public int threat, threatMax, threatPaid; // ameaça escolhida, a maior aberta e a maior já premiada
         public List<string> orders = new List<string>(); // ordens cumpridas
         public int familyWins;                   // um bit por tipo de arma com que já venceu
@@ -84,6 +85,7 @@ namespace TesteFPS
             if (current.orders == null) current.orders = new List<string>();
             current.items.RemoveAll(item => !ItemCatalog.Instance.Exists(item));
             if (current.Weapon == null) current.equippedWeapon = 0;
+            if (current.missileMode < 0 || current.missileMode >= MissileModes.All.Length) current.missileMode = 0;
             for (int i = 0; i < current.equippedParts.Length; i++)
                 if (current.Find(current.equippedParts[i]) == null) current.equippedParts[i] = 0;
         }

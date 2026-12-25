@@ -73,6 +73,7 @@ namespace TesteFPS
             }
             if (enemy.HealthNormalized >= 0.999f && build.Has(UpgradeKind.PrimeiroGolpe)) amount *= 1.4f;
             if (PlayerEnergy.Instance.Normalized > 0.8f && build.Has(UpgradeKind.Reserva)) amount *= 1.1f;
+            if (PowerupEffects.Instance != null) amount *= PowerupEffects.Instance.Adrenaline;
             return LoadoutPerks.ModifyDamage(enemy, amount);
         }
 
@@ -116,6 +117,7 @@ namespace TesteFPS
 
         private void Player_Dash(object sender, EventArgs e)
         {
+            if (ZeroGravity.Active && progress.Has(UpgradeKind.PousoPesado)) Burst(landingRadius, landingDamage, 1f); // sem chão, vale no dash
             if (!progress.Has(UpgradeKind.DashDeChoque)) return;
             Vector3 center = Player.Instance.transform.position + Vector3.up * 1.6f;
             foreach (Enemy enemy in Enemy.Active)

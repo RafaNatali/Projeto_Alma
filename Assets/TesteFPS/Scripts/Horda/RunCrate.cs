@@ -17,7 +17,11 @@ namespace TesteFPS
             if (RunController.Instance.Current != RunController.State.EmCombate) return;
             Vector3 toPlayer = Player.Instance.transform.position - transform.position;
             // Também vale passando por cima, até 6 m.
-            if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;
+            if (ZeroGravity.Active)
+            {
+                if (toPlayer.magnitude > pickRange + 2f) return;
+            }
+            else if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;
             RunController.Instance.Crates.Remove(this);
             if (IsBig) RunController.Instance.Progress.AddCrate(Rarity.Raro, 2);
             else RunController.Instance.Progress.AddCrate();

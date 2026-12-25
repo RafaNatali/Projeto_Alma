@@ -88,6 +88,14 @@ namespace TesteFPS
             if (perks.Contains(Perk.VisaoLetal)) RunStats.CritChance += 0.2f;
             if (perks.Contains(Perk.Sanguessuga)) RunStats.HealOnKill += 0.3f;
             if (perks.Contains(Perk.CirculoMaior)) RunStats.AimCircle = 1.1f;
+            if (perks.Contains(Perk.RecargaDeMisseis)) RunStats.MissileCooldown *= 0.8f;
+            if (perks.Contains(Perk.CirculacaoFria)) RunStats.Cooling *= 1.4f;
+            if (perks.Contains(Perk.BateriaQuente)) RunStats.EnergyRegen *= 1.35f;
+            if (perks.Contains(Perk.NucleoGemeo))
+            {
+                RunStats.ModuleReach *= 1.2f;
+                RunStats.ModuleInterval *= 0.9f;
+            }
         }
     }
 }

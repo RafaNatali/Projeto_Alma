@@ -7,7 +7,7 @@ namespace TesteFPS
     // Escolher arma e peças. Passar por um item mostra no mecha e compara; clicar equipa.
     public class HangarTab : BaseTab
     {
-        private const int WeaponSlot = 4, PerPage = 7;
+        private const int WeaponSlot = 4, MissileSlot = 5, PerPage = 7;
 
         private int slot = WeaponSlot;
         private int pageIndex;
@@ -17,6 +17,8 @@ namespace TesteFPS
         private int focusDetail = -1; // botão dos detalhes que continua escolhido depois de usado
         private GameObject sellRepeated;
         private readonly Dictionary<GameObject, ItemInstance> rows = new Dictionary<GameObject, ItemInstance>();
+        private readonly Dictionary<GameObject, MissileMode> missileRows = new Dictionary<GameObject, MissileMode>();
+        private MissileMode focusedMissile;
         private GameObject standardRow;
         private RectTransform details;
         private ItemInstance focused;
@@ -35,19 +37,21 @@ namespace TesteFPS
             MenuKit kit = screen.Kit;
             SaveData save = SaveSystem.Current;
             rows.Clear();
+            missileRows.Clear();
             // Escolhendo o espaço: mecha inteiro no berço. Escolhendo a peça: a câmera chega perto dela.
-            screen.Ship.LookAt(focusSlots ? ShipInterior.View.Mecha : slot == WeaponSlot ? ShipInterior.View.Arma : ShipInterior.View.Sensores + slot);
+            screen.Ship.LookAt(focusSlots || slot == MissileSlot ? ShipInterior.View.Mecha : slot == WeaponSlot ? ShipInterior.View.Arma : ShipInterior.View.Sensores + slot);
 
             // Espaços do mecha.
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
                 int index = i;
-                bool weapon = i == WeaponSlot;
-                ItemInstance worn = weapon ? save.Weapon : save.Part((PartSlot)i);
-                Sprite icon = worn != null ? ItemCatalog.Instance.IconOf(worn) : weapon ? ItemCatalog.Instance.starter.icon : screen.SlotIcon((PartSlot)i);
-                string title = weapon ? "ARMA" : PerkText.SlotName((PartSlot)i);
-                string name = worn != null ? ItemCatalog.Instance.TitleOf(worn) : weapon ? ItemCatalog.Instance.starter.title : "PADRÃO";
-                Button button = screen.ItemRow(screen.Content, worn, title, name, icon, new Vector2(-770f, 350f - (weapon ? 0 : i + 1) * 84f), new Vector2(300f, 76f), () =>
+                bool weapon = i == WeaponSlot, missile = i == MissileSlot;
+                MissileModes.Info mode = MissileModes.Chosen;
+                ItemInstance worn = missile ? null : weapon ? save.Weapon : save.Part((PartSlot)i);
+                Sprite icon = missile ? ItemCatalog.Instance.missileIcons[(int)mode.mode] : worn != null ? ItemCatalog.Instance.IconOf(worn) : weapon ? ItemCatalog.Instance.starter.icon : screen.SlotIcon((PartSlot)i);
+                string title = missile ? "MÍSSEIS" : weapon ? "ARMA" : PerkText.SlotName((PartSlot)i);
+                string name = missile ? mode.title : worn != null ? ItemCatalog.Instance.TitleOf(worn) : weapon ? ItemCatalog.Instance.starter.title : "PADRÃO";
+                Button button = screen.ItemRow(screen.Content, worn, title, name, icon, new Vector2(-770f, 350f - (weapon ? 0 : missile ? 1 : i + 2) * 84f), new Vector2(300f, 76f), () =>
                 {
                     slot = index;
                     pageIndex = 0;
@@ -60,7 +64,7 @@ namespace TesteFPS
                     if (focusSlots) First = button;
                 }
             }
-            Button start = kit.NewButton(screen.Content, "ESCOLHER CONTRATO", new Vector2(-770f, -95f), new Vector2(300f, 78f), () =>
+            Button start = kit.NewButton(screen.Content, "ESCOLHER CONTRATO", new Vector2(-770f, -178f), new Vector2(300f, 78f), () =>
             {
                 focusContract = true; // ao voltar do mapa, o cursor continua aqui
                 screen.ChooseContract();
@@ -69,12 +73,52 @@ namespace TesteFPS
             focusContract = false;
             kit.Primary(start);
 
-            DrawList(save);
+            if (slot == MissileSlot) DrawMissiles(save);
+            else DrawList(save);
             details = screen.Panel("Detalhes", new Vector2(30f, 30f), new Vector2(430f, 800f));
             focused = save.Find(focusedUid);
             DrawDetails();
             if (focusDetail >= 0 && focused != null) First = details.GetComponentsInChildren<Button>()[focusDetail];
             focusDetail = -1;
+        }
+
+        // Habilidades dos mísseis: todas liberadas, uma de cada vez.
+        private void DrawMissiles(SaveData save)
+        {
+            focusedUid = 0;
+            focusedMissile = MissileModes.Chosen.mode;
+            for (int i = 0; i < MissileModes.All.Length; i++)
+            {
+                MissileModes.Info info = MissileModes.All[i];
+                bool worn = save.missileMode == i;
+                Button row = screen.ItemRow(screen.Content, null, info.title, worn ? "EM USO" : "", ItemCatalog.Instance.missileIcons[i], new Vector2(-400f, 350f - i * 84f), new Vector2(400f, 76f), () =>
+                {
+                    save.missileMode = (int)info.mode;
+                    screen.PlayEquip();
+                    screen.Kit.Toast("EQUIPADO: " + info.title);
+                    SaveSystem.Save();
+                    screen.Redraw();
+                });
+                missileRows.Add(row.gameObject, info.mode);
+                if (worn)
+                {
+                    standardRow = row.gameObject;
+                    if (!focusSlots) First = row;
+                }
+            }
+        }
+
+        private void MissileDetails()
+        {
+            MissileModes.Info info = MissileModes.All[(int)focusedMissile];
+            MenuKit kit = screen.Kit;
+            kit.NewText(details, info.title, new Vector2(-195f, 370f), 28, TextAnchor.MiddleLeft, true);
+            kit.NewText(details, "HABILIDADE DOS MÍSSEIS", new Vector2(-195f, 338f), 18, TextAnchor.MiddleLeft).color = kit.Style.Label;
+            float y = 292f;
+            Stat("Dano por marca", 100f, info.damage * 100f, ref y, "%", 1);
+            Stat("Área da explosão", 100f, info.area * 100f, ref y, "%", 1);
+            Stat("Espera entre salvas", 100f, info.cooldown * 100f, ref y, "%", -1);
+            screen.Wrapped(details, info.about + "\n\nNo treino vale sempre o ENXAME RASTREADOR.", new Vector2(-195f, y - 6f), new Vector2(390f, 260f), 19);
         }
 
         private void DrawList(SaveData save)
@@ -199,6 +243,12 @@ namespace TesteFPS
         public override void Focus(GameObject selected)
         {
             if (selected == sellRepeated) return;
+            if (slot == MissileSlot)
+            {
+                if (!missileRows.TryGetValue(selected, out focusedMissile)) focusedMissile = MissileModes.Chosen.mode;
+                DrawDetails();
+                return;
+            }
             if (selected == standardRow) focused = null;
             else if (!rows.TryGetValue(selected, out focused))
             {
@@ -218,6 +268,11 @@ namespace TesteFPS
             {
                 details.GetChild(i).gameObject.SetActive(false);
                 Object.Destroy(details.GetChild(i).gameObject);
+            }
+            if (slot == MissileSlot)
+            {
+                MissileDetails();
+                return;
             }
             MenuKit kit = screen.Kit;
             SaveData save = SaveSystem.Current;
@@ -263,11 +318,20 @@ namespace TesteFPS
             note.color = screen.Kit.Style.Label;
             y -= 26f;
             Stat("Dano por segundo", Dps(a, now.WeaponPower), Dps(b, next.WeaponPower), ref y, "%", 1);
-            Stat("Dano por bala", 100f * a.damage * now.WeaponPower, 100f * b.damage * next.WeaponPower, ref y, "%", 1);
-            Stat("Balas por disparo", a.pellets, b.pellets, ref y, "", 1);
-            Stat("Cadência", 100f / a.interval, 100f / b.interval, ref y, "%", 1);
-            Stat("Calor por tiro", 100f * a.heat, 100f * b.heat, ref y, "%", -1);
-            Stat("Inimigos atravessados", a.pierce, b.pierce, ref y, "", 1);
+            Stat(b.IsMelee ? "Dano por golpe" : "Dano por bala", 100f * a.damage * now.WeaponPower, 100f * b.damage * next.WeaponPower, ref y, "%", 1);
+            if (b.IsMelee)
+            {
+                Stat("Golpes por minuto", 667f / a.interval, 667f / b.interval, ref y, "", 1);
+                Stat("Alcance do golpe", b.reach, b.reach, ref y, " m", 0);
+                Stat("Alcance da investida", b.lunge, b.lunge, ref y, " m", 0);
+            }
+            else
+            {
+                Stat("Balas por disparo", a.pellets * a.burst, b.pellets * b.burst, ref y, "", 1);
+                Stat("Cadência", 100f / a.interval, 100f / b.interval, ref y, "%", 1);
+                Stat("Calor por tiro", 100f * a.heat, 100f * b.heat, ref y, "%", -1);
+                Stat("Inimigos atravessados", a.pierce, b.pierce, ref y, "", 1);
+            }
             y -= 8f;
         }
 
@@ -352,7 +416,7 @@ namespace TesteFPS
             screen.Redraw();
         }
 
-        private static float Dps(WeaponData weapon, float power) => 100f * weapon.damage * weapon.pellets * power / weapon.interval;
+        private static float Dps(WeaponData weapon, float power) => weapon.Dps(power);
 
         private static List<string> PerkLines(Loadout loadout)
         {

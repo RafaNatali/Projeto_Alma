@@ -119,7 +119,7 @@ namespace TesteFPS
 
         private void SpawnContainer(float awayFromPlayer, float farthest)
         {
-            if (FindSpot(awayFromPlayer, 2f, out Vector3 point, farthest)) Instantiate(containerPrefab, point, Quaternion.Euler(0f, Random.value * 360f, 0f));
+            if (FindSpot(awayFromPlayer, 2f, out Vector3 point, farthest)) Instantiate(containerPrefab, point, ZeroGravity.Active ? Random.rotation : Quaternion.Euler(0f, Random.value * 360f, 0f));
         }
 
         // Socorro: na luta final o mapa se esvazia e só vem um contêiner de tempos em tempos.
@@ -286,9 +286,29 @@ namespace TesteFPS
             }
         }
 
+        // Gravidade zero: em qualquer altura da arena.
+        private bool FindFlyingSpot(float awayFromPlayer, float clearRadius, out Vector3 point, float farthest)
+        {
+            Vector3 player = Player.Instance.transform.position;
+            for (int i = 0; i < 300; i++)
+            {
+                point = ZeroGravity.Center + Vector3.Scale(Random.insideUnitSphere, ZeroGravity.Size) * 0.88f;
+                float distance = Vector3.Distance(point, player);
+                if (distance < awayFromPlayer || distance > farthest) continue;
+                if (Physics.CheckSphere(point, clearRadius + 1f, worldMask, QueryTriggerInteraction.Ignore)) continue;
+                bool taken = false;
+                foreach (ArenaPlace place in Places) if ((place.transform.position - point).sqrMagnitude < 900f) taken = true;
+                foreach (SupplyContainer other in SupplyContainer.All) if ((other.transform.position - point).sqrMagnitude < 400f) taken = true;
+                if (!taken) return true;
+            }
+            point = Vector3.zero;
+            return false;
+        }
+
         // Lugar livre no chão, longe do jogador e dos outros.
         private bool FindSpot(float awayFromPlayer, float clearRadius, out Vector3 point, float farthest = 999f)
         {
+            if (ZeroGravity.Active) return FindFlyingSpot(awayFromPlayer, clearRadius, out point, farthest);
             Vector3 player = Player.Instance.transform.position;
             // Só sorteia perto o bastante: a arena é grande e quase tudo cairia longe demais.
             float left = Mathf.Max(-halfSize, player.x - farthest), right = Mathf.Min(halfSize, player.x + farthest);

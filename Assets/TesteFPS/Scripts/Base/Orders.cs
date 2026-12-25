@@ -31,7 +31,7 @@ namespace TesteFPS
             new Order { id = "abates", title = "Some 25.000 abates", prize = 3000, done = (run, died) => SaveSystem.Current.kills >= KillsGoal,
                 progress = save => Math.Min(save.kills, KillsGoal).ToString("N0", RunResultPanel.Culture) + " de " + KillsGoal.ToString("N0", RunResultPanel.Culture) },
             new Order { id = "longo", title = "Cumpra o contrato de 20 minutos", done = (run, died) => Won(run, died) && GameSession.Mode == GameMode.Contrato },
-            new Order { id = "familias", title = "Cumpra contratos com os 4 tipos de arma", done = (run, died) => Families(SaveSystem.Current) == 4, progress = save => Families(save) + " de 4" }
+            new Order { id = "familias", title = "Cumpra contratos com 4 tipos de arma", done = (run, died) => Families(SaveSystem.Current) >= 4, progress = save => Math.Min(Families(save), 4) + " de 4" }
         };
 
         public static bool IsDone(Order order) => SaveSystem.Current.orders.Contains(order.id);
@@ -41,7 +41,7 @@ namespace TesteFPS
         private static int Families(SaveData save)
         {
             int count = 0;
-            for (int i = 0; i < 4; i++) if ((save.familyWins & (1 << i)) != 0) count++;
+            for (int i = 0; i < 5; i++) if ((save.familyWins & (1 << i)) != 0) count++;
             return count;
         }
 

@@ -29,9 +29,12 @@ namespace TesteFPS
 
         private AudioSource loop;
         private float loopVolume;
+        private SpaceMark sphere; // em gravidade zero o lugar é uma bola, e não um círculo no chão
+        private float SphereRadius => radius * 1.6f;
 
         private void Start()
         {
+            if (ZeroGravity.Active) sphere = SpaceMark.Zone(transform, SphereRadius, color);
             if (kind != PlaceKind.Jazida && kind != PlaceKind.Extracao) return;
             Sound sound = kind == PlaceKind.Jazida ? HordeSounds.Instance.depositLoop : HordeSounds.Instance.extractionLoop;
             loop = HordeSounds.Instance.NewLoop(sound, transform);
@@ -44,9 +47,11 @@ namespace TesteFPS
             float dt = Time.deltaTime;
             TimeLeft -= dt;
             Vector3 toPlayer = Player.Instance.transform.position - transform.position;
-            PlayerInside = !PlayerHealth.IsDead && new Vector2(toPlayer.x, toPlayer.z).magnitude < radius && Mathf.Abs(toPlayer.y) < 8f;
+            bool near = ZeroGravity.Active ? (toPlayer + Vector3.up * 1.6f).magnitude < SphereRadius : new Vector2(toPlayer.x, toPlayer.z).magnitude < radius && Mathf.Abs(toPlayer.y) < 8f;
+            PlayerInside = !PlayerHealth.IsDead && near;
             Progress = Mathf.Clamp01(Progress + (PlayerInside ? dt / Mathf.Max(0.01f, holdTime) : -dt * 0.15f));
             fill.localScale = Vector3.one * (radius * Progress);
+            if (sphere != null) sphere.Show(color, Progress);
             if (loop != null) HordeSounds.Fade(loop, PlayerInside ? loopVolume : 0f);
             if (Progress >= 1f)
             {

@@ -15,7 +15,11 @@ namespace TesteFPS
         // Próprios de um modelo de peça. Novos sempre no fim: o arquivo salvo guarda o número.
         RotinaParalela, OlhoNoturno, CorteDeVento, Cicatrizacao, LeituraTotal, ReatorSemLacre, ColheitaVital, CascoDeCerco,
         // Só de armas
-        CanoGemeo, Ricochete, PontaExplosiva, GatilhoNervoso, NucleoFrio, Tungstenio, VisaoLetal, Sanguessuga
+        CanoGemeo, Ricochete, PontaExplosiva, GatilhoNervoso, NucleoFrio, Tungstenio, VisaoLetal, Sanguessuga,
+        // Mais poderes de modelos de peça: três por espaço
+        RecargaDeMisseis, TiroLongo, LeituraDeCaos, CirculacaoFria, BateriaQuente, NucleoGemeo, VooBlindado, RecargaAerea, Vendaval, Ancora, Amortecedor, UltimoFolego,
+        // Só de armas corpo a corpo
+        FioLongo, EcoDoGolpe, ImpetoConstante, BalaDevolvida
     }
 
     // Uma peça ou arma que o jogador tem. Vai inteira para o arquivo salvo.

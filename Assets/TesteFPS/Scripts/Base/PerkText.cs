@@ -37,6 +37,22 @@ namespace TesteFPS
                 case Perk.Tungstenio: return "TUNGSTÊNIO";
                 case Perk.VisaoLetal: return "VISÃO LETAL";
                 case Perk.Sanguessuga: return "SANGUESSUGA";
+                case Perk.RecargaDeMisseis: return "RECARGA DE MÍSSEIS";
+                case Perk.TiroLongo: return "TIRO LONGO";
+                case Perk.LeituraDeCaos: return "LEITURA DE CAOS";
+                case Perk.CirculacaoFria: return "CIRCULAÇÃO FRIA";
+                case Perk.BateriaQuente: return "BATERIA QUENTE";
+                case Perk.NucleoGemeo: return "NÚCLEO GÊMEO";
+                case Perk.VooBlindado: return "VOO BLINDADO";
+                case Perk.RecargaAerea: return "RECARGA AÉREA";
+                case Perk.Vendaval: return "VENDAVAL";
+                case Perk.Ancora: return "ÂNCORA";
+                case Perk.Amortecedor: return "AMORTECEDOR";
+                case Perk.UltimoFolego: return "ÚLTIMO FÔLEGO";
+                case Perk.FioLongo: return "FIO LONGO";
+                case Perk.EcoDoGolpe: return "ECO DO GOLPE";
+                case Perk.ImpetoConstante: return "ÍMPETO CONSTANTE";
+                case Perk.BalaDevolvida: return "BALA DEVOLVIDA";
                 default: return "";
             }
         }
@@ -75,6 +91,22 @@ namespace TesteFPS
                 case Perk.Tungstenio: return "as balas atravessam mais 2 inimigos";
                 case Perk.VisaoLetal: return "+20% de chance de crítico";
                 case Perk.Sanguessuga: return "cada abate devolve 0,3 de vida";
+                case Perk.RecargaDeMisseis: return "os mísseis voltam 20% mais rápido";
+                case Perk.TiroLongo: return "+20% de dano em alvos a mais de 35 m";
+                case Perk.LeituraDeCaos: return "cada crítico devolve 0,5 de energia";
+                case Perk.CirculacaoFria: return "a arma esfria 40% mais rápido";
+                case Perk.BateriaQuente: return "a energia volta 35% mais rápido";
+                case Perk.NucleoGemeo: return "módulos alcançam 20% mais longe e atiram 10% mais rápido";
+                case Perk.VooBlindado: return "planando ou voando, você recebe 25% menos dano";
+                case Perk.RecargaAerea: return "cada abate devolve 1 de energia";
+                case Perk.Vendaval: return "o dash solta um corte de 80 de dano em 7 m";
+                case Perk.Ancora: return "parado por 1 s, +25% de dano";
+                case Perk.Amortecedor: return "anula um golpe a cada 10 s";
+                case Perk.UltimoFolego: return "com menos de 40% da vida, +35% de dano";
+                case Perk.FioLongo: return "o golpe alcança 25% mais longe";
+                case Perk.EcoDoGolpe: return "30% de chance de o golpe se repetir";
+                case Perk.ImpetoConstante: return "o ímpeto cai pela metade da velocidade";
+                case Perk.BalaDevolvida: return "cada bala cortada devolve 2 de energia";
                 default: return "";
             }
         }
@@ -84,7 +116,7 @@ namespace TesteFPS
 
         public static string SlotName(PartSlot slot) => slot == PartSlot.Sensores ? "SENSORES" : slot == PartSlot.Nucleo ? "NÚCLEO" : slot == PartSlot.Asas ? "ASAS" : "PERNAS";
         public static string FamilyName(WeaponFamily family) =>
-            family == WeaponFamily.Rifle ? "RIFLE" : family == WeaponFamily.Metralhadora ? "METRALHADORA" : family == WeaponFamily.Escopeta ? "ESCOPETA" : "PRECISÃO";
+            family == WeaponFamily.Rifle ? "RIFLE" : family == WeaponFamily.Metralhadora ? "METRALHADORA" : family == WeaponFamily.Escopeta ? "ESCOPETA" : family == WeaponFamily.Precisao ? "PRECISÃO" : "CORPO A CORPO";
         public static string LineName(PartLine line) => line == PartLine.Leve ? "LEVE" : line == PartLine.Media ? "MÉDIA" : "PESADA";
     }
 }

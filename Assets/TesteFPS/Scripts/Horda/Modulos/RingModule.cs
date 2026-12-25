@@ -42,6 +42,7 @@ namespace TesteFPS
             for (int i = 0; i < BladeCount; i++)
             {
                 Vector3 side = Quaternion.Euler(0f, angle + i * 360f / BladeCount, 0f) * Vector3.forward;
+                if (ZeroGravity.Active) side = Quaternion.Euler(angle * 0.21f, 0f, angle * 0.13f) * side; // o plano do anel gira: cobre em cima e embaixo
                 blades[i].position = PlayerPoint + Vector3.up * height + side * Reach(orbit);
                 blades[i].rotation = Quaternion.Euler(0f, angle * 5f, 0f);
                 blades[i].localScale = Vector3.one * Area(1f);
@@ -60,13 +61,13 @@ namespace TesteFPS
                 if (i >= Enemy.Active.Count) continue;
                 Enemy enemy = Enemy.Active[i];
                 Vector3 offset = enemy.Center - PlayerPoint;
-                if (offset.x * offset.x + offset.z * offset.z > outer * outer || Mathf.Abs(offset.y - height) > 3.5f + enemy.Radius) continue;
+                if (offset.x * offset.x + offset.z * offset.z > outer * outer || Mathf.Abs(offset.y - height) > (ZeroGravity.Active ? outer : 3.5f + enemy.Radius)) continue;
                 if (lastHits.TryGetValue(enemy, out float last) && now - last < hitGap) continue;
                 for (int blade = 0; blade < BladeCount; blade++)
                 {
                     Vector3 distance = enemy.Center - blades[blade].position;
-                    distance.y = 0f;
-                    float reach = Area(bladeRadius) + enemy.Radius;
+                    if (!ZeroGravity.Active) distance.y = 0f;
+                    float reach = Area(bladeRadius) + enemy.Radius + (ZeroGravity.Active ? 1f : 0f);
                     if (distance.sqrMagnitude > reach * reach) continue;
                     lastHits[enemy] = now;
                     enemy.TakeDamage(Damage, blades[blade].position, DamageSource.Anel);

@@ -151,6 +151,19 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - Aba EFEITOS nas configurações: névoa com feixes de sol, luz rebatida, reflexos, sombras de contato, bloom, halo, riscos de luz, desfoque de fundo e desfoque de movimento. Cada um desliga sozinho. Tudo ligado custa cerca de 3 ms por quadro no editor, com 85 inimigos.
 - Nave com tinta gasta nas superfícies (`Editor/BoxUV.cs` cria as coordenadas de textura na importação).
 
+## Gravidade zero, corpo a corpo e mais conteúdo (25/12)
+
+**Feito**
+- Arena Órbita O01, "Cemitério de Colônias": combate aéreo em todas as direções. A gravidade zero só liga nesse mapa. Plano e fontes em `Plano_Gravidade_Zero.md`.
+- Contratos O01 de 20 e 5 minutos com 9 inimigos que só existem lá: Rêmora, Zênite, Esporão, Ouriço, Faroleiro, Guindaste, Colmeia, Aríete e Zelador.
+- 33 armas (16 antes), sendo 8 corpo a corpo, 40 peças (20 antes) e 44 powerups (22 antes), no jogo todo.
+- 6 habilidades de mísseis, escolhidas no Hangar. O treino usa sempre a padrão.
+- Testes com piloto automático e vida sem fim: um contrato curto inteiro na Órbita até a volta para a base, e trechos na Órbita e no Pátio passando pelas armas e pelos powerups novos. Um erro nos mísseis apareceu e foi corrigido.
+
+**Falta**
+- Todos os números novos são provisórios e ninguém jogou com eles. O contrato de 20 minutos da Órbita não foi jogado inteiro.
+- Conferir os sons: os golpes corpo a corpo usam sons que já existiam.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |

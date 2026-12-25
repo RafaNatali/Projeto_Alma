@@ -44,6 +44,10 @@ namespace TesteFPS
         public float CooldownLeft => cooldownTimer; // s
 
         private float cooldownTimer;
+        private MissileModes.Info mode;
+
+        private void Awake() => mode = GameSession.InTraining ? MissileModes.All[0] : MissileModes.Chosen;
+
         private float lockTimer;
 
         private void OnEnable()
@@ -147,26 +151,38 @@ namespace TesteFPS
             return count;
         }
 
+        // Torpedo: todas as marcas viram um míssil só, no alvo com mais vida.
+        private static Enemy[] Join(Enemy[] targets, out int count)
+        {
+            count = targets.Length;
+            Enemy best = targets[0];
+            foreach (Enemy enemy in targets) if (enemy.IsBoss && !best.IsBoss || enemy.IsBoss == best.IsBoss && enemy.HealthNormalized * enemy.BaseHealth > best.HealthNormalized * best.BaseHealth) best = enemy;
+            return new[] { best };
+        }
+
         private IEnumerator LaunchAll(Enemy[] targets)
         {
-            cooldownTimer = cooldown * RunStats.MissileCooldown;
+            cooldownTimer = cooldown * mode.cooldown * RunStats.MissileCooldown;
             OnLaunched?.Invoke();
             TesteAssets assets = TesteAssets.Instance;
+            int joined = 1;
+            if (mode.mode == MissileMode.Torpedo) targets = Join(targets, out joined);
             for (int i = 0; i < targets.Length; i++)
             {
                 Transform pod = pods[i % pods.Length];
                 Vector3 side = Player.Instance.transform.right * (i % 2 == 0 ? -1f : 1f);
                 Vector3 dir = (Vector3.up * 1.1f + side * UnityEngine.Random.Range(0.4f, 1f) + Player.Instance.transform.forward * 0.5f).normalized;
                 if (PlayerEnergy.Instance.AffordableMissiles < 1) break; // um dash no meio gastou o resto
-                PlayerEnergy.Instance.SpendMissile();
+                for (int n = 0; n < joined && PlayerEnergy.Instance.AffordableMissiles > 0; n++) PlayerEnergy.Instance.SpendMissile();
+                if (mode.mode == MissileMode.Chuva) dir = (Vector3.up * 2.4f + side * UnityEngine.Random.Range(0.1f, 0.5f)).normalized;
                 // Trava dupla: dois por marca. Enxame: cada um vira três mais fracos.
                 int count = RunStats.MissilesPerLock * (RunStats.Swarm ? 3 : 1);
-                float power = damage * RunStats.Damage * RunStats.MissileDamage * (RunStats.Swarm ? 0.45f : 1f);
+                float power = damage * RunStats.Damage * RunStats.MissileDamage * (RunStats.Swarm ? 0.45f : 1f) * joined;
                 for (int n = 0; n < count; n++)
                 {
                     Vector3 spread = n == 0 ? dir : (dir + UnityEngine.Random.insideUnitSphere * 0.7f).normalized;
                     HomingMissile missile = assets.Get(assets.missile, pod.position, Quaternion.LookRotation(spread));
-                    missile.Launch(targets[i], spread, power, RunStats.Swarm ? 0.65f : 1f);
+                    missile.Launch(targets[i], spread, power, (RunStats.Swarm ? 0.65f : 1f) * Mathf.Lerp(1f, 1.35f, (joined - 1) / 7f), mode);
                 }
                 assets.Play2D(assets.missileLaunch, 0.7f, 0.03f, 1f + 0.03f * i);
                 CameraFeel.Instance.Rumble(0.3f, 0.2f, 0.08f);

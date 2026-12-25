@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TesteFPS
 {
     // Quem causou o dano. Do Torreta em diante são armas que atiram sozinhas.
-    public enum DamageSource { Rifle, Missil, Inimigo, Contato, Torreta, Morteiro, Arco, Anel, Rastro, Campo, Protocolo }
+    public enum DamageSource { Rifle, Missil, Inimigo, Contato, Torreta, Morteiro, Arco, Anel, Rastro, Campo, Protocolo, Corte } // novos sempre no fim
 
     public interface IDamageable
     {
@@ -32,6 +32,9 @@ namespace TesteFPS
         private int bounces;           // ricochetes que ainda tem
         private float homingTurn, homingTime; // curva atrás do jogador
         private float blastRadius;     // > 0 = explode no que acertar
+        private int chain;             // para quantos inimigos o tiro salta
+        private float seekTurn;        // bala do jogador que persegue (graus por segundo)
+        private float streak;          // dano a mais por acerto seguido no mesmo alvo
         private static readonly List<Projectile> enemyBullets = new List<Projectile>();
         private static readonly RaycastHit[] hits = new RaycastHit[16];
 
@@ -45,7 +48,8 @@ namespace TesteFPS
             pierce = pierceCount;
             pierced.Clear();
             bounces = 0;
-            blastRadius = homingTime = rangeTime = 0f;
+            blastRadius = homingTime = rangeTime = seekTurn = streak = 0f;
+            chain = 0;
             trailScale = 1f;
             if (source == DamageSource.Inimigo) enemyBullets.Add(this);
             if (trail == null) return;
@@ -67,6 +71,14 @@ namespace TesteFPS
             blastRadius = explosionRadius;
         }
 
+        // Regras próprias de algumas armas principais.
+        public void SetRules(int jumps, float seekDegrees, float streakBonus)
+        {
+            chain = jumps;
+            seekTurn = seekDegrees;
+            streak = streakBonus;
+        }
+
         // Escopeta: some antes do alcance normal.
         public void SetRange(float meters) => timer = rangeTime = meters / velocity.magnitude;
 
@@ -75,16 +87,19 @@ namespace TesteFPS
 
         private void OnDisable() => enemyBullets.Remove(this);
 
-        // Lâminas da Égide.
-        public static void DestroyEnemyBullets(Vector3 point, float radius)
+        // Lâminas da Égide e golpes corpo a corpo. Devolve quantas balas destruiu.
+        public static int DestroyEnemyBullets(Vector3 point, float radius)
         {
+            int count = 0;
             for (int i = enemyBullets.Count - 1; i >= 0; i--)
             {
                 Projectile bullet = enemyBullets[i];
                 if ((bullet.transform.position - point).sqrMagnitude > radius * radius) continue;
                 TesteAssets.Instance.Vfx(TesteAssets.Instance.impact, bullet.transform.position, Quaternion.identity, 0.6f, 0.8f);
                 TesteAssets.Instance.Release(bullet.prefab.gameObject, bullet.gameObject);
+                count++;
             }
+            return count;
         }
 
         private void Update()
@@ -96,7 +111,9 @@ namespace TesteFPS
                 velocity = Vector3.RotateTowards(velocity, toPlayer.normalized * velocity.magnitude, homingTurn * Mathf.Deg2Rad * Time.deltaTime, 0f);
                 transform.rotation = Quaternion.LookRotation(velocity);
             }
+            if (seekTurn > 0f) Seek();
             Vector3 step = velocity * Time.deltaTime;
+            if (source == DamageSource.Inimigo && Enemy.IsSlowed) step *= 0.35f; // powerup Tempo morto
             if (pierce > 0 || pierced.Count > 0)
             {
                 if (PierceStep(step)) return;
@@ -132,7 +149,7 @@ namespace TesteFPS
                 }
                 pierce--;
                 pierced.Add(target);
-                target.TakeDamage(damage, hits[i].point, source);
+                Damage(target, hits[i].point);
                 Explode(hits[i].point, target); // uma explosão por bala, no primeiro que ela acertar
                 TesteAssets.Instance.Vfx(TesteAssets.Instance.impact, hits[i].point, Quaternion.LookRotation(-velocity), 0.7f, 0.8f);
             }
@@ -149,11 +166,38 @@ namespace TesteFPS
         {
             TesteAssets assets = TesteAssets.Instance;
             IDamageable target = other.GetComponentInParent<IDamageable>();
-            if (target != null) target.TakeDamage(damage, point, source);
+            if (target != null) Damage(target, point);
             else if (bounces > 0 && Bounce(point)) return;
             Explode(point, target);
             if (impactVfx) assets.Vfx(assets.impact, point, Quaternion.LookRotation(-velocity), target != null ? 0.7f : 0.45f, 0.8f);
             assets.Release(prefab.gameObject, gameObject);
+        }
+
+        private void Damage(IDamageable target, Vector3 point)
+        {
+            Enemy enemy = target as Enemy;
+            target.TakeDamage(streak > 0f && enemy != null ? damage * PlayerWeapons.Streak(enemy, streak) : damage, point, source);
+            if (chain <= 0 || enemy == null) return;
+            ChainArc.Strike(enemy.Center, enemy, chain, damage * 0.5f, source, 11f);
+            chain = 0; // só o primeiro que a bala acertar solta o raio
+        }
+
+        // Vira aos poucos para o inimigo mais perto da linha do tiro.
+        private void Seek()
+        {
+            Enemy best = null;
+            float bestAngle = 35f;
+            foreach (Enemy enemy in Enemy.Active)
+            {
+                Vector3 to = enemy.Center - transform.position;
+                float angle = Vector3.Angle(velocity, to);
+                if (angle >= bestAngle || to.sqrMagnitude > 55f * 55f) continue;
+                bestAngle = angle;
+                best = enemy;
+            }
+            if (best == null) return;
+            velocity = Vector3.RotateTowards(velocity, (best.Center - transform.position).normalized * velocity.magnitude, seekTurn * Mathf.Deg2Rad * Time.deltaTime, 0f);
+            transform.rotation = Quaternion.LookRotation(velocity);
         }
 
         // Quem levou a bala não leva a explosão também.

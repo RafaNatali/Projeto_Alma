@@ -323,7 +323,7 @@ namespace TesteFPS
             PlayerEnergy energy = PlayerEnergy.Instance;
             Show(energyGauge, energy.Normalized, energy.Normalized < 0.995f, energy.CanDash ? style.Neutral : style.Attention, dt);
             float heat = weapons.Temperature;
-            Show(heatGauge, heat, heat > 0.02f, weapons.IsOverheated ? style.Danger : style.Heat(heat), dt);
+            Show(heatGauge, heat, heat > 0.02f, weapons.IsMelee ? heat >= 0.98f ? style.Attention : style.Neutral : weapons.IsOverheated ? style.Danger : style.Heat(heat), dt);
             recentHit -= Time.deltaTime;
             float health = PlayerHealth.Instance.Normalized;
             Show(healthGauge, health, health < 0.6f || recentHit > 0f, health < criticalArmor ? style.Danger : style.Neutral, dt);
@@ -367,7 +367,8 @@ namespace TesteFPS
             InputActionAsset actions = MenuKit.Instance.Input.Actions;
             bool pad = CameraFeel.UsingGamepad();
             string Key(string action) => BindingNames.Get(actions[action], pad);
-            return BindingNames.Movement(actions["Move"], pad) + " mover   " + Key("Jump") + " pular/planar   " + Key("Dash") + " dash\n" +
+            string fly = ZeroGravity.Active ? " subir   " + Key("Descend") + " descer   " : " pular/planar   ";
+            return BindingNames.Movement(actions["Move"], pad) + " mover   " + Key("Jump") + fly + Key("Dash") + " dash\n" +
                    Key("Fire") + " atirar   " + Key("Aim") + " mirar   " + Key("Missile") + " segurar: mísseis   " + (pad ? "START" : "ESC") + " pause";
         }
 

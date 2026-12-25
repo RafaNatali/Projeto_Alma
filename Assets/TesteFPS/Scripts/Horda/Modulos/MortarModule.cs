@@ -50,7 +50,7 @@ namespace TesteFPS
         {
             if (Nearest(PlayerPoint, Reach(range)) == null) return false;
             Vector3 forward = Camera.main.transform.forward;
-            forward.y = 0f;
+            if (!ZeroGravity.Active) forward.y = 0f;
             forward.Normalize();
             for (int i = 0; i < barrageShells; i++) Launch(PlayerPoint + forward * (7f + i * barrageStep), i * 0.08f);
             return true;
@@ -83,7 +83,7 @@ namespace TesteFPS
 
         private void Launch(Vector3 target, float delay)
         {
-            if (Physics.Raycast(target + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) target = hit.point;
+            if (!ZeroGravity.Active && Physics.Raycast(target + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) target = hit.point;
             Vector3 from = PlayerPoint + Vector3.up * 3f;
             TesteAssets assets = TesteAssets.Instance;
             shells.Add(new Shell { view = assets.Get(shellPrefab, from, Quaternion.identity), from = from, to = target, time = -delay, damage = Damage });
@@ -97,7 +97,7 @@ namespace TesteFPS
                 Shell shell = shells[i];
                 shell.time += dt;
                 float t = Mathf.Clamp01(shell.time / flightTime);
-                Vector3 position = Vector3.Lerp(shell.from, shell.to, t) + Vector3.up * (4f * arc * t * (1f - t));
+                Vector3 position = Vector3.Lerp(shell.from, shell.to, t) + Vector3.up * ((ZeroGravity.Active ? 1f : 4f) * arc * t * (1f - t)); // sem gravidade quase não faz curva
                 Vector3 direction = position - shell.view.transform.position;
                 shell.view.transform.position = position;
                 if (direction.sqrMagnitude > 0.0001f) shell.view.transform.rotation = Quaternion.LookRotation(direction);

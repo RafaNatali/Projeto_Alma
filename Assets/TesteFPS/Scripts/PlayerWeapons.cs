@@ -59,6 +59,20 @@ namespace TesteFPS
         private float profilePower = 1f;
         private static PlayerWeapons instance;
         public static float Headshot => instance == null || instance.profile == null ? 1f : instance.profile.headshot;
+        public WeaponData Profile => profile;
+        public bool IsMelee => profile != null && profile.IsMelee;
+        private MeleeCombat melee;
+        private static Enemy streakTarget;
+        private static int streakCount;
+
+        // Acertos seguidos no mesmo alvo: cada um soma mais um pouco, até seis.
+        public static float Streak(Enemy enemy, float bonus)
+        {
+            streakCount = enemy == streakTarget ? Mathf.Min(6, streakCount + 1) : 0;
+            streakTarget = enemy;
+            return 1f + bonus * streakCount;
+        }
+
         public static bool PullsSouls => instance != null && instance.profile != null && instance.profile.pullsSouls;
 
         private void Awake()
@@ -67,6 +81,8 @@ namespace TesteFPS
             Loadout loadout = Loadout.Equipped;
             profile = GameSession.InTraining ? ItemCatalog.Instance.starter : loadout.WeaponData;
             profilePower = GameSession.InTraining ? 1f : loadout.WeaponPower;
+            melee = GetComponent<MeleeCombat>();
+            streakTarget = null;
         }
 
         private void Start()
@@ -84,7 +100,7 @@ namespace TesteFPS
 
         public float BulletSpeed => bulletSpeed;
         private const float ShortestInterval = 0.06f; // mais rápido que isto o jogo não acompanharia
-        private float WantedInterval => fireInterval * profile.interval * GlideScale * RunStats.FireInterval * Protocols.IntervalScale;
+        private float WantedInterval => fireInterval * profile.interval * GlideScale * RunStats.FireInterval * Protocols.IntervalScale / (1f + profile.heatHaste * (IsMelee ? 0f : Temperature));
         public float FireInterval => Mathf.Max(ShortestInterval, WantedInterval);
         // A cadência que passaria do limite vira dano, para nenhuma melhoria ser jogada fora.
         public float Damage => damage * profile.damage * profilePower * RunStats.Damage * RunStats.RifleDamage * (FireInterval / WantedInterval);
@@ -96,23 +112,34 @@ namespace TesteFPS
         public float LastFireTime { get; private set; } = float.NegativeInfinity;
 
         private float cooldown;
+        private int burstLeft; // armas de rajada: tiros que ainda vão sair deste aperto
+        private const float BurstGap = 0.055f; // s
         private float alarmTimer;
         private float furnaceUntil = float.NegativeInfinity;
         private bool furnaceOn;
 
         private void LateUpdate()
         {
+            if (IsMelee)
+            {
+                Temperature = melee.Momentum; // o mostrador da arma passa a contar o ímpeto
+                return;
+            }
             cooldown -= Time.deltaTime;
             bool firing = gameInput.FireHeld && !PlayerHealth.IsDead && !IsOverheated;
             UpdateTemperature();
             Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? bloomTime : 0.3f));
-            if (!firing || cooldown > 0f) return;
-            cooldown = FireInterval;
+            if (IsOverheated || PlayerHealth.IsDead) burstLeft = 0;
+            if (cooldown > 0f || (!firing && burstLeft <= 0)) return;
+            if (burstLeft <= 0) burstLeft = profile.burst;
+            burstLeft--;
+            cooldown = burstLeft > 0 ? BurstGap : FireInterval;
             Fire();
         }
 
         public void CoolDown()
         {
+            if (IsMelee) return;
             Temperature = 0f;
             IsOverheated = false;
             furnaceOn = false;
@@ -121,7 +148,7 @@ namespace TesteFPS
 
         public void ReduceHeat(float amount)
         {
-            if (!IsOverheated && !furnaceOn) Temperature = Mathf.Max(0f, Temperature - amount);
+            if (!IsOverheated && !furnaceOn && !IsMelee) Temperature = Mathf.Max(0f, Temperature - amount);
         }
 
         private void UpdateTemperature()
@@ -185,6 +212,14 @@ namespace TesteFPS
             OnOverheated?.Invoke();
         }
 
+        // Golpe corpo a corpo: tremor, mas sem cápsula nem clarão de cano.
+        public void NotifySwing(float strength)
+        {
+            LastFireTime = Time.time;
+            CameraFeel.Instance.Shake(0.12f * strength);
+            CameraFeel.Instance.Rumble(0.15f * strength, 0.3f, 0.08f);
+        }
+
         private void Fire()
         {
             Transform muzzle = tpsMuzzle;
@@ -211,7 +246,12 @@ namespace TesteFPS
                 bullet.Launch(assets.playerBullet, rotation * Vector3.forward * bulletSpeed, Damage, RunStats.Pierce + profile.pierce);
                 bullet.SetTrail(profile.trailScale);
                 if (profile.range > 0f) bullet.SetRange(profile.range);
-                if (RunController.IsRunning) bullet.SetSpecial(rebound ? 1 + RunStats.Bounces : RunStats.Bounces, IsFurnace ? furnaceRadius * RunStats.BlastRadius : explosive && i == 0 ? 3f * RunStats.BlastRadius : 0f);
+                if (RunController.IsRunning)
+                {
+                    float blast = IsFurnace ? furnaceRadius : explosive && i == 0 ? 3f : 0f;
+                    bullet.SetSpecial((rebound ? 1 : 0) + RunStats.Bounces + profile.bounces, Mathf.Max(blast, profile.blast) * RunStats.BlastRadius);
+                    bullet.SetRules(profile.chain, profile.homing, profile.streak);
+                }
             }
 
             GameObject flash = assets.Vfx(assets.muzzleFlash, muzzle.position, muzzle.rotation, 0.9f * profile.flashScale * Mathf.Lerp(0.5f, 1f, CameraFeel.Instance.EffectScale), 0.12f, muzzle);

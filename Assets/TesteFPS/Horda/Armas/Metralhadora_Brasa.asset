@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Metralhadora_Brasa
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: metralhadora_brasa
+  title: METRALHADORA BRASA
+  family: 1
+  description: "Quanto mais quente, mais r\xE1pido atira: at\xE9 70% a mais."
+  minimum: 1
+  model: {fileID: 919132149155446097, guid: 7fd63914bc04450f8f63f3a7b142278c, type: 3}
+  icon: {fileID: 21300000, guid: ebc5811eb2c14209862f87b5a9c58b38, type: 3}
+  damage: 0.75
+  interval: 0.75
+  heat: 0.8
+  spread: 1.6
+  recoil: 0.6
+  pitch: 0.95
+  shots: []
+  shotVolume: 0.44
+  flashScale: 0.75
+  trailScale: 0.8
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 0
+  heatHaste: 0.7
+  chain: 0
+  homing: 0
+  streak: 0
+  reach: 6
+  arc: 130
+  lunge: 14
+  thrust: 0
+  move: 0
+  chargeTime: 0.9
+  moveDamage: 4

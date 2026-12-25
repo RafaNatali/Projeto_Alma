@@ -37,3 +37,5 @@ Peças separadas, giradas, redimensionadas e, em parte, simplificadas. Sem textu
 ## Peças de 24/12
 
 Sensores_Coruja, Sensores_Oraculo, Nucleo_Pulsar, Nucleo_Supernova, Asas_Falcao, Asas_Serafim, Pernas_Lobo e Pernas_Colosso recombinam partes das peças acima. Não têm fonte nova: valem os mesmos créditos.
+
+25/12: 20 peças novas feitas no projeto, sem material de fora: `Docs_TesteFPS/Fontes3D/conceitos/pecas_novas.py`.

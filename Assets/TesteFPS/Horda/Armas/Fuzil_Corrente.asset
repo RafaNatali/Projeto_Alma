@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Fuzil_Corrente
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: fuzil_corrente
+  title: FUZIL CORRENTE
+  family: 0
+  description: Cada acerto solta um raio que salta para 3 inimigos com metade do dano.
+  minimum: 2
+  model: {fileID: 919132149155446097, guid: 86e16ac5ca5d4f28b2fa72db229aecfd, type: 3}
+  icon: {fileID: 21300000, guid: 1ba0d124652649a4bb4e0bae563adefd, type: 3}
+  damage: 1.5
+  interval: 1.35
+  heat: 1.4
+  spread: 0.8
+  recoil: 1.8
+  pitch: 1.25
+  shots: []
+  shotVolume: 0.44
+  flashScale: 1
+  trailScale: 1
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 0
+  heatHaste: 0
+  chain: 3
+  homing: 0
+  streak: 0
+  reach: 6
+  arc: 130
+  lunge: 14
+  thrust: 0
+  move: 0
+  chargeTime: 0.9
+  moveDamage: 4

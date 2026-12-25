@@ -54,7 +54,8 @@ namespace TesteFPS
         protected override void Tick(float dt)
         {
             Vector3 ground = PlayerPoint;
-            if (Physics.Raycast(ground + Vector3.up, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) ground = hit.point;
+            if (ZeroGravity.Active) ground += Vector3.up * 1.6f; // sem chão, o anel fica na cintura
+            else if (Physics.Raycast(ground + Vector3.up, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) ground = hit.point;
             view.position = ground + Vector3.up * 0.06f;
             view.localScale = Vector3.one * Radius;
             if (sound == null) sound = HordeSounds.Instance.NewLoop(HordeSounds.Instance.fieldLoop, view);

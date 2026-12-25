@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Estaca_Hidraulica
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: estaca_hidraulica
+  title: "ESTACA HIDR\xC1ULICA"
+  family: 4
+  description: "Feita para chefes. T\xE9cnica: um \xFAnico golpe, o mais forte do jogo."
+  minimum: 2
+  model: {fileID: 919132149155446097, guid: 74c8acdf5d41439fa41647228a3e256f, type: 3}
+  icon: {fileID: 21300000, guid: e183ebb72b56461e8eea91f9a82c9f10, type: 3}
+  damage: 8
+  interval: 7
+  heat: 1
+  spread: 1
+  recoil: 1
+  pitch: 0.7
+  shots: []
+  shotVolume: 0.44
+  flashScale: 1
+  trailScale: 1
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 0
+  heatHaste: 0
+  chain: 0
+  homing: 0
+  streak: 0
+  reach: 5.5
+  arc: 50
+  lunge: 16
+  thrust: 1
+  move: 6
+  chargeTime: 1.2
+  moveDamage: 10

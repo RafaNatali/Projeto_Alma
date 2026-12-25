@@ -13,6 +13,8 @@ namespace TesteFPS
         [SerializeField] private float arenaHalf = 204f;
         [SerializeField] private Sprite training;
         [SerializeField] private float trainingHalf = 125f;
+        [SerializeField] private Sprite orbit;
+        [SerializeField] private float orbitHalf = 125f;
 
         [Header("Ícones")]
         [SerializeField] private Sprite arrow;
@@ -34,13 +36,14 @@ namespace TesteFPS
             }
             style = MenuKit.Instance.Style;
             bool run = RunController.Instance != null && RunController.IsRunning;
-            half = run ? arenaHalf : trainingHalf;
+            half = GameSession.InOrbit ? orbitHalf : run ? arenaHalf : trainingHalf;
             legendRow = 0;
+            Sprite plan = GameSession.InOrbit ? orbit : run ? arena : training;
 
             content = HudUI.NewRect("Mapa", parent, position);
             HudUI.NewPlate("Placa", content, style, new Vector2(760f, 780f), new Vector2(0f, -40f));
-            HudUI.NewImage("Planta", content, run ? arena : training, Color.white, Vector2.one * Size);
-            HudUI.NewText(content, style.Bold, run ? "PÁTIO S01" : "ARENA DE TREINO", new Vector2(-Size * 0.5f, Size * 0.5f + 28f), 30, TextAnchor.MiddleLeft, style.Neutral);
+            HudUI.NewImage("Planta", content, plan, plan == null ? new Color(0.03f, 0.05f, 0.08f, 0.9f) : Color.white, Vector2.one * Size);
+            HudUI.NewText(content, style.Bold, GameSession.InOrbit ? "ÓRBITA O01" : run ? "PÁTIO S01" : "ARENA DE TREINO", new Vector2(-Size * 0.5f, Size * 0.5f + 28f), 30, TextAnchor.MiddleLeft, style.Neutral);
             HudUI.NewText(content, style.Mono, "cada quadro: 50 m", new Vector2(Size * 0.5f, Size * 0.5f + 26f), 18, TextAnchor.MiddleRight, style.Label);
             dots = HudUI.NewRect("Pontos", content).gameObject.AddComponent<RadarDots>();
             dots.raycastTarget = false;

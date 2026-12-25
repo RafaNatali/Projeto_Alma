@@ -21,8 +21,53 @@ namespace TesteFPS
         [Tooltip("Névoa por metro. 0,004 esconde uns 30% a 90 m.")]
         [SerializeField] private float fogDensity = 0.004f;
 
+        [Header("Órbita O01 (gravidade zero)")]
+        [Tooltip("Raiz da arena sem gravidade. Também fica desligada na cena.")]
+        [SerializeField] private GameObject orbit;
+        [SerializeField] private Material orbitSky;
+        [Tooltip("De onde vem o sol da órbita (graus).")]
+        [SerializeField] private Vector3 orbitSunAngles = new Vector3(34f, -38f, 0f);
+        [SerializeField] private Color orbitSunColor = Color.white;
+        [SerializeField] private float orbitSunIntensity = 3.8f;
+        [Tooltip("Luz das sombras. No vácuo o céu é preto, então ela não vem dele.")]
+        [SerializeField] private Color orbitAmbient = new Color(0.34f, 0.39f, 0.48f);
+        [Tooltip("Centro da área de combate e distância até a borda em cada eixo (m).")]
+        [SerializeField] private Vector3 orbitCenter = new Vector3(0f, 60f, 0f);
+        [SerializeField] private Vector3 orbitSize = new Vector3(105f, 58f, 105f);
+
+        // Desliga a gravidade zero quando a cena acaba: ela nunca passa para o próximo mapa.
+        private void OnDestroy() => ZeroGravity.Leave();
+
+        private void ShowOrbit()
+        {
+            foreach (GameObject item in training) item.SetActive(false);
+            orbit.SetActive(true);
+            ZeroGravity.Enter(orbitCenter, orbitSize);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = orbitAmbient;
+            RenderSettings.skybox = orbitSky;
+            RenderSettings.fog = false;
+            sun.transform.rotation = Quaternion.Euler(orbitSunAngles);
+            sun.color = orbitSunColor;
+            sun.intensity = orbitSunIntensity;
+            DynamicGI.UpdateEnvironment();
+
+            // O CharacterController segura a posição: desliga para mudar de lugar.
+            CharacterController body = FindFirstObjectByType<Player>().GetComponent<CharacterController>();
+            body.enabled = false;
+            body.transform.position = orbitCenter;
+            body.enabled = true;
+            Physics.SyncTransforms();
+        }
+
         public void Show()
         {
+            if (GameSession.InOrbit)
+            {
+                ShowOrbit();
+                return;
+            }
+            ZeroGravity.Leave();
             foreach (GameObject item in training) item.SetActive(false);
             courtyard.SetActive(true);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;

@@ -14,7 +14,7 @@ namespace TesteFPS
         public bool critical;
         public DamageSource source;
         public bool fromMissile => source == DamageSource.Missil;
-        public bool automatic => source >= DamageSource.Torreta;
+        public bool automatic => source >= DamageSource.Torreta && source != DamageSource.Corte;
         public bool died;
     }
 
@@ -72,6 +72,11 @@ namespace TesteFPS
         public virtual bool IsInvulnerable => false;
         protected virtual float DamageTaken(Vector3 point) => 1f; // blindagem
         public static float FrozenUntil { get; set; } // powerup Interferência
+        public static float SlowUntil { get; set; }   // powerup Tempo morto: todos bem mais lentos, e as balas deles também
+        public static bool IsSlowed => Time.time < SlowUntil;
+        private float stunnedUntil;                   // mísseis de Supressão: só este
+        private bool IsFrozen => Time.time < FrozenUntil || Time.time < stunnedUntil;
+        public void Stun(float seconds) => stunnedUntil = Mathf.Max(stunnedUntil, Time.time + seconds);
         protected bool IsRetreating => retreatTimer > 0f;
         public bool IsBoss => boss;
         public virtual float Radius => 1.2f; // tamanho para explosões e lâminas (m)
@@ -121,13 +126,14 @@ namespace TesteFPS
             Active.Clear();
             dyingNow.Clear();
             OnAnyDamaged = null;
-            FrozenUntil = 0f;
+            FrozenUntil = SlowUntil = 0f;
         }
 
         public void Spawn(GameObject sourcePrefab, int spot = -1, float healthScale = 1f)
         {
             Spot = spot;
             LastDamageTime = float.NegativeInfinity;
+            stunnedUntil = 0f;
             prefab = sourcePrefab;
             health = fullHealth = maxHealth * healthScale;
             IsAlive = true;
@@ -224,7 +230,8 @@ namespace TesteFPS
                 return;
             }
             // Interferência: comuns param, chefes ficam 30% mais lentos.
-            if (Time.time < FrozenUntil)
+            if (IsSlowed) dt *= boss ? 0.6f : 0.3f;
+            if (IsFrozen)
             {
                 if (!boss)
                 {
@@ -240,6 +247,11 @@ namespace TesteFPS
         // Comportamento a cada frame enquanto está vivo.
         protected virtual void Tick(float dt)
         {
+            if (ZeroGravity.Active)
+            {
+                Chase(dt);
+                return;
+            }
             Vector3 playerCenter = Player.Instance.transform.position + Vector3.up * 1.6f;
             Vector3 toPlayer = playerCenter - transform.position;
             Vector3 flat = new Vector3(toPlayer.x, 0f, toPlayer.z);
@@ -269,6 +281,69 @@ namespace TesteFPS
             UpdateFlash(dt);
             HandleContact(toPlayer, dt);
             HandleShoot(toPlayer, dt);
+        }
+
+        // ---- Gravidade zero ----
+
+        protected static Vector3 PlayerCenter => Player.Instance.transform.position + Vector3.up * 1.6f;
+
+        // Perseguição em 3D: chega de qualquer lado, sem fila nem altura fixa.
+        private void Chase(float dt)
+        {
+            Vector3 toPlayer = PlayerCenter - transform.position;
+            float distance = toPlayer.magnitude;
+            Vector3 forward = distance > 0.1f ? toPlayer / distance : transform.forward;
+            Vector3 wanted = forward * (distance > keepDistance ? Pace(distance) : -speed * 0.4f);
+            if (IsRetreating || PlayerHealth.IsDead) wanted = distance < 16f ? forward * -speed : Vector3.zero;
+            if (keepDistance > 0f && distance < keepDistance * 1.3f) wanted += Sideways(forward) * (speed * 0.7f);
+            FlyStep(wanted, forward, dt);
+            HandleContact(toPlayer, dt);
+            HandleShoot(toPlayer, dt);
+        }
+
+        // Direção para rodear o alvo. Cada inimigo tem um plano próprio, então o grupo vira uma nuvem e não um anel.
+        protected Vector3 Sideways(Vector3 forward)
+        {
+            Vector3 axis = Quaternion.AngleAxis(phase * 36f, Vector3.forward) * Vector3.up;
+            Vector3 side = Vector3.Cross(axis, forward);
+            return side.sqrMagnitude > 0.01f ? side.normalized * strafe : transform.right;
+        }
+
+        // Um passo de voo: desvia dos destroços, afasta dos vizinhos, anda, gira e balança.
+        protected void FlyStep(Vector3 wanted, Vector3 look, float dt, float response = 3f, bool avoid = true)
+        {
+            retreatTimer -= dt;
+            if (avoid) wanted = AroundDebris(wanted, dt) + Separation() * speed;
+            Velocity = Vector3.Lerp(Velocity, wanted, 1f - Mathf.Exp(-response * dt));
+            transform.position += Velocity * dt;
+            if (look.sqrMagnitude > 0.001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 1f - Mathf.Exp(-6f * dt));
+            Vector3 local = transform.InverseTransformDirection(Velocity);
+            UpdatePunch(dt);
+            visual.localRotation = Quaternion.Euler(local.z * 0.5f - punch * 14f, 0f, -local.x * 2f);
+            UpdateFlash(dt);
+        }
+
+        // Destroço no caminho: escorrega pela superfície dele, para qualquer lado.
+        private Vector3 AroundDebris(Vector3 wanted, float dt)
+        {
+            wallMemory -= dt;
+            wallTimer -= dt;
+            float pace = wanted.magnitude;
+            if (pace < 0.3f) return wanted;
+            if (wallTimer <= 0f)
+            {
+                wallTimer = 0.14f;
+                float reach = Radius + 3f + pace * 0.35f;
+                if (Physics.SphereCast(transform.position, Radius * 0.6f, wanted / pace, out RaycastHit hit, reach, WorldMask, QueryTriggerInteraction.Ignore))
+                {
+                    wallNormal = hit.normal;
+                    wallMemory = 0.6f;
+                }
+            }
+            if (wallMemory <= 0f || wallNormal == Vector3.zero) return wanted;
+            Vector3 along = Vector3.ProjectOnPlane(wanted, wallNormal);
+            if (along.magnitude < pace * 0.3f) along = Vector3.Cross(wallNormal, Vector3.up + Vector3.right * 0.3f) * (strafe * pace);
+            return along.normalized * pace + wallNormal * (pace * 0.3f);
         }
 
         protected void UpdatePunch(float dt)
@@ -317,7 +392,7 @@ namespace TesteFPS
 
         protected void UpdateFlash(float dt)
         {
-            bool frozen = !boss && Time.time < FrozenUntil;
+            bool frozen = !boss && IsFrozen;
             if (flash < 0f && charge <= 0f && frozen == showsFrozen) return;
             showsFrozen = frozen;
             flash -= dt / 0.12f;
@@ -336,7 +411,7 @@ namespace TesteFPS
         protected void HandleContact(Vector3 toPlayer, float dt)
         {
             contactTimer -= dt;
-            if (contactTimer > 0f || PlayerHealth.IsDead || toPlayer.magnitude > 2.6f * Mathf.Max(1f, transform.localScale.x)) return;
+            if (contactTimer > 0f || PlayerHealth.IsDead || toPlayer.magnitude > ContactRange) return;
             contactTimer = 1.2f;
             retreatTimer = 1.4f;
             PlayerHealth.Instance.TakeContact(contactDamage, transform.position);
@@ -356,7 +431,7 @@ namespace TesteFPS
             }
 
             // Num contrato, no máximo 3 carregam tiro ao mesmo tempo: dá para ler e desviar.
-            if (charge <= 0f && RunController.IsRunning && CountCharging() >= RunController.Instance.Definition.maxWarnings) return;
+            if (charge <= 0f && !CanWarn) return;
             TesteAssets assets = TesteAssets.Instance;
             if (charge <= 0f) assets.Play3D(assets.enemyCharge, transform.position, 0.6f);
             charge = Mathf.Min(1f, charge + dt / shootWarning);
@@ -391,6 +466,8 @@ namespace TesteFPS
 
         protected bool HasBurst => burst > 1;
 
+        protected static bool CanWarn => !RunController.IsRunning || CountCharging() < RunController.Instance.Definition.maxWarnings;
+
         private static int CountCharging()
         {
             int count = 0;
@@ -399,6 +476,15 @@ namespace TesteFPS
         }
 
         protected virtual void OnShoot() { }
+        protected virtual float ContactRange => 2.6f * Mathf.Max(1f, transform.localScale.x);
+
+        // Bala solta por um ataque próprio, em qualquer direção.
+        protected static void FireBullet(Vector3 from, Vector3 direction, float damage, float bulletSpeed = 22f)
+        {
+            TesteAssets assets = TesteAssets.Instance;
+            Projectile orb = assets.Get(assets.enemyBullet, from, Quaternion.LookRotation(direction));
+            orb.Launch(assets.enemyBullet, direction * bulletSpeed, damage, 0, DamageSource.Inimigo);
+        }
 
         protected bool IsCharging => charge > 0f;
         protected void SetGlow(float value) => charge = value; // mesmo brilho do aviso de tiro

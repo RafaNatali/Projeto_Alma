@@ -21,6 +21,7 @@ namespace TesteFPS
         {
             if (builtFrame != Time.frameCount) Rebuild();
             Vector3 push = Vector3.zero;
+            bool flying = ZeroGravity.Active; // sem gravidade, a altura também separa
             int cx = Mathf.FloorToInt(position.x / CellSize), cz = Mathf.FloorToInt(position.z / CellSize);
             for (int x = cx - 1; x <= cx + 1; x++)
             for (int z = cz - 1; z <= cz + 1; z++)
@@ -28,11 +29,13 @@ namespace TesteFPS
                 for (int i = first[Index(x, z)]; i >= 0; i = next[i])
                 {
                     float dx = position.x - positions[i].x, dz = position.z - positions[i].z;
-                    float sqr = dx * dx + dz * dz;
+                    float dy = flying ? position.y - positions[i].y : 0f;
+                    float sqr = dx * dx + dy * dy + dz * dz;
                     if (sqr > CellSize * CellSize || sqr < 0.001f) continue; // longe, ou é ele mesmo
                     float distance = Mathf.Sqrt(sqr);
                     float strength = (1f - distance / CellSize) / distance;
                     push.x += dx * strength;
+                    push.y += dy * strength;
                     push.z += dz * strength;
                 }
             }

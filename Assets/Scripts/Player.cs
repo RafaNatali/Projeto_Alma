@@ -26,8 +26,9 @@
         public float MaxSpeed => maxSpeed * SpeedScale;
         public bool IsGrounded => isGrounded;
         public bool IsHovering => isHovering;
+        public bool IsFlying => ZeroGravity.Active; // voando em gravidade zero
         // O jogador está segurando alguma direção.
-        public bool IsMoveHeld => gameInput.MoveInput.sqrMagnitude > 0.01f;
+        public bool IsMoveHeld => gameInput.MoveInput.sqrMagnitude > 0.01f || (ZeroGravity.Active && (gameInput.JumpHeld || gameInput.DescendHeld));
         public void RefillFuel() => currentFuel = maxFuel * FuelScale;
         public float FuelNormalized => maxFuel > 0f ? currentFuel / (maxFuel * FuelScale) : 0f;
 
@@ -93,6 +94,16 @@
         [SerializeField] private float fuelRegenPerSecond = 50f;
         
         
+        [Header("Gravidade zero (só vale em mapas sem gravidade)")]
+        [Tooltip("Velocidade de voo (m/s).")]
+        [SerializeField] private float flySpeed = 24f;
+        [SerializeField] private float flyAccel = 70f;
+        [Tooltip("Freio ao soltar os comandos (m/s²). Maior = menos deslize.")]
+        [SerializeField] private float flyBrake = 34f;
+        [SerializeField] private float flyDashImpulse = 20f;
+        [Tooltip("Força que traz de volta quem passa do limite da arena (m/s²).")]
+        [SerializeField] private float edgePull = 90f;
+
         [Header("Movimento / Air Modifiers ")]
         [SerializeField] [Range(0,2f)] private float airMoveAccelModifier = 0.5f;  private float airMoveAccel => airMoveAccelModifier * moveAccel;
         [SerializeField] [Range(0,2f)] private float airMaxSpeedModifier = 1f;     private float airMaxSpeed => airMaxSpeedModifier * maxSpeed;
@@ -165,6 +176,12 @@
             CalculateDeltaTime();
             if (dt <= 0f) return;
 
+            if (ZeroGravity.Active)
+            {
+                Fly();
+                return;
+            }
+
             CheckGround();
             HandleJump();
             ApplyGravity();
@@ -176,6 +193,36 @@
             HandleRotation();
         }
         
+
+        // Gravidade zero: para a frente é para onde a câmera olha. Pular sobe, descer desce, e o mecha freia sozinho.
+        private void Fly()
+        {
+            isGrounded = isJumping = false;
+            lastJumpPressedTime = float.NegativeInfinity;
+            currentFuel = maxFuel * FuelScale; // voar não gasta
+
+            Vector2 input = gameInput.MoveInput;
+            float rise = (gameInput.JumpHeld ? 1f : 0f) - (gameInput.DescendHeld ? 1f : 0f);
+            Vector3 wish = Vector3.ClampMagnitude(cameraPivot.forward * input.y + cameraPivot.right * input.x + Vector3.up * rise, 1f);
+            isHovering = wish.sqrMagnitude > 0.01f; // abre as asas e os jatos
+
+            float topSpeed = flySpeed * SpeedScale * (ExtraAirJumps > 0 ? 1.08f : 1f); // a peça do pulo extra vira velocidade de voo
+            float accel = wish.sqrMagnitude < 0.01f ? flyBrake : velocity.magnitude > topSpeed && Vector3.Dot(velocity, wish) > 0f ? flyBrake : flyAccel;
+            if (externalForceTimer > 0f)
+            {
+                externalForceTimer -= dt;
+                accel *= controlDuringExternal;
+            }
+            velocity += Vector3.ClampMagnitude(wish * topSpeed - velocity, accel * dt);
+
+            float edge = ZeroGravity.EdgeOf(transform.position);
+            if (edge > 1f) velocity += (ZeroGravity.Center - transform.position).normalized * (edgePull * Mathf.Min(2f, (edge - 1f) * 12f) * dt);
+
+            lastMoveDir = wish;
+            HandleDash();
+            controller.Move(velocity * dt);
+            HandleRotation();
+        }
 
         private void HandleMovement()
         {
@@ -364,7 +411,7 @@
             }
             dashDir.Normalize();
 
-            ApplyExternalImpulse(dashDir * dashImpulse, dashControlTime );
+            ApplyExternalImpulse(dashDir * (ZeroGravity.Active ? flyDashImpulse : dashImpulse), dashControlTime );
             lastDashTime = Time.time;
             OnDashExecuted?.Invoke(this, EventArgs.Empty);
 
@@ -402,6 +449,14 @@
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            if (ZeroGravity.Active)
+            {
+                // Sem chão, qualquer superfície é parede.
+                float into = Vector3.Dot(velocity, hit.normal);
+                if (into < 0f) velocity -= hit.normal * into;
+                return;
+            }
+
             // Encostado na parede, some só com a parte da velocidade que vai contra ela.
             float minNormalY = Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad);
             if (hit.normal.y >= minNormalY || Mathf.Abs(hit.normal.y) > 0.9f) return;

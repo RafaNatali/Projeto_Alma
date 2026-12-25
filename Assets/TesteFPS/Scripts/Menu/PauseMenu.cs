@@ -39,7 +39,7 @@ namespace TesteFPS
             panel.sizeDelta = Vector2.zero;
             kit.NewShade(panel, 0.5f);
             HudUI.NewPlate("Coluna", panel, kit.Style, new Vector2(760f, 780f), new Vector2(ColumnX, 20f));
-            HudUI.NewCode(panel, kit.Style, RunController.IsRunning ? "S01" : "T01", RunController.IsRunning ? "PÁTIO" : "TREINO", new Vector2(ColumnX - 380f, 382f), 56f);
+            HudUI.NewCode(panel, kit.Style, GameSession.PlaceCode, GameSession.PlaceName, new Vector2(ColumnX - 380f, 382f), 56f);
             kit.NewText(panel, "PAUSADO", new Vector2(ColumnX, 276f), 84, TextAnchor.MiddleCenter, true);
             first = Item("CONTINUAR", 150f, () => SetPaused(false));
             settingsButton = Item("CONFIGURAÇÕES", 64f, OpenSettings);

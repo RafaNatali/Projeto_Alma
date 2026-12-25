@@ -34,3 +34,5 @@ Peças separadas, giradas, redimensionadas e, em parte, simplificadas. Sem textu
 ## Variações de 24/12
 
 As 12 variações (Precisao_*, Metralhadora_*, Escopeta_*, Rifle_Batedor, Rifle_Martelo e Rifle_Aurora) recombinam partes das 5 armas acima. Não têm fonte nova: valem os mesmos créditos.
+
+25/12: 17 armas novas feitas no projeto, sem material de fora: `Docs_TesteFPS/Fontes3D/conceitos/armas_novas.py`.

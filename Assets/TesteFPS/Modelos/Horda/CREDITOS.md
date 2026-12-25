@@ -42,3 +42,5 @@ saíram; a cor agora é por vértice, e o alfa 1 marca o que emite luz.
 - Placas escuras do Engrama, traçadas sobre as facetas da Gem Pink, e uma peça simples da Caixa.
 
 Fontes (.blend, scripts e arquivos originais): `Docs_TesteFPS/Fontes3D/`.
+
+25/12: os 9 inimigos da Órbita foram feitos no projeto, sem material de fora: `Docs_TesteFPS/Fontes3D/conceitos/inimigos_espaco.py`.

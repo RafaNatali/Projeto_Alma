@@ -21,6 +21,7 @@ public class GameInput : ScriptableObject
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
     public bool JumpHeld => IsHeld(playerInputActions.Player.Jump);
+    public bool DescendHeld => IsHeld(playerInputActions.Player.Descend); // só faz algo em gravidade zero
     public bool FireHeld => IsHeld(playerInputActions.Player.Fire);
     public bool AimHeld => IsHeld(playerInputActions.Player.Aim);
     public bool MissileHeld => IsHeld(playerInputActions.Player.Missile);

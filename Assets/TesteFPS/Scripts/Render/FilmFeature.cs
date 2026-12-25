@@ -74,7 +74,7 @@ namespace TesteFPS
                 renderer.EnqueuePass(outline);
             }
             if (!cameraData.postProcessEnabled) return;
-            if (MistSteps > 0 && look.mist.value > 0f)
+            if (MistSteps > 0 && !ZeroGravity.Active && look.mist.value > 0f)
             {
                 mist.look = look;
                 mist.ConfigureInput(ScriptableRenderPassInput.Depth);

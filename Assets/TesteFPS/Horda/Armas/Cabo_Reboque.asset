@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Cabo_Reboque
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: cabo_reboque
+  title: CABO DE REBOQUE
+  family: 4
+  description: "O maior alcance. T\xE9cnica: puxa todos em 24 m e gira no meio deles."
+  minimum: 3
+  model: {fileID: 919132149155446097, guid: 06871b2599b14003852bfe3991db24a0, type: 3}
+  icon: {fileID: 21300000, guid: 09ec4c0ff9854fef8a3f62c1eb14bf4d, type: 3}
+  damage: 6.5
+  interval: 4.6
+  heat: 1
+  spread: 1
+  recoil: 1
+  pitch: 1.05
+  shots: []
+  shotVolume: 0.44
+  flashScale: 1
+  trailScale: 1
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 0
+  heatHaste: 0
+  chain: 0
+  homing: 0
+  streak: 0
+  reach: 10
+  arc: 160
+  lunge: 12
+  thrust: 0
+  move: 7
+  chargeTime: 1
+  moveDamage: 5

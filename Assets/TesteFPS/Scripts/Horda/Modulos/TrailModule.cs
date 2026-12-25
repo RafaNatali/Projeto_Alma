@@ -84,7 +84,8 @@ namespace TesteFPS
 
         private void AddFire(Vector3 point)
         {
-            if (Physics.Raycast(point + Vector3.up, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) point = hit.point;
+            if (ZeroGravity.Active) point += Vector3.up; // queima no próprio caminho do dash
+            else if (Physics.Raycast(point + Vector3.up, Vector3.down, out RaycastHit hit, 30f, worldMask, QueryTriggerInteraction.Ignore)) point = hit.point;
             GameObject view = TesteAssets.Instance.Get(firePrefab, point, Quaternion.identity);
             view.transform.localScale = Vector3.one * Area(width) / 2.5f;
             fires.Add(new Fire { view = view, position = point, end = Time.time + (Evolved ? evolvedLife : life) });
@@ -104,7 +105,11 @@ namespace TesteFPS
                 {
                     Vector3 offset = enemy.Center - fire.position;
                     float reach = Area(width) * 0.5f + enemy.Radius;
-                    if (offset.x * offset.x + offset.z * offset.z > reach * reach || Mathf.Abs(offset.y) > 5f) continue;
+                    if (ZeroGravity.Active)
+                    {
+                        if (offset.magnitude > reach + 1.5f) continue;
+                    }
+                    else if (offset.x * offset.x + offset.z * offset.z > reach * reach || Mathf.Abs(offset.y) > 5f) continue;
                     enemy.TakeDamage(Damage * interval, enemy.Center, DamageSource.Rastro);
                     break;
                 }

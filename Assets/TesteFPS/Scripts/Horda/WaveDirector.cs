@@ -49,7 +49,7 @@ namespace TesteFPS
             float dt = Time.deltaTime;
             Vector3 player = Player.Instance.transform.position;
             Vector3 moved = player - lastPlayer;
-            moved.y = 0f;
+            if (!ZeroGravity.Active) moved.y = 0f;
             if (dt > 0f) walkDirection = Vector3.Lerp(walkDirection, moved / dt, 1f - Mathf.Exp(-2f * dt));
             lastPlayer = player;
 
@@ -137,6 +137,12 @@ namespace TesteFPS
             for (int i = 0; i < count; i++)
             {
                 Vector3 point = center + Quaternion.Euler(0f, i * 360f / count, 0f) * Vector3.forward * radius;
+                if (ZeroGravity.Active)
+                {
+                    point = center + OnSphere(i, count) * radius;
+                    if (ZeroGravity.EdgeOf(point) < 1.1f && !IsBlocked(point)) Spawn(prefab, point, healthNow);
+                    continue;
+                }
                 if (arena.Contains(new Vector3(point.x, 0f, point.z)) && !Physics.CheckSphere(point + Vector3.up * 3f, 1f, worldMask, QueryTriggerInteraction.Ignore)) Spawn(prefab, point, healthNow, true);
             }
         }
@@ -178,7 +184,8 @@ namespace TesteFPS
                     float angle = i * 360f / siege.count;
                     if (siege.sides == 2) angle = (i % 2 == 0 ? 0f : 180f) + Mathf.Lerp(-45f, 45f, i / (siege.count - 1f)) + Player.Instance.transform.eulerAngles.y + 90f;
                     Vector3 point = center + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * siege.radius;
-                    if (!arena.Contains(new Vector3(point.x, 0f, point.z))) continue;
+                    if (ZeroGravity.Active) point = center + OnSphere(i, siege.count) * siege.radius; // cerco em volta, por cima e por baixo
+                    else if (!arena.Contains(new Vector3(point.x, 0f, point.z))) continue;
                     Enemy enemy = Spawn(siege.prefab, point, health, true);
                     if (i < siege.elites) enemy.MakeElite();
                 }
@@ -213,13 +220,15 @@ namespace TesteFPS
             for (int i = 0; i < count; i++)
             {
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle.normalized * 3f;
-                Spawn(prefab, point + new Vector3(offset.x, 0f, offset.y), health, ahead);
+                Vector3 place = ZeroGravity.Active ? point + (i == 0 ? Vector3.zero : Random.onUnitSphere * 3f) : point + new Vector3(offset.x, 0f, offset.y);
+                Spawn(prefab, place, health, ahead);
             }
         }
 
         private bool FindAhead(out Vector3 point)
         {
             point = Vector3.zero;
+            if (ZeroGravity.Active) return false; // sem céu de onde cair: nasce fora da vista e voa até o jogador
             if (walkDirection.sqrMagnitude < 64f || Random.value > 0.5f) return false; // menos de 8 m/s é andar lutando
             for (int i = 0; i < 8; i++)
             {
@@ -234,6 +243,7 @@ namespace TesteFPS
         private const float DropHeight = 20f;
         private Enemy Spawn(Enemy prefab, Vector3 point, float health, bool fromSky = false)
         {
+            if (ZeroGravity.Active) return SpawnFlying(prefab, point, health, fromSky);
             point.y = prefab.IsGrounded ? 0f : ClimbQueue.LowGround + 3f; // ninguém nasce já na altura de quem está no alto
             if (fromSky) point.y += DropHeight;
             Quaternion facing = Quaternion.LookRotation(Flat(Player.Instance.transform.position - point));
@@ -242,9 +252,45 @@ namespace TesteFPS
             return enemy;
         }
 
+        // ---- Gravidade zero ----
+
+        // farAway: quem chega num cerco começa longe e vem voando à vista, em vez de surgir do nada.
+        private Enemy SpawnFlying(Enemy prefab, Vector3 point, float health, bool farAway)
+        {
+            Vector3 player = Player.Instance.transform.position;
+            if (farAway) point += (point - player).normalized * 45f;
+            Enemy enemy = TesteAssets.Instance.Get(prefab, point, Quaternion.LookRotation(player - point));
+            enemy.Spawn(prefab.gameObject, -1, health);
+            return enemy;
+        }
+
+        // Pontos espalhados por igual numa bola.
+        public static Vector3 OnSphere(int index, int count)
+        {
+            float y = 1f - (index + 0.5f) * 2f / count, angle = index * 2.39996f;
+            float ring = Mathf.Sqrt(1f - y * y);
+            return new Vector3(Mathf.Cos(angle) * ring, y, Mathf.Sin(angle) * ring);
+        }
+
+        private bool IsBlocked(Vector3 point) => Physics.CheckSphere(point, 2.5f, worldMask, QueryTriggerInteraction.Ignore);
+
+        // Em qualquer lado, inclusive em cima e embaixo, fora da vista.
+        private Vector3 FindFlyingPoint()
+        {
+            Vector3 player = Player.Instance.transform.position;
+            for (int i = 0; i < 40; i++)
+            {
+                Vector3 point = player + Random.onUnitSphere * Random.Range(run.spawnNear, run.spawnFar);
+                if (ZeroGravity.EdgeOf(point) > 1.15f || IsBlocked(point) || InSight(point)) continue;
+                return point;
+            }
+            return player - Camera.main.transform.forward * run.spawnFar;
+        }
+
         // Perto do jogador, dentro da arena, fora das paredes e fora da vista.
         private Vector3 FindPoint(Enemy prefab)
         {
+            if (ZeroGravity.Active) return FindFlyingPoint();
             Vector3 player = Player.Instance.transform.position;
             Vector3 fallback = player - Flat(Camera.main.transform.forward).normalized * run.spawnNear;
             fallback.x = Mathf.Clamp(fallback.x, arena.min.x, arena.max.x);
@@ -266,7 +312,7 @@ namespace TesteFPS
         {
             Transform camera = Camera.main.transform;
             Vector3 view = Camera.main.WorldToViewportPoint(point);
-            bool onScreen = view.z > 0f && view.x > -0.15f && view.x < 1.15f;
+            bool onScreen = view.z > 0f && view.x > -0.15f && view.x < 1.15f && (!ZeroGravity.Active || (view.y > -0.15f && view.y < 1.15f));
             return onScreen && !Physics.Linecast(camera.position, point, worldMask, QueryTriggerInteraction.Ignore);
         }
 
@@ -283,7 +329,8 @@ namespace TesteFPS
                 if (enemy.IsBoss || enemy.IsElite || enemy.IsOnScreen()) continue;
                 Vector3 place = enemy.transform.position;
                 bool outside = Mathf.Abs(place.x) > arena.extents.x + 6f || Mathf.Abs(place.z) > arena.extents.z + 6f; // passou para trás da parede
-                if (outside || Flat(place - player).sqrMagnitude > limit) enemy.Leave();
+                if (ZeroGravity.Active) outside = ZeroGravity.EdgeOf(place) > 1.6f;
+                if (outside || (ZeroGravity.Active ? place - player : Flat(place - player)).sqrMagnitude > limit) enemy.Leave();
             }
         }
 

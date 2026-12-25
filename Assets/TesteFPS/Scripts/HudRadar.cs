@@ -35,8 +35,7 @@ namespace TesteFPS
             dots.raycastTarget = false;
 
             RectTransform sector = cockpitHud.SectorSlot;
-            bool run = RunController.IsRunning;
-            HudUI.NewCode(sector, style, run ? "S01" : "T01", run ? "PÁTIO" : "TREINO", new Vector2(-154f, 19f), 56f);
+            HudUI.NewCode(sector, style, GameSession.PlaceCode, GameSession.PlaceName, new Vector2(-154f, 19f), 56f);
             HudUI.NewImage("Linha", sector, null, style.Line, new Vector2(308f, 1.5f), new Vector2(0f, -9f));
             skullImage = HudUI.NewImage("Caveira", sector, skull, style.Neutral, Vector2.one * 24f, new Vector2(-118f, -28f));
             killsText = HudUI.NewText(sector, style.Mono, "", new Vector2(-96f, -28f), 24, TextAnchor.MiddleLeft, style.Neutral);
@@ -57,8 +56,10 @@ namespace TesteFPS
                 if (enemy.IsBoss) // chefe: sempre visível, mesmo fora do alcance
                 {
                     dots.Add((inside ? point : point.normalized) * (Radius - 12f), 10f, style.Danger);
+                    AddHeight((inside ? point : point.normalized) * (Radius - 12f), rel.y, style.Danger, 10f);
                     continue;
                 }
+                if (inside) AddHeight(point * (Radius - 12f), rel.y, HudStyle.Fade(style.Danger, 0.8f));
                 // Fora do alcance: só um ponto fraco na borda, para saber o lado sem encher o mapa.
                 dots.Add((inside ? point : point.normalized) * (Radius - 12f), inside ? 6f : 4f, HudStyle.Fade(style.Danger, inside ? 1f : 0.45f), 4);
             }
@@ -93,7 +94,17 @@ namespace TesteFPS
         private void AddSpot(Vector3 position, float yaw, float range, float size, Color color, int sides = 8)
         {
             Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (position - Player.Instance.transform.position);
-            dots.Add(Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f), size, color, sides);
+            Vector2 point = Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f);
+            dots.Add(point, size, color, sides);
+            AddHeight(point, rel.y, color, size);
+        }
+
+        // Gravidade zero: uma pontinha em cima ou embaixo do ponto diz se aquilo está acima ou abaixo do mecha.
+        private void AddHeight(Vector2 point, float height, Color color, float size = 6f)
+        {
+            if (!ZeroGravity.Active || Mathf.Abs(height) < 8f) return;
+            float far = Mathf.Lerp(4f, 9f, Mathf.InverseLerp(8f, 45f, Mathf.Abs(height)));
+            dots.Add(point + Vector2.up * (Mathf.Sign(height) * (size + far)), 3f, color, 4);
         }
     }
 }

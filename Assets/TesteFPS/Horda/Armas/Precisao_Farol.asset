@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Precisao_Farol
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: precisao_farol
+  title: "RIFLE DE PRECIS\xC3O FAROL"
+  family: 3
+  description: "Acertos seguidos no mesmo alvo somam 25% de dano cada, at\xE9 6 vezes."
+  minimum: 3
+  model: {fileID: 919132149155446097, guid: f942c315c87e4ad7b93d0ddadcecb32b, type: 3}
+  icon: {fileID: 21300000, guid: 5bbc78b0067c4700b2462ab8fb00f1dc, type: 3}
+  damage: 6
+  interval: 4.2
+  heat: 3.6
+  spread: 0.4
+  recoil: 1.8
+  pitch: 1.1
+  shots:
+  - {fileID: 8300000, guid: 414405c2c5a8d154a998d267e3e7b714, type: 3}
+  - {fileID: 8300000, guid: 3a8cdca03e3f2774ea9a64217deca8fa, type: 3}
+  - {fileID: 8300000, guid: ef587b981216f92479ef244d86b6608b, type: 3}
+  shotVolume: 0.36
+  flashScale: 1.4
+  trailScale: 2.2
+  pellets: 1
+  cone: 0
+  range: 0
+  pierce: 2
+  headshot: 2
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 0
+  heatHaste: 0
+  chain: 0
+  homing: 0
+  streak: 0.25
+  reach: 6
+  arc: 130
+  lunge: 14
+  thrust: 0
+  move: 0
+  chargeTime: 0.9
+  moveDamage: 4

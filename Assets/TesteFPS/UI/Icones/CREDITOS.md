@@ -87,3 +87,5 @@ Dos 71 ícones, 54 usam desenhos do **Game-icons.net** (https://game-icons.net),
 | Rifle_Batedor | modelo 3D do projeto (Rifle_Batedor.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
 | Rifle_Martelo | modelo 3D do projeto (Rifle_Martelo.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
 | Rifle_Aurora | modelo 3D do projeto (Rifle_Aurora.fbx) | peças das 5 armas originais | Modelos/Armas/CREDITOS.md |
+
+25/12: os ícones das 17 armas novas, os 22 `P_*` dos powerups e os 5 `M_*` dos mísseis foram desenhados no projeto (`Docs_TesteFPS/Fontes3D/conceitos/icones_novos.py` e `icones_powerups.py`). Sem material de fora.

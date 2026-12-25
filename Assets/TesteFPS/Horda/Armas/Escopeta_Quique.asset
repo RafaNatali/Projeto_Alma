@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Escopeta_Quique
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: escopeta_quique
+  title: ESCOPETA QUIQUE
+  family: 2
+  description: O chumbo quica duas vezes nas paredes antes de sumir.
+  minimum: 1
+  model: {fileID: 919132149155446097, guid: 2a9eb5eefe284ee6be9f983606f18e48, type: 3}
+  icon: {fileID: 21300000, guid: aee2e227920e49c4b1c843d02d95575f, type: 3}
+  damage: 0.55
+  interval: 4
+  heat: 3.4
+  spread: 1
+  recoil: 1.7
+  pitch: 1.1
+  shots:
+  - {fileID: 8300000, guid: 9222a2605864b0a49b72f1c97089a22e, type: 3}
+  - {fileID: 8300000, guid: 8092a97adcab31840ac5b5a8c4d78b1f, type: 3}
+  - {fileID: 8300000, guid: 9f8b1e0ce648c92428aa1af093691df2, type: 3}
+  shotVolume: 0.38
+  flashScale: 1.5
+  trailScale: 0.7
+  pellets: 7
+  cone: 8
+  range: 40
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 2
+  blast: 0
+  heatHaste: 0
+  chain: 0
+  homing: 0
+  streak: 0
+  reach: 6
+  arc: 130
+  lunge: 14
+  thrust: 0
+  move: 0
+  chargeTime: 0.9
+  moveDamage: 4

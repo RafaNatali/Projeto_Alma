@@ -542,6 +542,7 @@ MonoBehaviour:
     position: {x: -815, y: 150}
     size: 30
     open: 1
+    arena: 0
   - title: EIXO CENTRAL
     region: "Col\xF4nia O'Neill, centro do cilindro"
     mission: Subida pelo elevador
@@ -553,6 +554,7 @@ MonoBehaviour:
     position: {x: -615, y: 268}
     size: 30
     open: 0
+    arena: 0
   - title: TERRA
     region: Terra Devastada
     mission: "Incurs\xE3o e retomada de suprimentos"
@@ -564,6 +566,7 @@ MonoBehaviour:
     position: {x: -770, y: -185}
     size: 130
     open: 0
+    arena: 0
   - title: LUA
     region: "\xD3rbita da Terra"
     mission: "Extra\xE7\xE3o e sabotagem"
@@ -575,6 +578,7 @@ MonoBehaviour:
     position: {x: -590, y: -70}
     size: 62
     open: 0
+    arena: 0
   - title: MARTE
     region: "Vales de minera\xE7\xE3o"
     mission: "Extra\xE7\xE3o pesada"
@@ -586,17 +590,19 @@ MonoBehaviour:
     position: {x: -485, y: -290}
     size: 96
     open: 0
+    arena: 0
   - title: "\xD3RBITA E CINTUR\xD5ES"
     region: "Espa\xE7o aberto"
-    mission: "Intercepta\xE7\xE3o e escolta"
+    mission: "Elimina\xE7\xE3o em gravidade zero"
     gravity: Zero
-    hazard: "Destro\xE7os e cemit\xE9rios de naves"
-    about: "Entre um porto e outro n\xE3o h\xE1 ch\xE3o. Escoltas, emboscadas e carga perdida no meio dos destro\xE7os."
+    hazard: "M\xE1quinas de desmonte por todos os lados"
+    about: "Cemit\xE9rio de col\xF4nias destro\xE7adas. N\xE3o h\xE1 ch\xE3o: voe para qualquer lado. Suba com o pulo e des\xE7a com o bot\xE3o de descer."
     picture: {fileID: 21300000, guid: 6d9c48ef61fbebc439ed12ab0993170e, type: 3}
     body: {fileID: 21300000, guid: af086ad9d7ee3f141a6a3209436f4964, type: 3}
     position: {x: -335, y: 105}
     size: 110
-    open: 0
+    open: 1
+    arena: 1
   - title: IO
     region: "Sat\xE9lite de J\xFApiter"
     mission: "Extra\xE7\xE3o na fronteira"
@@ -608,6 +614,7 @@ MonoBehaviour:
     position: {x: -160, y: -45}
     size: 58
     open: 0
+    arena: 0
   - title: EUROPA
     region: "Sat\xE9lite de J\xFApiter"
     mission: "Extra\xE7\xE3o na fronteira"
@@ -619,6 +626,7 @@ MonoBehaviour:
     position: {x: -35, y: -75}
     size: 52
     open: 0
+    arena: 0
   - title: GANIMEDES
     region: "Sat\xE9lite de J\xFApiter"
     mission: "Defesa de instala\xE7\xF5es"
@@ -630,6 +638,7 @@ MonoBehaviour:
     position: {x: 105, y: -60}
     size: 74
     open: 0
+    arena: 0
   - title: CALISTO
     region: "Sat\xE9lite de J\xFApiter"
     mission: "Incurs\xE3o contra Sombras"
@@ -641,6 +650,7 @@ MonoBehaviour:
     position: {x: 255, y: -5}
     size: 68
     open: 0
+    arena: 0
   - title: "TIT\xC3"
     region: "Sat\xE9lite de Saturno"
     mission: Tomada de refinarias
@@ -652,6 +662,7 @@ MonoBehaviour:
     position: {x: 60, y: -320}
     size: 80
     open: 0
+    arena: 0
   decor:
   - title: "COL\xD4NIA O'NEILL"
     picture: {fileID: 21300000, guid: 58d4318ce11bb6e4999923492c4da315, type: 3}

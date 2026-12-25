@@ -26,6 +26,12 @@ namespace TesteFPS
         public Projectile enemyBullet;
         public HomingMissile missile;
         public DangerMark dangerMark;
+        [Tooltip("Avisos dos mapas sem gravidade: bola e linha.")]
+        public SpaceMark spaceSphere, spaceLine;
+        [Tooltip("Raio que salta entre inimigos.")]
+        public LineRenderer arcBolt;
+        [Tooltip("Risco de luz do golpe corpo a corpo.")]
+        public Material slash;
 
         [Header("Sons (Kenney)")]
         public AudioClip[] shot;

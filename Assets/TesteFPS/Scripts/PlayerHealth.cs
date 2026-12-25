@@ -65,6 +65,7 @@ namespace TesteFPS
         public void TakeContact(float amount, Vector3 point)
         {
             if (RunController.IsRunning && Time.time - lastContactTime < ContactGap) return;
+            if (MeleeCombat.IsGuarding) return; // no meio de um golpe corpo a corpo, encostar não machuca
             lastContactTime = Time.time;
             TakeDamage(amount, point, DamageSource.Contato);
         }
@@ -73,6 +74,11 @@ namespace TesteFPS
         {
             if (IsDead || IsPhased || Time.time < protectedUntil || RunController.IsSafe) return;
             amount *= RunStats.DamageTaken * Threat.Now.damage;
+            if (source != DamageSource.Rifle)
+            {
+                amount = LoadoutPerks.ModifyHurt(amount);
+                if (amount <= 0f) return;
+            }
             float absorbed = Mathf.Min(Shield, amount);
             Shield -= absorbed;
             health -= amount - absorbed;

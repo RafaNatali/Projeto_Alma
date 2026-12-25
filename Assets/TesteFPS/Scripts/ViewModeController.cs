@@ -18,12 +18,18 @@ namespace TesteFPS
         [SerializeField] private float tpsDistance = 15f;
         [SerializeField] private float tpsAimDistance = 9.5f;
         [SerializeField] private float tpsAimShoulder = 2.4f;
+        [Tooltip("Atraso da câmera na gravidade zero (s). Curto, senão o mecha sai da tela ao subir e descer.")]
+        [SerializeField] private float orbitDamping = 0.12f;
 
         private static readonly int PlayerDistanceId = Shader.PropertyToID("_PlayerDistance");
-        private Vector3 baseShoulder;
+        private Vector3 baseShoulder, baseDamping;
         private Transform view;
 
-        private void Awake() => baseShoulder = tpsFollow.ShoulderOffset;
+        private void Awake()
+        {
+            baseShoulder = tpsFollow.ShoulderOffset;
+            baseDamping = tpsFollow.Damping;
+        }
 
         private void Start() => view = Camera.main.transform;
 
@@ -38,6 +44,8 @@ namespace TesteFPS
             float aim = Mathf.SmoothStep(0f, 1f, CameraFeel.Instance.AimBlend);
             tpsFollow.CameraDistance = Mathf.Lerp(tpsDistance, tpsAimDistance, aim);
             tpsFollow.ShoulderOffset = baseShoulder + Vector3.right * (tpsAimShoulder * aim) + Vector3.down * CameraFeel.Instance.LandingDip;
+
+            tpsFollow.Damping = ZeroGravity.Active ? Vector3.Min(baseDamping, Vector3.one * orbitDamping) : baseDamping;
 
             // O shader da horda usa essa distância para sumir só com quem está entre a câmera e o mecha.
             Shader.SetGlobalFloat(PlayerDistanceId, Vector3.Distance(view.position, tpsFollow.FollowTarget.position));

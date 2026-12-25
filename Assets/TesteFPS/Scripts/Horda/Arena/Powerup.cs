@@ -3,7 +3,9 @@ using UnityEngine;
 namespace TesteFPS
 {
     public enum PowerupKind { Reparo, Celula, Fragmento, Dissipador, PropulsaoLivre, CargaPerfurante, Succao, Interferencia, PlacaExtra, PulsoOrbital, Sincronia, BlindagemDeFase,
-        MunicaoTermica, Nanorreparo, OlhoClinico, SobrecargaDeModulos, SalvaLivre, DrenoVital, PacoteDeMelhoria, ModoTita, NucleoDeMelhoria, CorpoReserva } // novos sempre no fim
+        MunicaoTermica, Nanorreparo, OlhoClinico, SobrecargaDeModulos, SalvaLivre, DrenoVital, PacoteDeMelhoria, ModoTita, NucleoDeMelhoria, CorpoReserva,
+        Lubrificante, BateriaDeBolso, LenteDeAumento, SucataBoa, PolvoraSeca, GatilhoDuplo, Elastico, CascaGrossa, ImaPotente, Refluxo, OndaDeChoque, TempoMorto, SalvaExtra, RedomaCortaBalas,
+        ChuvaDeMorteiros, Adrenalina, OficinaDeCampo, TrevoDeMetal, Tempestade, BuracoNegro, PacoteDuplo, Frenesi } // novos sempre no fim
 
     // Item temporário no chão. Encostar já usa: não abre tela nem ocupa espaço.
     public class Powerup : MonoBehaviour
@@ -43,7 +45,11 @@ namespace TesteFPS
             }
             if (PlayerHealth.IsDead || RunController.Instance.Current != RunController.State.EmCombate) return;
             Vector3 toPlayer = Player.Instance.transform.position - transform.position;
-            if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;
+            if (ZeroGravity.Active)
+            {
+                if (toPlayer.magnitude > pickRange + 2f) return;
+            }
+            else if (new Vector2(toPlayer.x, toPlayer.z).magnitude > pickRange || Mathf.Abs(toPlayer.y) > 6f) return;
             PowerupEffects.Instance.Use(Info);
             PowerupEffects.Instance.Remove(this);
         }

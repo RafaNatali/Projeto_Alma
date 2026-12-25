@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace TesteFPS
 {
     // Seleção de contrato: o mapa do Sistema Solar à esquerda e o lugar escolhido à direita.
-    // Só o Pátio S01 tem contrato. Os outros lugares aparecem com o motivo de estarem fechados.
+    // O Pátio S01 e a Órbita têm contrato. Os outros lugares aparecem com o motivo de estarem fechados.
     public class ContractScreen : MonoBehaviour
     {
         // Um lugar do mapa. Os textos e as imagens ficam no Inspector.
@@ -30,6 +30,8 @@ namespace TesteFPS
             public float size = 80f;
             [Tooltip("Tem contrato nesta versão.")]
             public bool open;
+            [Tooltip("Arena em que o contrato acontece.")]
+            public ContractPlace arena;
         }
 
         // Desenho que não se escolhe: Júpiter, Saturno e a colônia.
@@ -75,7 +77,7 @@ namespace TesteFPS
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
             if (SaveSystem.Current.runs == 0) shortContract = true; // quem começa agora vê o contrato de 5 minutos primeiro
-            int first = Array.FindIndex(places, place => place.open);
+            int first = Array.FindIndex(places, place => place.open && place.arena == ContractPlace.Patio);
             Show(first);
             MenuKit.Select(nodes[first]);
             lastSelected = nodes[first].gameObject;
@@ -294,6 +296,7 @@ namespace TesteFPS
         {
             SaveSystem.Save();
             root.gameObject.SetActive(false);
+            GameSession.Place = places[shown].arena;
             onPlay(shortContract ? GameMode.ContratoCurto : GameMode.Contrato);
         }
 

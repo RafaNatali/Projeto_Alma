@@ -97,6 +97,11 @@ namespace TesteFPS
                 orbs[near] = merged;
                 return near;
             }
+            if (ZeroGravity.Active)
+            {
+                orbs.Add(new Orb { position = position, ground = position.y, value = value }); // flutua onde o inimigo morreu
+                return orbs.Count - 1;
+            }
             float ground = Physics.Raycast(position, Vector3.down, out RaycastHit hit, 60f, worldMask, QueryTriggerInteraction.Ignore) ? hit.point.y : 0f;
             orbs.Add(new Orb { position = position, ground = ground + 1f, value = value });
             return orbs.Count - 1;
@@ -107,7 +112,7 @@ namespace TesteFPS
             float dt = Time.deltaTime;
             if (orbs.Count == 0) return;
             Vector3 chest = Player.Instance.transform.position + Vector3.up * 1.8f;
-            float range = pullAll ? 999f : pullRange * RunStats.SoulRange;
+            float range = pullAll ? 999f : pullRange * RunStats.SoulRange * (ZeroGravity.Active ? 1.75f : 1f); // em 3D é mais difícil passar perto
 
             for (int i = orbs.Count - 1; i >= 0; i--)
             {
@@ -115,7 +120,7 @@ namespace TesteFPS
                 orb.age += dt;
                 Vector3 toChest = chest - orb.position;
                 // Só a distância no chão conta, para sugar também pulando e planando.
-                float flat = new Vector2(toChest.x, toChest.z).magnitude;
+                float flat = ZeroGravity.Active ? toChest.magnitude : new Vector2(toChest.x, toChest.z).magnitude;
                 bool alive = !PlayerHealth.IsDead;
                 if (alive && orb.speed <= 0f && orb.age > restTime && flat < range) orb.speed = 4f;
 

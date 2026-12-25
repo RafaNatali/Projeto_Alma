@@ -35,8 +35,11 @@ namespace TesteFPS
 
         private static readonly Perk[] GeneralPerks = { Perk.AlcanceDeAlmas, Perk.DanoDepoisDoDash, Perk.DanoEmChefes, Perk.Execucao, Perk.EnergiaPorMissil, Perk.Sorte };
         private static readonly Perk[] WeaponPerks = { Perk.CanoGemeo, Perk.Ricochete, Perk.PontaExplosiva, Perk.GatilhoNervoso, Perk.NucleoFrio, Perk.Tungstenio, Perk.VisaoLetal, Perk.Sanguessuga };
+        // Corpo a corpo não tem bala: os poderes são outros.
+        private static readonly Perk[] MeleePerks = { Perk.GatilhoNervoso, Perk.VisaoLetal, Perk.Sanguessuga, Perk.PontaExplosiva, Perk.FioLongo, Perk.EcoDoGolpe, Perk.ImpetoConstante, Perk.BalaDevolvida };
         // Poderes dos modelos de peça: as raras e lendárias também podem herdar um.
-        private static readonly Perk[] SignaturePerks = { Perk.RotinaParalela, Perk.OlhoNoturno, Perk.CorteDeVento, Perk.Cicatrizacao, Perk.LeituraTotal, Perk.ReatorSemLacre, Perk.ColheitaVital, Perk.CascoDeCerco };
+        private static readonly Perk[] SignaturePerks = { Perk.RotinaParalela, Perk.OlhoNoturno, Perk.CorteDeVento, Perk.Cicatrizacao, Perk.LeituraTotal, Perk.ReatorSemLacre, Perk.ColheitaVital, Perk.CascoDeCerco,
+            Perk.RecargaDeMisseis, Perk.TiroLongo, Perk.LeituraDeCaos, Perk.CirculacaoFria, Perk.BateriaQuente, Perk.NucleoGemeo, Perk.VooBlindado, Perk.RecargaAerea, Perk.Vendaval, Perk.Ancora, Perk.Amortecedor, Perk.UltimoFolego };
         private static readonly Perk[] SlotPerks = { Perk.CirculoMaior, Perk.DashBarato, Perk.TerceiroPulo, Perk.PousoDeImpacto };
         private static readonly Perk[] UniquePerks = { Perk.OlhoDeAuditoria, Perk.ClausulaDeRetorno, Perk.PlaneioDeAssalto, Perk.PassoDeRuptura };
 
@@ -102,10 +105,12 @@ namespace TesteFPS
             ItemInstance item = new ItemInstance { id = data.id, weapon = true, rarity = rarity };
             // Incomum: 1 poder de arma. Rara: 1 e um geral. Lendária: 2 e um geral. O Fuzil NFS já tem o dele no lugar de um.
             int powers = rarity == Rarity.Comum ? 0 : rarity == Rarity.Lendario ? 2 : 1;
-            AddPerks(item, WeaponPerks, powers - (data.pullsSouls ? 1 : 0));
+            AddPerks(item, WeaponPool(item), powers - (data.pullsSouls ? 1 : 0));
             if (rarity >= Rarity.Raro) AddPerks(item, GeneralPerks, 1);
             return item;
         }
+
+        private static Perk[] WeaponPool(ItemInstance item) => ItemCatalog.Instance.Weapon(item.id).IsMelee ? MeleePerks : WeaponPerks;
 
         private static ItemInstance NewPart(Rarity rarity)
         {
@@ -211,7 +216,7 @@ namespace TesteFPS
                 item.points[(int)part.MainStat] += 2;
                 item.points[(int)part.SecondStat]++;
             }
-            if (WakesPerk(item.level)) AddPerks(item, item.weapon ? WeaponPerks : item.level == MaxLevel ? SignaturePerks : GeneralPerks, 1);
+            if (WakesPerk(item.level)) AddPerks(item, item.weapon ? WeaponPool(item) : item.level == MaxLevel ? SignaturePerks : GeneralPerks, 1);
         }
 
         public static void SellEngram(Engram engram)

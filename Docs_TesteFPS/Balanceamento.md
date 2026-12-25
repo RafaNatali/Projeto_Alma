@@ -9,6 +9,32 @@
 
 *Mediana* é o valor do meio quando se põe tudo em ordem. Ela engana menos que a média quando há um resultado muito fora do normal.
 
+# Conteúdo de 25/12: números provisórios
+
+Dano, intervalo e calor são múltiplos do rifle padrão. Nada aqui foi equilibrado com gente jogando.
+
+| Arma | Mínimo | Dano | Intervalo | Calor | O que faz |
+|---|---|---|---|---|---|
+| RIFLE TRÍADE | Comum | 1.15 | 2.2 | 0.95 | Três tiros a cada aperto, quase no mesmo ponto. |
+| FUZIL CORRENTE | Raro | 1.5 | 1.35 | 1.4 | Cada acerto solta um raio que salta para 3 inimigos com metade do dano. |
+| RIFLE ROJÃO | Raro | 5 | 5.2 | 4.5 | Granadas que explodem em 4,5 m. Lento, mas limpa grupos. |
+| METRALHADORA BRASA | Incomum | 0.75 | 0.75 | 0.8 | Quanto mais quente, mais rápido atira: até 70% a mais. |
+| METRALHADORA ENXAME | Lendário | 0.62 | 0.4 | 0.5 | As balas fazem curva atrás do inimigo mais perto da mira. |
+| ESCOPETA QUIQUE | Incomum | 0.55 | 4 | 3.4 | O chumbo quica duas vezes nas paredes antes de sumir. |
+| ESCOPETA ESTILHAÇO | Raro | 0.7 | 5 | 4 | Cada chumbo explode onde bate. |
+| RIFLE DE PRECISÃO FAROL | Lendário | 6 | 4.2 | 3.6 | Acertos seguidos no mesmo alvo somam 25% de dano cada, até 6 vezes. |
+| CANHÃO ECLIPSE | Lendário | 14 | 8 | 6.5 | Um tiro enorme que explode em 7 m. |
+| ESPADA ALVORADA | Comum | 4.5 | 4 | Ímpeto | Técnica: um corte que voa e atravessa todos. |
+| SERRA DE DESMANCHE | Comum | 2.4 | 2 | Ímpeto | Golpes curtos e rápidos. Técnica: prende e mói o alvo. |
+| ADAGAS GÊMEAS | Incomum | 2.7 | 2.2 | Ímpeto | As mais rápidas. Técnica: oito cortes pulando de alvo em alvo. |
+| LANÇA METEORO | Incomum | 5.2 | 4.4 | Ímpeto | Estocada longa. Técnica: atravessa o campo e quem estiver no caminho. |
+| MARTELO BIGORNA | Raro | 11 | 8 | Ímpeto | Lento e muito forte. Técnica: pancada de 9 m que derruba todos. |
+| FOICE DE CARGA | Raro | 6 | 4.8 | Ímpeto | Corta em leque largo. Técnica: três giros completos. |
+| ESTACA HIDRÁULICA | Raro | 8 | 7 | Ímpeto | Feita para chefes. Técnica: um único golpe, o mais forte do jogo. |
+| CABO DE REBOQUE | Lendário | 6.5 | 4.6 | Ímpeto | O maior alcance. Técnica: puxa todos em 24 m e gira no meio deles. |
+
+Contrato O01: mesmos horários do S01, com os inimigos da Órbita. No de 5 minutos, Guindaste aos 2:30 e Aríete no fim, com 3700 de vida.
+
 # Rodada 4: a BATERIA trava a partida de 20 minutos
 
 18 partidas do piloto no contrato longo, com os valores da rodada 3: 9 sem peças (semente 1) e 9 com peças raras e metralhadora (semente 2). Todas terminaram em morte.

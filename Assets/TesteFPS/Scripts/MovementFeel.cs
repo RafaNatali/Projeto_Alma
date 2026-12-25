@@ -70,7 +70,7 @@ namespace TesteFPS
             CameraFeel.Instance.Rumble(0.45f, 0.25f, 0.15f);
             trailTimer = 0.25f;
             assets.Play2D(assets.dash, 0.8f);
-            Vector3 dir = new Vector3(player.Velocity.x, 0f, player.Velocity.z);
+            Vector3 dir = new Vector3(player.Velocity.x, player.IsFlying ? player.Velocity.y : 0f, player.Velocity.z);
             if (dir.sqrMagnitude <= 1f) return;
             speedLines.transform.rotation = Quaternion.LookRotation(dir); // só muda no próximo dash, mesmo se a câmera girar
             assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 1.7f, Quaternion.LookRotation(-dir), 1f, 1f);
@@ -138,7 +138,7 @@ namespace TesteFPS
             foreach (TrailRenderer trail in dashTrails) trail.emitting = showTrail;
 
             RaycastHit ground = default;
-            bool dusty = player.IsHovering && Physics.Raycast(player.transform.position + Vector3.up * 0.5f, Vector3.down, out ground, 4.5f, groundMask, QueryTriggerInteraction.Ignore);
+            bool dusty = player.IsHovering && !player.IsFlying && Physics.Raycast(player.transform.position + Vector3.up * 0.5f, Vector3.down, out ground, 4.5f, groundMask, QueryTriggerInteraction.Ignore);
             ParticleSystem.EmissionModule dust = hoverDust.emission;
             dust.rateOverTime = dusty ? 15f : 0f;
             if (dusty) hoverDust.transform.position = ground.point + Vector3.up * 0.1f;

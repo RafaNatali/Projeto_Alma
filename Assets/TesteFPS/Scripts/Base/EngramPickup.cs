@@ -24,6 +24,7 @@ namespace TesteFPS
             body.sharedMaterial = material;
             start = transform.position;
             ground = Physics.Raycast(start, Vector3.down, out RaycastHit hit, 80f, worldMask, QueryTriggerInteraction.Ignore) ? hit.point.y : 0f;
+            if (ZeroGravity.Active) ground = start.y - 1.2f; // não cai
             GameObject glow = Instantiate(HordeVfx.Instance.rarityGlow[(int)engram.rarity], transform);
             glow.transform.localPosition = Vector3.zero;
         }
@@ -43,7 +44,7 @@ namespace TesteFPS
             Vector3 toChest = Player.Instance.transform.position + Vector3.up * 1.8f - transform.position;
             bool extracting = RunController.IsSafe;
             float range = extracting ? 999f : pullRange * RunStats.SoulRange;
-            if (speed <= 0f && new Vector2(toChest.x, toChest.z).magnitude > range) return;
+            if (speed <= 0f && (ZeroGravity.Active ? toChest.magnitude : new Vector2(toChest.x, toChest.z).magnitude) > range) return;
             speed = Mathf.Min(extracting ? 90f : topSpeed, speed + 45f * Time.deltaTime);
             float step = speed * Time.deltaTime;
             if (toChest.magnitude < collectRange + step) EngramBag.Instance.Collect(this);

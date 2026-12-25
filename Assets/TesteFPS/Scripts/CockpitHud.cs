@@ -96,7 +96,7 @@ namespace TesteFPS
             weaponFill = HudUI.NewImage("Calor", gun, icon, style.Neutral, size, place);
             weaponFill.type = Image.Type.Filled;
             weaponFill.fillMethod = Image.FillMethod.Horizontal;
-            HudUI.NewText(gun, style.Bold, "CALOR", new Vector2(148f, 22f), 24, TextAnchor.MiddleRight, style.Label);
+            HudUI.NewText(gun, style.Bold, weapons.IsMelee ? "ÍMPETO" : "CALOR", new Vector2(148f, 22f), 24, TextAnchor.MiddleRight, style.Label);
             heatText = HudUI.NewText(gun, style.Mono, "", new Vector2(148f, -14f), 34, TextAnchor.MiddleRight, style.Neutral);
         }
 
@@ -127,7 +127,7 @@ namespace TesteFPS
 
             float heat = weapons.Temperature;
             weaponFill.fillAmount = heat;
-            Color tint = weapons.IsOverheated ? style.Danger : style.Heat(heat);
+            Color tint = weapons.IsMelee ? heat >= 0.98f ? style.Attention : style.Neutral : weapons.IsOverheated ? style.Danger : style.Heat(heat);
             weaponFill.color = tint;
             heatText.color = tint;
             SetText(heatText, Mathf.RoundToInt(heat * 100f) + "%");

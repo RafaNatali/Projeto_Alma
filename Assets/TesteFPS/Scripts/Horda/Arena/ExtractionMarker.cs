@@ -55,7 +55,7 @@ namespace TesteFPS
             age += Time.deltaTime;
 
             Transform view = Camera.main.transform;
-            Vector3 local = view.InverseTransformPoint(place.transform.position + Vector3.up * Height);
+            Vector3 local = view.InverseTransformPoint(place.transform.position + Vector3.up * (ZeroGravity.Active ? 0f : Height));
             float half = Mathf.Tan(Camera.main.fieldOfView * 0.5f * Mathf.Deg2Rad);
             Vector2 size = canvasRect.rect.size * 0.5f;
             Vector2 point = new Vector2(local.x, local.y) / (Mathf.Max(0.01f, Mathf.Abs(local.z)) * half) * size.y;
@@ -74,8 +74,9 @@ namespace TesteFPS
             if (offScreen) arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(outside.y, outside.x) * Mathf.Rad2Deg - 90f);
 
             Vector3 toPlace = place.transform.position - Player.Instance.transform.position;
-            toPlace.y = 0f;
-            distance.text = Mathf.RoundToInt(toPlace.magnitude) + " m";
+            float height = toPlace.y;
+            if (!ZeroGravity.Active) toPlace.y = 0f;
+            distance.text = Mathf.RoundToInt(toPlace.magnitude) + " m" + (ZeroGravity.Active && Mathf.Abs(height) > 8f ? height > 0f ? "  ACIMA" : "  ABAIXO" : "");
             float left = Mathf.Max(0f, place.TimeLeft);
             time.text = RunResultPanel.Clock(Mathf.Ceil(left));
             bool hurry = left < 15f;

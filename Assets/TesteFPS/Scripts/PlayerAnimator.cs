@@ -74,10 +74,12 @@ namespace TesteFPS
         private Vector2 lean, leanVelocity; // x = frente, y = lado (graus)
         private Vector2 drag, dragVelocity; // atraso da arma: x = vertical, y = horizontal (graus)
         private float kick, kickVelocity;   // 0 a 1
+        private float flyPitch, flyRoll;    // inclinação do voo em gravidade zero (graus)
         private Vector3 lastVelocity;
         private float lastYaw;
         private float aimWeight;
         private float armWeight = 1f; // 0 = o braço segue o clipe (morte)
+        private MeleeCombat melee;
         private Quaternion upperArmRest, forearmRest, handRest; // rotação do osso quando ele aponta para baixo
         private int landLayer;
         private int wingLayer;
@@ -91,6 +93,7 @@ namespace TesteFPS
             upperArmRest = PointingDown(weaponUpperArm);
             forearmRest = PointingDown(weaponForearm);
             handRest = weaponHand.localRotation;
+            melee = weapons.GetComponent<MeleeCombat>();
         }
 
         // Cada modelo tem os ossos virados de um jeito. No FBX, o eixo Y corre ao longo do osso.
@@ -170,12 +173,28 @@ namespace TesteFPS
             if (dt <= 0f) return;
             UpdateSprings(dt);
 
-            bodyRoot.localRotation = Quaternion.Euler(lean.x, 0f, lean.y); // nenhum clipe gira este osso, por isso "=" e não "*="
+            bodyRoot.localRotation = Quaternion.Euler(lean.x + flyPitch, 0f, lean.y + flyRoll); // nenhum clipe gira este osso, por isso "=" e não "*="
             armWeight = Mathf.MoveTowards(armWeight, PlayerHealth.IsDead ? 0f : 1f, dt / 0.2f);
             chest.localRotation *= Quaternion.Euler(-2.5f * kick, 4f * kick, 0f);
             if (!PlayerHealth.IsDead) PoseHead();
             PoseWings();
-            PoseWeaponArm(dt);
+            if (melee != null && melee.IsEquipped) PoseMeleeArm();
+            else PoseWeaponArm(dt);
+        }
+
+        // Corpo a corpo: o braço inteiro faz o golpe e o tronco gira junto.
+        private void PoseMeleeArm()
+        {
+            chest.localRotation *= Quaternion.Euler(0f, melee.SwingYaw * 0.22f, 0f);
+            Quaternion body = Quaternion.LookRotation(player.transform.forward) * Quaternion.Euler(lean.x * 0.5f, 0f, lean.y * 0.5f);
+            Quaternion upperArm = body * Quaternion.Euler(-upperArmForward - melee.SwingRaise, melee.SwingYaw * 0.4f, upperArmOut);
+            Quaternion clipForearm = weaponForearm.localRotation;
+            weaponUpperArm.rotation = Quaternion.Slerp(weaponUpperArm.rotation, upperArm * upperArmRest, armWeight);
+            weaponHand.localRotation = handRest;
+            float tilt = Mathf.DeltaAngle(0f, Camera.main.transform.eulerAngles.x) * 0.7f; // o golpe acompanha a mira para cima e para baixo
+            Quaternion direction = body * Quaternion.Euler(tilt, 0f, 0f) * Quaternion.Euler(0f, melee.SwingYaw, 0f) * Quaternion.Euler(melee.SwingPitch, 0f, 0f);
+            weaponForearm.localRotation = clipForearm;
+            weaponForearm.rotation = Quaternion.Slerp(weaponForearm.rotation, direction * Quaternion.Euler(-90f, 0f, 0f) * forearmRest, armWeight);
         }
 
         // Molas: passam do ponto e voltam. É o que dá peso e continuação ao movimento.
@@ -186,6 +205,12 @@ namespace TesteFPS
             float yaw = player.transform.eulerAngles.y;
             float turn = Mathf.DeltaAngle(lastYaw, yaw) / dt;
             lastYaw = yaw;
+
+            // Voando em gravidade zero, o corpo se deita na direção do voo.
+            Vector3 flight = player.IsFlying ? player.transform.InverseTransformDirection(player.Velocity) / player.MaxSpeed : Vector3.zero;
+            float follow = 1f - Mathf.Exp(-6f * dt);
+            flyPitch = Mathf.Lerp(flyPitch, Mathf.Clamp(flight.z * 26f - flight.y * 14f, -30f, 34f), follow);
+            flyRoll = Mathf.Lerp(flyRoll, Mathf.Clamp(-flight.x * 16f, -18f, 18f), follow);
 
             Vector2 wanted = new Vector2(acceleration.z, -acceleration.x) * leanPerAcceleration;
             wanted.y -= turn * leanPerTurn * Mathf.Clamp01(player.Velocity.magnitude / player.MaxSpeed);

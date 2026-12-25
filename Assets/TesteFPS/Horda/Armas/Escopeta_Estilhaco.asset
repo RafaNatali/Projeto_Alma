@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420ff6440aebe4e4f90b24852c4fd5e9, type: 3}
+  m_Name: Escopeta_Estilhaco
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.WeaponData
+  id: escopeta_estilhaco
+  title: "ESCOPETA ESTILHA\xC7O"
+  family: 2
+  description: Cada chumbo explode onde bate.
+  minimum: 2
+  model: {fileID: 919132149155446097, guid: 16e806e1df494b18b8c3b680a9abd758, type: 3}
+  icon: {fileID: 21300000, guid: 0a08b5d7003c4d28b522ae36a45c8ec0, type: 3}
+  damage: 0.7
+  interval: 5
+  heat: 4
+  spread: 1
+  recoil: 3.6
+  pitch: 0.9
+  shots:
+  - {fileID: 8300000, guid: 9222a2605864b0a49b72f1c97089a22e, type: 3}
+  - {fileID: 8300000, guid: 8092a97adcab31840ac5b5a8c4d78b1f, type: 3}
+  - {fileID: 8300000, guid: 9f8b1e0ce648c92428aa1af093691df2, type: 3}
+  shotVolume: 0.38
+  flashScale: 1.5
+  trailScale: 0.7
+  pellets: 5
+  cone: 9
+  range: 32
+  pierce: 0
+  headshot: 1
+  pullsSouls: 0
+  burst: 1
+  bounces: 0
+  blast: 2.5
+  heatHaste: 0
+  chain: 0
+  homing: 0
+  streak: 0
+  reach: 6
+  arc: 130
+  lunge: 14
+  thrust: 0
+  move: 0
+  chargeTime: 0.9
+  moveDamage: 4

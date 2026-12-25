@@ -4880,6 +4880,7 @@ GameObject:
   - component: {fileID: 2309524979561172546}
   - component: {fileID: 296231663265930250}
   - component: {fileID: 2076197889894416317}
+  - component: {fileID: 670129213642200490}
   m_Layer: 0
   m_Name: Combate
   m_TagString: Untagged
@@ -4989,6 +4990,31 @@ MonoBehaviour:
   launchInterval: 0.07
   cooldown: 6
   damage: 110
+--- !u!114 &670129213642200490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2728408469881417583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c15b48066ac9e64ca5322f32cc6af16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.MeleeCombat
+  gameInput: {fileID: 11400000, guid: 8b355126f5d75aa4f9327688adf199bd, type: 2}
+  aim: {fileID: 2309524979561172546}
+  weapons: {fileID: 296231663265930250}
+  finisherDamage: 1.8
+  comboWindow: 0.7
+  lungeSpeed: 42
+  gainPerHit: 0.05
+  holdTime: 2
+  lossPerSecond: 0.2
+  hasteAtFull: 0.3
+  damageAtFull: 0.4
+  burstRadius: 12
+  burstDamage: 3
 --- !u!1 &2902680860460800142
 GameObject:
   m_ObjectHideFlags: 0
@@ -22603,6 +22629,10 @@ MonoBehaviour:
   enemyBullet: {fileID: 7022164174820729518, guid: ff95bd7569c65cf46b1a7b04075e038b, type: 3}
   missile: {fileID: 8297074317711675865, guid: 1f22d0fac456ec444bb7fa0089b69240, type: 3}
   dangerMark: {fileID: 0}
+  spaceSphere: {fileID: 0}
+  spaceLine: {fileID: 0}
+  arcBolt: {fileID: 0}
+  slash: {fileID: 0}
   shot:
   - {fileID: 8300000, guid: 5757ce079d9d68b4391ac4de20290c04, type: 3}
   - {fileID: 8300000, guid: 8952c61074e31ed418ad17b3091c45f1, type: 3}

@@ -10,6 +10,8 @@ namespace TesteFPS
         public WeaponData[] weapons;
         [Tooltip("A arma com que todo mundo começa. É a primeira e não pode ser desmontada.")]
         public WeaponData starter;
+        [Tooltip("Um desenho por habilidade dos mísseis, na ordem do enum MissileMode.")]
+        public Sprite[] missileIcons;
 
         private static ItemCatalog instance;
         public static ItemCatalog Instance

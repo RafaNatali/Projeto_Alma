@@ -20,6 +20,8 @@ namespace TesteFPS
         [Tooltip("Contrato de 20 minutos e o curto, de 5.")]
         [SerializeField] private RunDefinition fullContract;
         [SerializeField] private RunDefinition shortContract;
+        [Tooltip("Os mesmos dois, na órbita.")]
+        [SerializeField] private RunDefinition orbitFull, orbitShort;
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private WaveDirector waves;
         [SerializeField] private SoulOrbs souls;
@@ -70,9 +72,10 @@ namespace TesteFPS
                 return;
             }
             Instance = this;
-            definition = GameSession.Mode == GameMode.ContratoCurto ? shortContract : fullContract;
+            bool brief = GameSession.Mode == GameMode.ContratoCurto;
+            definition = GameSession.InOrbit ? brief ? orbitShort : orbitFull : brief ? shortContract : fullContract;
             RunStats.Reset();
-            Enemy.FrozenUntil = 0f;
+            Enemy.FrozenUntil = Enemy.SlowUntil = 0f;
             foreach (GameObject item in trainingOnly) item.SetActive(false);
             arena.Show();
         }
