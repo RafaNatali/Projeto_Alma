@@ -31,6 +31,10 @@ namespace TesteFPS
         [SerializeField] private float orbitSunIntensity = 3.8f;
         [Tooltip("Luz das sombras. No vácuo o céu é preto, então ela não vem dele.")]
         [SerializeField] private Color orbitAmbient = new Color(0.34f, 0.39f, 0.48f);
+        [Tooltip("Teste: objetos longe escurecem aos poucos até o preto. Desligado, tudo aparece com a mesma luz.")]
+        [SerializeField] private bool orbitFade = true;
+        [Tooltip("De que distância começa a escurecer (x) e onde já está preto (y), em metros.")]
+        [SerializeField] private Vector2 orbitFadeRange = new Vector2(40f, 600f);
         [Tooltip("Centro da área de combate e distância até a borda em cada eixo (m).")]
         [SerializeField] private Vector3 orbitCenter = new Vector3(0f, 60f, 0f);
         [SerializeField] private Vector3 orbitSize = new Vector3(105f, 58f, 105f);
@@ -46,7 +50,12 @@ namespace TesteFPS
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = orbitAmbient;
             RenderSettings.skybox = orbitSky;
-            RenderSettings.fog = false;
+            // Não há névoa: com a cor preta, a mesma conta só tira a luz do que está longe. O céu e as estrelas não mudam.
+            RenderSettings.fog = orbitFade;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = Color.black;
+            RenderSettings.fogStartDistance = orbitFadeRange.x;
+            RenderSettings.fogEndDistance = orbitFadeRange.y;
             sun.transform.rotation = Quaternion.Euler(orbitSunAngles);
             sun.color = orbitSunColor;
             sun.intensity = orbitSunIntensity;
