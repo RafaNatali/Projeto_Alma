@@ -5,7 +5,7 @@ Shader "TesteFPS/LimiteOrbita"
     {
         [HDR] _Color ("Cor", Color) = (0.25, 1.5, 0.55, 1)
         _Opacity ("Opacidade no ponto mais perto", Range(0, 1)) = 0.6
-        _Width ("Largura da linha (pixels)", Float) = 1.6
+        _Width ("Largura da linha (pixels)", Float) = 1
         [HideInInspector] _Player ("Posição do mecha", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Range ("Distância em que some (m)", Float) = 7.6
     }
@@ -45,8 +45,8 @@ Shader "TesteFPS/LimiteOrbita"
                 float show = saturate(1 - distance(input.world, _Player.xyz) / _Range); // quanto mais longe, mais transparente
                 float3 pixels = input.corner / max(fwidth(input.corner), 1e-5); // distância até cada aresta, em pixels
                 float edge = min(pixels.x, min(pixels.y, pixels.z));
-                float core = 1 - smoothstep(_Width * 0.5, _Width * 0.5 + 1, edge);
-                float glow = exp(-edge * 0.35) * 0.25;
+                float core = saturate(_Width * 0.5 + 0.5 - edge);
+                float glow = exp(-edge * 0.8) * 0.15;
                 float alpha = (core * 0.85 + glow) * show * _Opacity;
                 clip(alpha - 0.002);
                 return half4(_Color.rgb, alpha);
