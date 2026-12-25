@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Bands: 0
-    - _DetailStrength: 0
+    - _DetailStrength: 0.85
     - _Gloss: 0.35
     - _GlowStrength: 2.6
     - _NearFade: 13
