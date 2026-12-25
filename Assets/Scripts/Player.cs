@@ -14,6 +14,9 @@
 
         // O teste FPS usa para cobrar energia. Vazio = dash livre.
         public Func<bool> DashGate { get; set; }
+        // Quem cuida das armas avisa quando está atirando ou mirando. Vazio = só o movimento vira o mecha.
+        public Func<bool> AttackGate { get; set; }
+        public bool IsFacingCamera { get; private set; } // virando para onde a câmera olha
         public float DashReady => Mathf.Clamp01((Time.time - lastDashTime) / dashCooldown);
 
         // Bônus da partida de hordas. 1 = valores do Inspector.
@@ -407,7 +410,7 @@
             Vector3 dashDir = lastMoveDir;
             if (dashDir.sqrMagnitude < 0.01f)
             {
-                dashDir = transform.forward;
+                dashDir = GetCameraForward(); // parado, o mecha pode estar virado para outro lado
             }
             dashDir.Normalize();
 
@@ -417,10 +420,17 @@
 
         }
 
+        private const float AttackTurnScale = 2.5f; // atirando de costas para a câmera, o mecha vira mais rápido
+
         private void HandleRotation()
         {
+            // Parado e sem atirar, só a câmera gira. Andando, no dash ou atirando, o mecha vira para onde ela olha.
+            bool attacking = AttackGate != null && AttackGate();
+            IsFacingCamera = attacking || IsMoveHeld || externalForceTimer > 0f;
+            if (!IsFacingCamera) return;
+
             Quaternion targetRotation = Quaternion.LookRotation(GetCameraForward(), Vector3.up);
-            float t = 1f - Mathf.Exp(-rotateSpeed * dt);
+            float t = 1f - Mathf.Exp(-rotateSpeed * (attacking ? AttackTurnScale : 1f) * dt);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
         

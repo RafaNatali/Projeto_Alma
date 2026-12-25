@@ -204,6 +204,7 @@ namespace TesteFPS
             Choice("VSync", OnOff, data.vsync ? 1 : 0, i => data.vsync = i == 1);
             string[] limits = FpsLimits.Select(f => f == 0 ? "Sem limite" : f + " fps").ToArray();
             Choice("Limite de quadros (com VSync desligado)", limits, Mathf.Max(0, Array.IndexOf(FpsLimits, data.fpsLimit)), i => data.fpsLimit = FpsLimits[i]);
+            Toggle("Medidor de FPS na tela", data.showFps, on => data.showFps = on);
         }
 
         // Do mais pesado para o mais leve.

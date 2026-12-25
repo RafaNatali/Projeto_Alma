@@ -86,6 +86,7 @@ namespace TesteFPS
             backSource.outputAudioMixerGroup = interfaceGroup;
             backSource.pitch = 0.72f;
             toast = MenuToast.Create(this);
+            FpsMeter.Create(this);
 
             GameObject events = new GameObject("EventSystem", typeof(EventSystem));
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();

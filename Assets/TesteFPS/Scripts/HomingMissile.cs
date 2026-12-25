@@ -28,6 +28,8 @@ namespace TesteFPS
         private bool fragment;  // pedaço de um míssil de fragmentação
         private float climbTime; // chuva vertical: tempo subindo antes de mirar (s)
         private const int Fragments = 5;
+        private const float NearMiss = 5f; // m
+        private float lastGap; // distância até o alvo no quadro anterior
 
         public void Launch(Enemy newTarget, Vector3 startDirection, float hitDamage, float areaScale = 1f, MissileModes.Info info = null, bool isFragment = false)
         {
@@ -42,6 +44,7 @@ namespace TesteFPS
             transform.localScale = Vector3.one * (mode.mode == MissileMode.Torpedo ? 2.4f : fragment ? 0.6f : 1f);
             speed = startSpeed;
             age = 0f;
+            lastGap = float.MaxValue;
             trail.Clear();
         }
 
@@ -53,12 +56,19 @@ namespace TesteFPS
 
             // Sobe primeiro e depois curva cada vez mais forte: é isso que desenha o arco.
             Vector3 toTarget = lastTargetPoint - transform.position;
-            float turn = turnRate * Mathf.Clamp01((age - 0.12f - climbTime) / (mode.mode == MissileMode.Chuva ? 0.25f : 0.5f)) * (mode.mode == MissileMode.Chuva ? 2f : 1f);
+            float ramp = Mathf.Clamp01((age - 0.12f - climbTime) / (mode.mode == MissileMode.Chuva ? 0.25f : 0.5f));
+            float turn = turnRate * ramp * (mode.mode == MissileMode.Chuva ? 2f : 1f);
+            // Alvo perto demais para a curva normal: o míssil ficaria rodando em volta dele. Aqui a curva fecha o quanto for preciso para acertar.
+            float gap = toTarget.magnitude;
+            if (gap > 0.01f) turn = Mathf.Max(turn, ramp * 1.3f * Mathf.Rad2Deg * 2f * speed * Mathf.Sin(Mathf.Min(90f, Vector3.Angle(direction, toTarget)) * Mathf.Deg2Rad) / gap);
             direction = Vector3.RotateTowards(direction, toTarget.normalized, turn * Mathf.Deg2Rad * dt, 0f);
             speed = Mathf.Min(topSpeed, speed + accel * dt);
 
             Vector3 step = direction * (speed * dt);
-            bool arrived = toTarget.magnitude <= step.magnitude + 0.8f;
+            // Passou raspando e já está se afastando: explode ali mesmo, em vez de dar outra volta.
+            bool passed = ramp >= 1f && gap < NearMiss && gap > lastGap;
+            lastGap = gap;
+            bool arrived = gap <= step.magnitude + 0.8f || passed;
             if (mode.mode == MissileMode.Fragmentacao && !fragment && age > 0.35f && toTarget.magnitude < 16f)
             {
                 Split();
@@ -94,8 +104,19 @@ namespace TesteFPS
 
         private void Explode()
         {
-            TesteAssets assets = TesteAssets.Instance;
-            Vector3 point = transform.position;
+            // O finally roda mesmo se der erro no meio: o míssil sempre some da tela.
+            try
+            {
+                Blast(TesteAssets.Instance, transform.position);
+            }
+            finally
+            {
+                TesteAssets.Instance.Release(TesteAssets.Instance.missile.gameObject, gameObject);
+            }
+        }
+
+        private void Blast(TesteAssets assets, Vector3 point)
+        {
             assets.Vfx(assets.explosionBig, point, Quaternion.identity, radius / 7f, 2f);
             HordeVfx.Play(HordeVfx.Instance.blast, point, radius, 1f); // mostra o tamanho da área
             assets.PlayExplosion(point, 0.6f);
@@ -116,7 +137,6 @@ namespace TesteFPS
             SupplyContainer.Blast(point, radius);
             if (mode.mode == MissileMode.Plasma) PlasmaCloud.Create(point, radius * 0.8f, damage * 0.75f);
             if (mode.mode == MissileMode.Supressao) HordeVfx.Play(HordeVfx.Instance.arcHit, point, 4f, 0.4f);
-            assets.Release(assets.missile.gameObject, gameObject);
         }
     }
 }

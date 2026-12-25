@@ -87,6 +87,7 @@ namespace TesteFPS
 
         private void Start()
         {
+            Player.Instance.AttackGate = IsAttacking;
             if (profile.shots.Length > 0) TesteAssets.Instance.AddWeaponSounds(profile.shots);
         }
 
@@ -131,6 +132,7 @@ namespace TesteFPS
             Heat = Mathf.MoveTowards(Heat, firing ? 1f : 0f, Time.deltaTime / (firing ? bloomTime : 0.3f));
             if (IsOverheated || PlayerHealth.IsDead) burstLeft = 0;
             if (cooldown > 0f || (!firing && burstLeft <= 0)) return;
+            if (Mathf.Abs(Mathf.DeltaAngle(Player.Instance.transform.eulerAngles.y, Camera.main.transform.eulerAngles.y)) > MaxShotAngle) return; // ainda virando para a mira
             if (burstLeft <= 0) burstLeft = profile.burst;
             burstLeft--;
             cooldown = burstLeft > 0 ? BurstGap : FireInterval;
@@ -211,6 +213,12 @@ namespace TesteFPS
             CameraFeel.Instance.Rumble(0.3f, 0.7f, 0.25f);
             OnOverheated?.Invoke();
         }
+
+        private const float MaxShotAngle = 60f; // de costas para a mira, o tiro atravessaria o próprio mecha (graus)
+        private const float FaceHold = 0.9f; // depois do último tiro, o mecha continua virado para a mira (s)
+
+        // O Player pergunta se deve virar para onde a câmera olha.
+        private bool IsAttacking() => !PlayerHealth.IsDead && (gameInput.FireHeld || gameInput.AimHeld || gameInput.MissileHeld || Time.time - LastFireTime < FaceHold);
 
         // Golpe corpo a corpo: tremor, mas sem cápsula nem clarão de cano.
         public void NotifySwing(float strength)

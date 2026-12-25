@@ -185,6 +185,8 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 24/12 | Fundo das placas com 80% de opacidade | Com 70%, o texto se perdia em cima do cenário claro |
 | 24/12 | O contorno fino vale só para quem se move, e o efeito de filme não passa na interface | Direção de arte combinada com o Antigravity |
 | 25/12 | Na Órbita, os objetos escurecem com a distância: começa a 40 m e fica preto a 600 m, sem névoa | Pedido do Rafael, aprovado depois do antes e depois. Com 240 e 450 m a colônia ao fundo sumia |
+| 25/12 | Parado e sem atirar, só a câmera gira. O mecha vira quando anda, dá dash, mira, atira, marca mísseis ou golpeia | Pedido do Rafael. O giro constante tinha ficado do teste em primeira pessoa (23/12) |
+| 25/12 | Medidor de FPS em Configurações, aba Gráficos, desligado por padrão | Pedido do Rafael |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.
@@ -199,3 +201,5 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - **Recompilar pela linha de comando:** a saída do `unity recompile` não mostra o erro de compilação. Conferir no Console.
 - **Primeira build com o pátio:** levou uns 13 minutos, por causa dos shaders novos. As seguintes são rápidas.
 - **Partida parada nas cartas:** uma partida automática parou na tela de nível aos 10 s, sem erro no registro. Aconteceu 1 vez e a causa não foi provada. O jogador automático também lia as cartas antes de elas aparecerem; isso foi corrigido nele.
+- **Mísseis que não explodiam (25/12), dois motivos.** No treino, o objeto com os efeitos da horda (`HordeVfx`) fica desligado: a explosão dava erro no meio e o míssil ficava preso para sempre, com o fogo aceso. Agora o efeito é achado mesmo desligado, e o míssil some mesmo se der erro. Nos contratos, com o alvo a uns 9 m, a curva era aberta demais e o míssil rodava em volta dele por 5 s. Agora a curva fecha perto do alvo, e quem passa raspando explode.
+- **Pés dentro do chão (25/12).** Os clipes empurravam a ponta do pé até 46 cm para baixo ao andar. O `PlayerAnimator` mede os pés a cada quadro e sobe o modelo só o que falta. A colisão não mudou. Medido com a perna padrão e as 10 peças.

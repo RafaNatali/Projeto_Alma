@@ -85,6 +85,15 @@ namespace TesteFPS
         private int wingLayer;
         private float wingWeight;
 
+        // Pontos mais baixos do pé, medidos no modelo a partir do osso: a ponta e os dois lados do calcanhar.
+        private static readonly Vector3[] Sole = { new Vector3(0f, 0.193f, -0.295f), new Vector3(0.05f, 0.175f, 0.068f), new Vector3(-0.05f, 0.175f, 0.068f) };
+        private const float FootClearance = 0.03f; // folga entre o pé e o chão (m)
+        private readonly Transform[] feet = new Transform[2];
+        private Vector3 modelRest;
+        private float groundOffset; // altura do chão em relação à raiz do mecha (m)
+        private float footLift, footLiftVelocity;
+        private float faceWeight = 1f; // 1 = cabeça e golpe seguem a câmera; parado, vai a 0
+
         private void Awake()
         {
             landLayer = animator.GetLayerIndex("Pouso");
@@ -94,6 +103,14 @@ namespace TesteFPS
             forearmRest = PointingDown(weaponForearm);
             handRest = weaponHand.localRotation;
             melee = weapons.GetComponent<MeleeCombat>();
+            foreach (Transform bone in bodyRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name == "Foot_R") feet[0] = bone;
+                else if (bone.name == "Foot_L") feet[1] = bone;
+            }
+            modelRest = animator.transform.localPosition;
+            CharacterController body = player.GetComponent<CharacterController>();
+            groundOffset = body.center.y - body.height * 0.5f - body.skinWidth;
         }
 
         // Cada modelo tem os ossos virados de um jeito. No FBX, o eixo Y corre ao longo do osso.
@@ -174,12 +191,30 @@ namespace TesteFPS
             UpdateSprings(dt);
 
             bodyRoot.localRotation = Quaternion.Euler(lean.x + flyPitch, 0f, lean.y + flyRoll); // nenhum clipe gira este osso, por isso "=" e não "*="
+            KeepFeetAboveGround(dt);
+            faceWeight = Mathf.MoveTowards(faceWeight, player.IsFacingCamera ? 1f : 0f, dt / 0.25f);
             armWeight = Mathf.MoveTowards(armWeight, PlayerHealth.IsDead ? 0f : 1f, dt / 0.2f);
             chest.localRotation *= Quaternion.Euler(-2.5f * kick, 4f * kick, 0f);
             if (!PlayerHealth.IsDead) PoseHead();
             PoseWings();
             if (melee != null && melee.IsEquipped) PoseMeleeArm();
             else PoseWeaponArm(dt);
+        }
+
+        // Os clipes e a inclinação empurram os pés para dentro do chão. Aqui o modelo sobe só o que falta; a colisão não muda.
+        private void KeepFeetAboveGround(float dt)
+        {
+            float wanted = 0f;
+            if (player.IsGrounded && !player.IsFlying)
+            {
+                float lowest = float.MaxValue;
+                foreach (Transform foot in feet)
+                    foreach (Vector3 point in Sole) lowest = Mathf.Min(lowest, foot.TransformPoint(point).y);
+                lowest -= animator.transform.position.y - player.transform.position.y - modelRest.y; // sem contar o que já subiu
+                wanted = Mathf.Max(0f, player.transform.position.y + groundOffset + FootClearance - lowest);
+            }
+            footLift = Mathf.SmoothDamp(footLift, wanted, ref footLiftVelocity, wanted > footLift ? 0.03f : 0.12f, Mathf.Infinity, dt);
+            animator.transform.localPosition = modelRest + Vector3.up * footLift;
         }
 
         // Corpo a corpo: o braço inteiro faz o golpe e o tronco gira junto.
@@ -191,7 +226,7 @@ namespace TesteFPS
             Quaternion clipForearm = weaponForearm.localRotation;
             weaponUpperArm.rotation = Quaternion.Slerp(weaponUpperArm.rotation, upperArm * upperArmRest, armWeight);
             weaponHand.localRotation = handRest;
-            float tilt = Mathf.DeltaAngle(0f, Camera.main.transform.eulerAngles.x) * 0.7f; // o golpe acompanha a mira para cima e para baixo
+            float tilt = Mathf.DeltaAngle(0f, Camera.main.transform.eulerAngles.x) * 0.7f * faceWeight; // o golpe acompanha a mira para cima e para baixo
             Quaternion direction = body * Quaternion.Euler(tilt, 0f, 0f) * Quaternion.Euler(0f, melee.SwingYaw, 0f) * Quaternion.Euler(melee.SwingPitch, 0f, 0f);
             weaponForearm.localRotation = clipForearm;
             weaponForearm.rotation = Quaternion.Slerp(weaponForearm.rotation, direction * Quaternion.Euler(-90f, 0f, 0f) * forearmRest, armWeight);
@@ -245,7 +280,7 @@ namespace TesteFPS
         {
             Vector3 toAim = Camera.main.transform.forward;
             Quaternion look = Quaternion.LookRotation(toAim) * Quaternion.Inverse(Quaternion.LookRotation(player.transform.forward));
-            head.rotation = Quaternion.RotateTowards(Quaternion.identity, look, 45f) * head.rotation;
+            head.rotation = Quaternion.RotateTowards(Quaternion.identity, look, 45f * Mathf.SmoothStep(0f, 1f, faceWeight)) * head.rotation;
         }
 
         // Pose do sketch: braço para baixo, cotovelo dobrado, antebraço na horizontal e a arma por cima dele.

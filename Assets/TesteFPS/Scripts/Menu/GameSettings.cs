@@ -23,6 +23,7 @@ namespace TesteFPS
             public int quality = 2;      // 0 = baixa, 1 = média, 2 = alta
             public bool vsync = true;
             public int fpsLimit;         // 0 = sem limite
+            public bool showFps;         // medidor de quadros por segundo na tela
             public float film = 1f;      // grão, cores separadas e desfoque nas bordas
             // Efeitos de imagem (cada um pode ser desligado)
             public int mist = 2;         // névoa: 0 = desligada, 1 = leve, 2 = cheia

@@ -6,7 +6,10 @@ namespace TesteFPS
     // Os que dependem de um raio foram feitos com 1 m: a escala é o próprio raio do ataque.
     public class HordeVfx : MonoBehaviour
     {
-        public static HordeVfx Instance { get; private set; }
+        private static HordeVfx instance;
+
+        // No treino, o objeto das hordas fica desligado e o Awake não roda. Por isso a busca inclui objetos desligados.
+        public static HordeVfx Instance => instance != null ? instance : instance = FindFirstObjectByType<HordeVfx>(FindObjectsInactive.Include);
 
         [Header("Progresso")]
         public GameObject levelUp;
@@ -25,13 +28,13 @@ namespace TesteFPS
 
         private float lastCritical;
 
-        private void Awake() => Instance = this;
+        private void Awake() => instance = this;
         private void OnEnable() => Enemy.OnAnyDamaged += Enemy_Damaged;
         private void OnDisable() => Enemy.OnAnyDamaged -= Enemy_Damaged;
 
         private void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (instance == this) instance = null;
         }
 
         public static void Play(GameObject prefab, Vector3 position, float scale = 1f, float life = 1.5f, Transform follow = null)
