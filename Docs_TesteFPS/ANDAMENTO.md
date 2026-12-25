@@ -188,6 +188,7 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 | 25/12 | Parado e sem atirar, só a câmera gira. O mecha vira quando anda, dá dash, mira, atira, marca mísseis ou golpeia | Pedido do Rafael. O giro constante tinha ficado do teste em primeira pessoa (23/12) |
 | 25/12 | Medidor de FPS em Configurações, aba Gráficos, desligado por padrão | Pedido do Rafael |
 | 25/12 | Com gravidade, o propulsor só liga segurando o pulo por 0,25 s (provisório, `thrusterHoldTime` no Player). A queda lenta automática saiu | Pedido do Rafael |
+| 25/12 | Descida com impacto no mesmo botão de descer da Órbita (CTRL ou X), só no ar e com gravidade. Dano de 30 a 90 e raio de 5 a 9 m, conforme a altura (provisórios, no `SlamAttack`). Sem custo de energia | Pedido do Rafael; o botão estava livre nos mapas com gravidade |
 
 ## Dúvidas de lore para o Rafael
 - A fala da primeira Sombra tem prioridade sobre a da morte, então pode esconder a primeira fala de óbito.

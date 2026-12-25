@@ -4771,6 +4771,7 @@ MonoBehaviour:
   tpsDistance: 15
   tpsAimDistance: 12
   tpsAimShoulder: 2.4
+  orbitDamping: 0.12
 --- !u!1 &2525938877794605375
 GameObject:
   m_ObjectHideFlags: 0
@@ -4881,6 +4882,7 @@ GameObject:
   - component: {fileID: 296231663265930250}
   - component: {fileID: 2076197889894416317}
   - component: {fileID: 670129213642200490}
+  - component: {fileID: 5524493302797716546}
   m_Layer: 0
   m_Name: Combate
   m_TagString: Untagged
@@ -5015,6 +5017,25 @@ MonoBehaviour:
   damageAtFull: 0.4
   burstRadius: 12
   burstDamage: 3
+--- !u!114 &5524493302797716546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2728408469881417583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9a60a33d6198f3499e73dac4edbf760, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.SlamAttack
+  fullHeight: 14
+  radius: {x: 5, y: 9}
+  damage: {x: 30, y: 90}
+  push: 14
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 65
 --- !u!1 &2902680860460800142
 GameObject:
   m_ObjectHideFlags: 0

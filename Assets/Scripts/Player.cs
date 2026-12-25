@@ -12,6 +12,9 @@
         public event EventHandler OnAirJumped; // pulo duplo (o OnJumped também é chamado)
         public event EventHandler<float> OnLanded; // velocidade de queda no pouso (m/s)
 
+        public event EventHandler OnSlamStarted;        // começou a descida com impacto
+        public event EventHandler<float> OnSlamLanded;  // altura da descida (m)
+
         // O teste FPS usa para cobrar energia. Vazio = dash livre.
         public Func<bool> DashGate { get; set; }
         // Quem cuida das armas avisa quando está atirando ou mirando. Vazio = só o movimento vira o mecha.
@@ -29,6 +32,7 @@
         public float MaxSpeed => maxSpeed * SpeedScale;
         public bool IsGrounded => isGrounded;
         public bool IsHovering => isHovering;
+        public bool IsSlamming { get; private set; }
         public bool IsFlying => ZeroGravity.Active; // voando em gravidade zero
         // O jogador está segurando alguma direção.
         public bool IsMoveHeld => gameInput.MoveInput.sqrMagnitude > 0.01f || (ZeroGravity.Active && (gameInput.JumpHeld || gameInput.DescendHeld));
@@ -96,6 +100,15 @@
         [SerializeField] private float fuelRegenPerSecond = 50f;
         
         
+        [Header("Descida com impacto (só com gravidade)")]
+        [Tooltip("Velocidade da descida (m/s).")]
+        [SerializeField] private float slamSpeed = 55f;
+        [Tooltip("Altura mínima do chão para poder descer (m).")]
+        [SerializeField] private float slamMinHeight = 2f;
+        [Tooltip("Quanto da velocidade para os lados continua na descida. 0 = cai reto.")]
+        [SerializeField] [Range(0f, 1f)] private float slamKeepSpeed = 0.25f;
+        private float slamStartHeight;
+
         [Header("Gravidade zero (só vale em mapas sem gravidade)")]
         [Tooltip("Velocidade de voo (m/s).")]
         [SerializeField] private float flySpeed = 24f;
@@ -159,6 +172,7 @@
             {
                 gameInput.OnJumpAction += OnJump_Action;
                 gameInput.OnDashAction += OnDash_Action;
+                gameInput.OnDescendAction += OnDescend_Action;
             }
         }
         
@@ -168,6 +182,7 @@
             {
                 gameInput.OnJumpAction -= OnJump_Action;
                 gameInput.OnDashAction -= OnDash_Action;
+                gameInput.OnDescendAction -= OnDescend_Action;
                 
             }
         }
@@ -199,7 +214,7 @@
         // Gravidade zero: para a frente é para onde a câmera olha. Pular sobe, descer desce, e o mecha freia sozinho.
         private void Fly()
         {
-            isGrounded = isJumping = false;
+            isGrounded = isJumping = IsSlamming = false;
             lastJumpPressedTime = float.NegativeInfinity;
             currentFuel = maxFuel * FuelScale; // voar não gasta
 
@@ -291,6 +306,11 @@
             float fallSpeed = -velocity.y;
             isGrounded = grounded;
             if (isGrounded && !wasGrounded && velocity.y <= 0f) OnLanded?.Invoke(this, fallSpeed);
+            if (isGrounded && IsSlamming)
+            {
+                IsSlamming = false;
+                OnSlamLanded?.Invoke(this, Mathf.Max(0f, slamStartHeight - transform.position.y));
+            }
 
             if (isGrounded)
             {
@@ -342,6 +362,7 @@
             velocity.y = Mathf.Sqrt(2f * gravity * (airJump ? airJumpHeight : jumpHeight));
             isJumping = true;
             isGrounded = false;
+            IsSlamming = false; // o pulo extra cancela a descida
             lastJumpPressedTime = float.NegativeInfinity;
             lastGroundedTime = float.NegativeInfinity;
             OnJumped?.Invoke(this, EventArgs.Empty);
@@ -351,6 +372,11 @@
         private void ApplyGravity()
         {
             if (isGrounded) return;
+            if (IsSlamming)
+            {
+                velocity.y = -slamSpeed;
+                return;
+            }
 
             float currentGravity = gravity;
             if (velocity.y < 0f) currentGravity *= fallMultiplier;
@@ -363,7 +389,7 @@
         {
             // Só ligam segurando o pulo por um tempo. Soltar desliga na hora, e a contagem recomeça.
             jumpHeldTime = gameInput.JumpHeld ? jumpHeldTime + dt : 0f;
-            isHovering = !isGrounded && velocity.y <= 0f && currentFuel > 0f && jumpHeldTime >= thrusterHoldTime;
+            isHovering = !isGrounded && velocity.y <= 0f && currentFuel > 0f && jumpHeldTime >= thrusterHoldTime && !IsSlamming;
 
             if (isHovering)
             {
@@ -436,6 +462,17 @@
         private void OnJump_Action(object sender, EventArgs e)
         {
             lastJumpPressedTime = Time.time;
+        }
+
+        // No ar, o botão de descer joga o mecha no chão. Na Órbita ele só desce, e quem cuida disso é o Fly.
+        private void OnDescend_Action(object sender, EventArgs e)
+        {
+            if (ZeroGravity.Active || isGrounded || IsSlamming) return;
+            if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, slamMinHeight + 0.5f, groundLayers, QueryTriggerInteraction.Ignore)) return;
+            IsSlamming = true;
+            slamStartHeight = transform.position.y;
+            velocity = new Vector3(velocity.x * slamKeepSpeed, -slamSpeed, velocity.z * slamKeepSpeed);
+            OnSlamStarted?.Invoke(this, EventArgs.Empty);
         }
 
         public void OnDash_Action(object sender, EventArgs e)

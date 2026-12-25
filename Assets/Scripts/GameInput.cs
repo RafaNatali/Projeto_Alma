@@ -11,6 +11,7 @@ public class GameInput : ScriptableObject
 
     public event EventHandler OnJumpAction;
     public event EventHandler OnDashAction;
+    public event EventHandler OnDescendAction;
     public event EventHandler OnMissilePressed;
     public event EventHandler OnMissileReleased;
     public event EventHandler OnSwitchViewAction;
@@ -21,7 +22,7 @@ public class GameInput : ScriptableObject
     public Vector2 LookInput => playerInputActions.Player.Look.ReadValue<Vector2>();
     public bool LookIsFromMouse => playerInputActions.Player.Look.activeControl?.device is Mouse;
     public bool JumpHeld => IsHeld(playerInputActions.Player.Jump);
-    public bool DescendHeld => IsHeld(playerInputActions.Player.Descend); // só faz algo em gravidade zero
+    public bool DescendHeld => IsHeld(playerInputActions.Player.Descend); // segurar desce em gravidade zero
     public bool FireHeld => IsHeld(playerInputActions.Player.Fire);
     public bool AimHeld => IsHeld(playerInputActions.Player.Aim);
     public bool MissileHeld => IsHeld(playerInputActions.Player.Missile);
@@ -40,6 +41,7 @@ public class GameInput : ScriptableObject
         playerInputActions.Player.Move.canceled += OnMove;
 
         playerInputActions.Player.Dash.performed += OnDash;
+        playerInputActions.Player.Descend.performed += OnDescend;
         
             
         
@@ -61,6 +63,7 @@ public class GameInput : ScriptableObject
         playerInputActions.Player.Move.canceled -= OnMove;
         
         playerInputActions.Player.Dash.performed -= OnDash;
+        playerInputActions.Player.Descend.performed -= OnDescend;
 
         
         playerInputActions.Player.Jump.performed -= OnJump;
@@ -104,6 +107,7 @@ public class GameInput : ScriptableObject
         return false;
     }
 
+    private void OnDescend(InputAction.CallbackContext obj) => OnDescendAction?.Invoke(this, EventArgs.Empty);
     private void OnMissileDown(InputAction.CallbackContext obj) => OnMissilePressed?.Invoke(this, EventArgs.Empty);
     private void OnMissileUp(InputAction.CallbackContext obj) => OnMissileReleased?.Invoke(this, EventArgs.Empty);
     private void OnSwitchView(InputAction.CallbackContext obj) => OnSwitchViewAction?.Invoke(this, EventArgs.Empty);

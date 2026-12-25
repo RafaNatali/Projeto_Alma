@@ -367,7 +367,7 @@ namespace TesteFPS
             InputActionAsset actions = MenuKit.Instance.Input.Actions;
             bool pad = CameraFeel.UsingGamepad();
             string Key(string action) => BindingNames.Get(actions[action], pad);
-            string fly = ZeroGravity.Active ? " subir   " + Key("Descend") + " descer   " : " pular/planar   ";
+            string fly = ZeroGravity.Active ? " subir   " + Key("Descend") + " descer   " : " pular/planar   " + Key("Descend") + " descida com impacto   ";
             return BindingNames.Movement(actions["Move"], pad) + " mover   " + Key("Jump") + fly + Key("Dash") + " dash\n" +
                    Key("Fire") + " atirar   " + Key("Aim") + " mirar   " + Key("Missile") + " segurar: mísseis   " + (pad ? "START" : "ESC") + " pause";
         }

@@ -50,6 +50,7 @@ namespace TesteFPS
             player.OnAirJumped += Player_AirJumped;
             player.OnDashExecuted += Player_Dash;
             player.OnLanded += Player_Landed;
+            player.OnSlamStarted += Player_SlamStarted;
             player.OnJumped += Player_Jumped;
         }
 
@@ -58,6 +59,7 @@ namespace TesteFPS
             player.OnAirJumped -= Player_AirJumped;
             player.OnDashExecuted -= Player_Dash;
             player.OnLanded -= Player_Landed;
+            player.OnSlamStarted -= Player_SlamStarted;
             player.OnJumped -= Player_Jumped;
         }
 
@@ -90,6 +92,17 @@ namespace TesteFPS
         {
             boost = Mathf.Max(boost, 0.7f);
             TesteAssets.Instance.Play2D(TesteAssets.Instance.dash, 0.35f);
+        }
+
+        // Descida com impacto: um jato para cima empurra o mecha para o chão. O impacto fica no SlamAttack.
+        private void Player_SlamStarted(object sender, EventArgs e)
+        {
+            boost = 1f;
+            trailTimer = 0.3f;
+            TesteAssets assets = TesteAssets.Instance;
+            assets.Play2D(assets.dash, 0.7f);
+            CameraFeel.Instance.Rumble(0.3f, 0.3f, 0.1f);
+            assets.Vfx(assets.dashBurst, player.transform.position + Vector3.up * 3f, Quaternion.LookRotation(Vector3.up), 1f, 1f);
         }
 
         // Pulo duplo: jato forte para baixo.

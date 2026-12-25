@@ -36,7 +36,7 @@ namespace TesteFPS
 
         // Contadores da etapa atual. Zeram a cada etapa.
         private float turned, walked, hovered;
-        private int jumps, airJumps, dashes, autoHits, aimedHits, salvos;
+        private int jumps, airJumps, slams, dashes, autoHits, aimedHits, salvos;
         private bool heated;
 
         private void Start()
@@ -52,6 +52,7 @@ namespace TesteFPS
             Player.Instance.OnJumped += Player_Jumped;
             Player.Instance.OnAirJumped += Player_AirJumped;
             Player.Instance.OnDashExecuted += Player_Dash;
+            Player.Instance.OnSlamLanded += Player_SlamLanded;
             Enemy.OnAnyDamaged += Enemy_Damaged;
             missiles.OnLaunched += Missiles_Launched;
             Show(0);
@@ -66,6 +67,7 @@ namespace TesteFPS
                 Player.Instance.OnJumped -= Player_Jumped;
                 Player.Instance.OnAirJumped -= Player_AirJumped;
                 Player.Instance.OnDashExecuted -= Player_Dash;
+                Player.Instance.OnSlamLanded -= Player_SlamLanded;
             }
             if (missiles != null) missiles.OnLaunched -= Missiles_Launched;
         }
@@ -73,6 +75,7 @@ namespace TesteFPS
         private void Player_Jumped(object sender, EventArgs e) => jumps++;
         private void Player_AirJumped(object sender, EventArgs e) => airJumps++;
         private void Player_Dash(object sender, EventArgs e) => dashes++;
+        private void Player_SlamLanded(object sender, float height) => slams++;
         private void Missiles_Launched() => salvos++;
 
         private void Enemy_Damaged(EnemyHit hit)
@@ -89,6 +92,7 @@ namespace TesteFPS
             Add("PULAR", () => "Aperte " + Key("Jump") + " para pular.", () => jumps);
             Add("PULO DUPLO", () => "No ar, aperte " + Key("Jump") + " outra vez para subir mais.", () => airJumps);
             Add("PLANAR", () => "No ar, segure " + Key("Jump") + " para ligar o PROPULSOR e cair devagar. Um toque curto só pula. Ele gasta e recarrega no chão.", () => hovered / 1f);
+            Add("DESCIDA COM IMPACTO", () => "No ar, aperte " + Key("Descend") + " para descer com tudo. O impacto fere quem estiver perto. Quanto mais alto, mais forte.", () => slams);
             Add("DASH", () => "Aperte " + Key("Dash") + " para dar um dash na direção em que anda. Gasta ENERGIA, que volta sozinha. Faça 2.", () => dashes / 2f);
             Add("MIRA AUTOMÁTICA", () => "Vire para um boneco. Quem entra no círculo é travado sozinho. Segure " + Key("Fire") + " e acerte 5 tiros sem mirar.", () => autoHits / 5f);
             Add("MIRA FOCADA", () => "Segure " + Key("Aim") + ": agora a mira é sua, mais precisa. Acerte 5 tiros. Na cabeça o dano é maior.", () => aimedHits / 5f);
@@ -126,7 +130,7 @@ namespace TesteFPS
             index = step;
             doneTimer = -1f;
             turned = walked = hovered = 0f;
-            jumps = airJumps = dashes = autoHits = aimedHits = salvos = 0;
+            jumps = airJumps = slams = dashes = autoHits = aimedHits = salvos = 0;
             heated = false;
         }
 

@@ -256,7 +256,7 @@ namespace TesteFPS
             KeyRow("Andar para a esquerda", actions["Move"], "left");
             KeyRow("Andar para a direita", actions["Move"], "right");
             KeyRow("Pular e planar", actions["Jump"]);
-            KeyRow("Descer (gravidade zero)", actions["Descend"]);
+            KeyRow("Descer / descida com impacto", actions["Descend"]);
             KeyRow("Dash", actions["Dash"]);
             KeyRow("Atirar", actions["Fire"]);
             KeyRow("Mirar", actions["Aim"]);
