@@ -164,6 +164,33 @@ Cinco agentes analisaram o jogo (jogabilidade, interface, arte e som, textos, bu
 - Todos os números novos são provisórios e ninguém jogou com eles. O contrato de 20 minutos da Órbita não foi jogado inteiro.
 - Conferir os sons: os golpes corpo a corpo usam sons que já existiam.
 
+## Incursão: primeiro teste jogável (28/12)
+
+Branch `teste/gameplay-loops`. Modo novo do Pátio S01, com 5 minutos. Para jogar: CONTRATO, PÁTIO S01, MODO até INCURSÃO, ACEITAR CONTRATO.
+
+**Feito**
+- Dois acampamentos de três ondas: SILOS (perigo I, 90 inimigos, +25%) e LAJE LESTE (perigo II, 150 inimigos, +40%). Aparecem no radar e no mapa do pause com perigo e prêmio. Limpar solta uma caixa com carta incomum ou melhor.
+- Fora dos acampamentos, a horda vem a 40% do normal. Durante a luta num acampamento, ela para.
+- Um portal de extração abre ao limpar o primeiro acampamento e não fecha mais. Paga a soma do que foi limpo: 25%, 40% ou 65%.
+- Alerta da Sombra: quatro marcas ao lado do radar. Só erros somam. Cheio, o céu escurece e as Sombras atacam até 30 abates ou a destruição da âncora. Resolver dá uma escolha de bônus e zera o medidor.
+- Aos 5 minutos chega o Comandante, como no contrato curto. Vencer paga 100%. O portal continua aberto durante a luta.
+- Scripts em `Scripts/Horda/Incursao`. Na cena, o objeto `Incursao` fica desligado e só o `RunController` liga, neste modo. Os números ficam no Inspector dele e em `Contrato_S01_Incursao`.
+
+**Testado**
+- Duas partidas automáticas, com vida reposta o tempo todo. Uma: dois acampamentos, alerta resolvido por abates e extração com 65%. Outra: abandono, alerta resolvido pela âncora, chegada do chefe e morte. 0 erros no console.
+- Na segunda, a meta de abates foi trocada para 999, para obrigar a âncora, e o relógio foi adiantado de 0:47 para 4:56.
+- Contrato de 5 minutos, Órbita e treino abrem sem nada da Incursão. Só a abertura foi conferida.
+
+**Provisório**
+- Todos os números. O robô não morre, então não dá para saber se está difícil demais.
+- Âncora: terminal de risco com material escuro. Fachos e círculos são linhas simples.
+- Abandonar um acampamento (mais de 65 m por 8 s) recomeça da onda 1. O alerta não soma durante o ataque nem na luta final.
+
+**Falta**
+- Gente jogando, para ver se há dúvida de verdade diante do portal.
+- Vencer o Comandante neste modo e sair pelo portal durante a luta com ele. Nada disso foi testado.
+- O portal nasce perto do primeiro acampamento. Do segundo até ele são uns 230 m.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
