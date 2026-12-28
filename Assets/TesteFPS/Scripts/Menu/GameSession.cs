@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 namespace TesteFPS
 {
     // O que passa de uma cena para a outra.
-    public enum GameMode { Treino, Contrato, ContratoCurto }
+    public enum GameMode { Treino, Contrato, ContratoCurto, Incursao } // novos sempre no fim
     public enum ContractPlace { Patio, Orbita } // onde o contrato acontece
 
     public static class GameSession
@@ -19,6 +19,7 @@ namespace TesteFPS
         // Escolhido na tela de contratos. Tentar de novo volta ao mesmo lugar.
         public static ContractPlace Place { get; set; }
         public static bool InOrbit => Mode != GameMode.Treino && Place == ContractPlace.Orbita;
+        public static bool InIncursion => Mode == GameMode.Incursao;
         public static string PlaceCode => Mode == GameMode.Treino ? "T01" : InOrbit ? "O01" : "S01";
         public static string PlaceName => Mode == GameMode.Treino ? "TREINO" : InOrbit ? "ÓRBITA" : "PÁTIO";
 

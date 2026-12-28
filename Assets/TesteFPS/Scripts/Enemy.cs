@@ -66,6 +66,7 @@ namespace TesteFPS
         public int Neferium => IsCopy ? 0 : IsElite ? 25 : neferium;
         public float SplitChance => IsCopy ? 0f : splitChance;
         public bool IsElite { get; private set; }
+        public object Squad { get; set; } // quem chamou: um acampamento ou o Alerta da Sombra. Vazio = horda comum
         public bool IsCopy { get; private set; }  // sobra de uma Sombra: não solta alma nem se divide
         public float BaseHealth => maxHealth;
         protected float FullHealth => fullHealth;
@@ -132,6 +133,7 @@ namespace TesteFPS
         public void Spawn(GameObject sourcePrefab, int spot = -1, float healthScale = 1f)
         {
             Spot = spot;
+            Squad = null;
             LastDamageTime = float.NegativeInfinity;
             stunnedUntil = 0f;
             prefab = sourcePrefab;
@@ -187,6 +189,20 @@ namespace TesteFPS
         }
 
         protected virtual void OnRemoved() { }
+
+        // Quantos de um grupo ainda estão vivos.
+        public static int CountSquad(object squad)
+        {
+            int count = 0;
+            foreach (Enemy enemy in Active) if (enemy.Squad == squad) count++;
+            return count;
+        }
+
+        // O grupo inteiro some, com um clarão e sem recompensa.
+        public static void DissolveSquad(object squad)
+        {
+            for (int i = Active.Count - 1; i >= 0; i--) if (Active[i].Squad == squad) Active[i].Dissolve();
+        }
 
         // Tira todos da arena sem explosão nem recompensa e guarda para reaproveitar.
         // keepDying: quem já está caindo termina a queda e explode.

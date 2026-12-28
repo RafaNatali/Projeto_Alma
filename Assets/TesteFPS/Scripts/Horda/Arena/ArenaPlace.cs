@@ -27,6 +27,8 @@ namespace TesteFPS
         public float Pay { get; set; } = 1f;         // só na extração: parte do contrato que é paga
         public float TimeLeft { get; set; } = float.PositiveInfinity;
 
+        public bool StaysOpen => float.IsInfinity(TimeLeft); // sem hora para fechar
+
         private AudioSource loop;
         private float loopVolume;
         private SpaceMark sphere; // em gravidade zero o lugar é uma bola, e não um círculo no chão

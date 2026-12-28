@@ -31,6 +31,7 @@ namespace TesteFPS
         private float healthNow = 1f;
         private bool cleared;
         public float RateScale { get; set; } = 1f; // terminal de risco
+        public bool Paused { get; set; }              // durante um acampamento a horda comum não chega
         private Vector3 lastPlayer;
         private Vector3 walkDirection;
 
@@ -60,7 +61,8 @@ namespace TesteFPS
             health *= Threat.Now.commons;
             healthNow = health;
 
-            if (elapsed < run.spawnEnd)
+            if (Paused && elapsed < run.duration) { }
+            else if (elapsed < run.spawnEnd)
             {
                 for (int i = 0; i < run.lines.Length; i++) TickLine(i, elapsed, dt, health);
                 {
@@ -76,7 +78,7 @@ namespace TesteFPS
                 cleared = true;
                 TickMinimum(run.finalBossEscort != null ? run.finalBossEscort : run.lines[0].prefab, run.finalBossDrones, elapsed, dt, health);
             }
-            TickElites(elapsed, dt, health);
+            if (!Paused) TickElites(elapsed, dt, health);
             TickEvents(elapsed, health);
             CleanUp(dt, player);
         }
@@ -156,11 +158,28 @@ namespace TesteFPS
             Enemy copy = TesteAssets.Instance.Get(source.SourcePrefab, source.transform.position, source.transform.rotation).GetComponent<Enemy>();
             copy.Spawn(source.SourcePrefab, -1, healthNow);
             copy.MakeCopy();
+            copy.Squad = source.Squad;
+        }
+
+        // Um inimigo de um grupo (acampamento ou alerta), num lugar livre em volta de um ponto. Cai do céu, como nos cercos.
+        public Enemy SpawnAround(Enemy prefab, Vector3 center, float nearest, float farthest, object squad)
+        {
+            Vector3 point = center;
+            for (int i = 0; i < 30; i++)
+            {
+                Vector2 side = Random.insideUnitCircle.normalized * Random.Range(nearest, farthest);
+                point = new Vector3(center.x + side.x, 0f, center.z + side.y);
+                if (arena.Contains(point) && !Physics.CheckSphere(point + Vector3.up * 3f, 1.5f, worldMask, QueryTriggerInteraction.Ignore)) break;
+                point = center; // nenhum lugar livre: nasce no meio
+            }
+            Enemy enemy = Spawn(prefab, point, healthNow, true);
+            enemy.Squad = squad;
+            return enemy;
         }
 
         private static void ClearCommons()
         {
-            for (int i = Enemy.Active.Count - 1; i >= 0; i--) if (!Enemy.Active[i].IsBoss) Enemy.Active[i].Dissolve();
+            for (int i = Enemy.Active.Count - 1; i >= 0; i--) if (!Enemy.Active[i].IsBoss && Enemy.Active[i].Squad == null) Enemy.Active[i].Dissolve();
         }
 
         private void TickMinimum(Enemy prefab, float minimum, float elapsed, float dt, float health)
@@ -330,6 +349,7 @@ namespace TesteFPS
                 Vector3 place = enemy.transform.position;
                 bool outside = Mathf.Abs(place.x) > arena.extents.x + 6f || Mathf.Abs(place.z) > arena.extents.z + 6f; // passou para trás da parede
                 if (ZeroGravity.Active) outside = ZeroGravity.EdgeOf(place) > 1.6f;
+                if (enemy.Squad != null && !outside) continue; // quem é de um grupo fica até morrer
                 if (outside || (ZeroGravity.Active ? place - player : Flat(place - player)).sqrMagnitude > limit) enemy.Leave();
             }
         }

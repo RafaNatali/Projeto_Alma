@@ -56,6 +56,14 @@ namespace TesteFPS
         private ArenaPlace extraction;
         private float finalTimer;
 
+        // Luz normal guardada, para o céu poder clarear de novo.
+        private Coroutine skyRoutine;
+        private bool hasSky;
+        private float skyDark; // 0 = normal, 1 = escuro
+        private Material sky;
+        private Color sunColor, fog, tint;
+        private float sunIntensity, ambient, exposure;
+
         private void Awake() => Instance = this;
 
         private void OnDestroy()
@@ -129,6 +137,7 @@ namespace TesteFPS
             {
                 if (Places[i] == extraction)
                 {
+                    if (extraction.StaysOpen) continue; // o portal da Incursão não fecha
                     if (extraction.PlayerInside && extraction.TimeLeft > 0f) continue; // quem já está dentro termina
                     run.Notify("JANELA DE EXTRAÇÃO FECHADA", true);
                 }
@@ -231,6 +240,21 @@ namespace TesteFPS
             HordeSounds.Instance.extraction.Play();
         }
 
+        // ---- Incursão ----
+
+        // Portal que abre e não fecha mais. Chamado de novo, só muda quanto ele paga.
+        // Devolve falso se não achou lugar livre: quem chamou tenta de novo.
+        public bool OpenPortal(float pay)
+        {
+            if (extraction == null) extraction = AddPlace(extractionPrefab, "PORTAL DE EXTRAÇÃO ABERTO", extractionDistance.x, extractionDistance.y);
+            if (extraction == null) return false;
+            extraction.Pay = pay;
+            return true;
+        }
+
+        // Lugar livre para algo que não é um ArenaPlace, como a âncora da Sombra.
+        public bool FindFreeSpot(float nearest, float farthest, out Vector3 point) => FindSpot(nearest, 4f, out point, farthest);
+
         // ---- A Sombra observa ----
 
         private IEnumerator ShowSilhouette()
@@ -262,28 +286,50 @@ namespace TesteFPS
             Destroy(shadow);
         }
 
-        private IEnumerator Darken()
+        // O céu do Alerta da Sombra: escurece e depois volta ao normal.
+        public void SetShadowSky(bool dark, float time)
         {
-            Color color = sun.color;
-            float intensity = sun.intensity, ambient = RenderSettings.ambientIntensity;
-            Material sky = RenderSettings.skybox != null ? new Material(RenderSettings.skybox) : null; // cópia: não muda o arquivo do projeto
-            float exposure = sky != null && sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : -1f;
-            Color fog = RenderSettings.fogColor;
-            Color tint = exposure > 0f ? sky.GetColor("_Tint") : Color.white;
-            if (exposure > 0f) RenderSettings.skybox = sky;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / darkenTime)
+            if (skyRoutine != null) StopCoroutine(skyRoutine);
+            skyRoutine = StartCoroutine(FadeSky(dark ? 1f : 0f, time));
+        }
+
+        private IEnumerator Darken() => FadeSky(1f, darkenTime);
+
+        private IEnumerator FadeSky(float target, float time)
+        {
+            if (!hasSky) StoreSky();
+            while (skyDark != target)
             {
-                sun.color = Color.Lerp(color, darkSun, t);
-                sun.intensity = Mathf.Lerp(intensity, intensity * darkIntensity, t);
-                RenderSettings.ambientIntensity = Mathf.Lerp(ambient, ambient * darkIntensity, t);
-                RenderSettings.fogColor = Color.Lerp(fog, fog * darkSun * darkIntensity, t);
-                if (exposure > 0f)
-                {
-                    sky.SetFloat("_Exposure", Mathf.Lerp(exposure, exposure * darkIntensity * 0.7f, t));
-                    sky.SetColor("_Tint", Color.Lerp(tint, tint * darkSun, t));
-                }
+                skyDark = Mathf.MoveTowards(skyDark, target, Time.deltaTime / time);
+                ApplySky(skyDark);
                 yield return null;
             }
+        }
+
+        // Guarda a luz normal, para poder voltar a ela.
+        private void StoreSky()
+        {
+            hasSky = true;
+            sunColor = sun.color;
+            sunIntensity = sun.intensity;
+            ambient = RenderSettings.ambientIntensity;
+            sky = RenderSettings.skybox != null ? new Material(RenderSettings.skybox) : null; // cópia: não muda o arquivo do projeto
+            exposure = sky != null && sky.HasProperty("_Exposure") ? sky.GetFloat("_Exposure") : -1f;
+            fog = RenderSettings.fogColor;
+            tint = exposure > 0f ? sky.GetColor("_Tint") : Color.white;
+            if (exposure > 0f) RenderSettings.skybox = sky;
+        }
+
+        // 0 = luz normal, 1 = céu da Sombra.
+        private void ApplySky(float t)
+        {
+            sun.color = Color.Lerp(sunColor, darkSun, t);
+            sun.intensity = Mathf.Lerp(sunIntensity, sunIntensity * darkIntensity, t);
+            RenderSettings.ambientIntensity = Mathf.Lerp(ambient, ambient * darkIntensity, t);
+            RenderSettings.fogColor = Color.Lerp(fog, fog * darkSun * darkIntensity, t);
+            if (exposure <= 0f) return;
+            sky.SetFloat("_Exposure", Mathf.Lerp(exposure, exposure * darkIntensity * 0.7f, t));
+            sky.SetColor("_Tint", Color.Lerp(tint, tint * darkSun, t));
         }
 
         // Gravidade zero: em qualquer altura da arena.

@@ -10,6 +10,7 @@ namespace TesteFPS
         public static bool IsDead => Instance != null && Instance.health <= 0f;
 
         public event Action<Vector3> OnDamaged; // de onde veio
+        public event Action<float> OnHit;        // força do golpe, antes das reduções
 
         [SerializeField] private float maxHealth = 200f;
         [Tooltip("Depois deste tempo sem levar dano, a vida volta (s).")]
@@ -73,6 +74,7 @@ namespace TesteFPS
         public void TakeDamage(float amount, Vector3 point, DamageSource source)
         {
             if (IsDead || IsPhased || Time.time < protectedUntil || RunController.IsSafe) return;
+            float force = amount;
             amount *= RunStats.DamageTaken * Threat.Now.damage;
             if (source != DamageSource.Rifle)
             {
@@ -101,6 +103,7 @@ namespace TesteFPS
             CameraFeel.Instance.Shake(0.6f);
             CameraFeel.Instance.Rumble(0.6f, 0.5f, 0.18f);
             OnDamaged?.Invoke(point);
+            OnHit?.Invoke(force);
             if (IsDead) StartCoroutine(Restart());
         }
 

@@ -9,6 +9,7 @@ namespace TesteFPS
     {
         private const float Height = 7f;         // altura do ícone acima do chão (m)
         private const float SideMargin = 190f, TopMargin = 200f, BottomMargin = 210f; // longe das bordas (pixels da tela de referência)
+        private const float ListMargin = 370f;   // na Incursão, fica abaixo da lista de objetivos
 
         private RectTransform root, arrow, canvasRect;
         private Image plate;
@@ -61,7 +62,7 @@ namespace TesteFPS
             Vector2 point = new Vector2(local.x, local.y) / (Mathf.Max(0.01f, Mathf.Abs(local.z)) * half) * size.y;
             if (local.z <= 0f) point.y = -size.y; // atrás do jogador: vai para a borda de baixo
             Vector2 limit = new Vector2(size.x - SideMargin, size.y);
-            Vector2 clamped = new Vector2(Mathf.Clamp(point.x, -limit.x, limit.x), Mathf.Clamp(point.y, -limit.y + BottomMargin, limit.y - TopMargin));
+            Vector2 clamped = new Vector2(Mathf.Clamp(point.x, -limit.x, limit.x), Mathf.Clamp(point.y, -limit.y + BottomMargin, limit.y - (place.StaysOpen ? ListMargin : TopMargin)));
             root.anchoredPosition = clamped;
             // Perto da mira fica transparente, para não tampar o tiro.
             bool overAim = clamped.magnitude < 170f;
@@ -78,7 +79,8 @@ namespace TesteFPS
             if (!ZeroGravity.Active) toPlace.y = 0f;
             distance.text = Mathf.RoundToInt(toPlace.magnitude) + " m" + (ZeroGravity.Active && Mathf.Abs(height) > 8f ? height > 0f ? "  ACIMA" : "  ABAIXO" : "");
             float left = Mathf.Max(0f, place.TimeLeft);
-            time.text = RunResultPanel.Clock(Mathf.Ceil(left));
+            // Portal da Incursão: não fecha, então mostra quanto paga no lugar do tempo.
+            time.text = place.StaysOpen ? "PAGA " + Mathf.RoundToInt(place.Pay * 100f) + "%" : RunResultPanel.Clock(Mathf.Ceil(left));
             bool hurry = left < 15f;
             time.color = hurry ? style.DangerText : style.Neutral;
             plate.color = hurry && Mathf.Repeat(age, 0.6f) < 0.3f ? style.AlarmPlate : style.Plate;

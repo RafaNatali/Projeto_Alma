@@ -22,6 +22,9 @@ namespace TesteFPS
         [SerializeField] private RunDefinition shortContract;
         [Tooltip("Os mesmos dois, na órbita.")]
         [SerializeField] private RunDefinition orbitFull, orbitShort;
+        [Tooltip("Modo Incursão: o contrato e o objeto com os acampamentos e o alerta. O objeto fica desligado nos outros modos.")]
+        [SerializeField] private RunDefinition incursionContract;
+        [SerializeField] private GameObject incursion;
         [SerializeField] private EnemySpawner spawner;
         [SerializeField] private WaveDirector waves;
         [SerializeField] private SoulOrbs souls;
@@ -74,6 +77,11 @@ namespace TesteFPS
             Instance = this;
             bool brief = GameSession.Mode == GameMode.ContratoCurto;
             definition = GameSession.InOrbit ? brief ? orbitShort : orbitFull : brief ? shortContract : fullContract;
+            if (GameSession.InIncursion)
+            {
+                definition = incursionContract;
+                incursion.SetActive(true);
+            }
             RunStats.Reset();
             Enemy.FrozenUntil = Enemy.SlowUntil = 0f;
             foreach (GameObject item in trainingOnly) item.SetActive(false);
@@ -136,16 +144,19 @@ namespace TesteFPS
             if (boss.final) finalBossDead = true;
             Downed.Add(hit.enemy.DisplayName);
             Bounty += boss.bounty;
-            if (boss.dropsCrate)
-            {
-                RunCrate crate = Instantiate(cratePrefab, hit.enemy.transform.position, Quaternion.identity);
-                crate.IsBig = boss.bigCrate;
-                Crates.Add(crate);
-                HordeSounds.Instance.crateAppears.Play(hit.enemy.transform.position);
-            }
+            if (boss.dropsCrate) DropCrate(hit.enemy.transform.position, boss.bigCrate);
             EngramBag.Instance.BossKilled(hit.enemy, boss);
             if (boss.opensModuleSlot) progress.OpenModuleSlot();
             Notify("ALVO ABATIDO: " + hit.enemy.DisplayName + (boss.opensModuleSlot ? ". QUARTO MÓDULO LIBERADO" : ""));
+        }
+
+        // Caixa com carta grátis. big = duas escolhas, raras ou melhores.
+        public void DropCrate(Vector3 position, bool big)
+        {
+            RunCrate crate = Instantiate(cratePrefab, position, Quaternion.identity);
+            crate.IsBig = big;
+            Crates.Add(crate);
+            HordeSounds.Instance.crateAppears.Play(position);
         }
 
         public void BossArrived(Enemy boss)
