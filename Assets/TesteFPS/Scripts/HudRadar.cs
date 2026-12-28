@@ -72,6 +72,9 @@ namespace TesteFPS
             }
             // Engrama no chão. A peça lendária de Sensores também mostra as elites, de qualquer distância.
             if (EngramBag.Instance != null) foreach (EngramPickup item in EngramBag.Instance.OnGround) AddSpot(item.transform.position, yaw, range, 9f, RarityStyle.ColorOf(item.Engram.rarity), 4);
+            // Incursão: acampamentos (somem quando limpos) e a âncora da Sombra, de qualquer distância.
+            if (CampDirector.Instance != null) foreach (Camp camp in CampDirector.Instance.Camps) if (!camp.IsCleared) AddSpot(camp.transform.position, yaw, range, 14f, camp.IsFighting ? style.Danger : style.Attention, 3);
+            if (ShadowAlert.Instance != null && ShadowAlert.Instance.Anchor != null) AddSpot(ShadowAlert.Instance.Anchor.transform.position, yaw, range, 13f, ShadowAlert.Instance.Color, 4);
             if (LoadoutPerks.Has(Perk.OlhoDeAuditoria)) foreach (Enemy enemy in Enemy.Active) if (enemy.IsElite) AddSpot(enemy.Center, yaw, range, 9f, style.Attention, 3);
             // Powerup raro ou melhor.
             if (PowerupEffects.Instance != null)
@@ -93,10 +96,16 @@ namespace TesteFPS
         // Lugar da arena: se estiver longe, fica na borda, do lado certo.
         private void AddSpot(Vector3 position, float yaw, float range, float size, Color color, int sides = 8)
         {
-            Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (position - Player.Instance.transform.position);
-            Vector2 point = Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f);
+            Vector2 point = PointOf(position, yaw);
             dots.Add(point, size, color, sides);
-            AddHeight(point, rel.y, color, size);
+            AddHeight(point, position.y - Player.Instance.transform.position.y, color, size);
+        }
+
+        // Onde um lugar aparece no radar. Fora do alcance, fica na borda.
+        public Vector2 PointOf(Vector3 position, float yaw)
+        {
+            Vector3 rel = Quaternion.Euler(0f, -yaw, 0f) * (position - Player.Instance.transform.position);
+            return Vector2.ClampMagnitude(new Vector2(rel.x, rel.z) / range, 1f) * (Radius - 12f);
         }
 
         // Gravidade zero: uma pontinha em cima ou embaixo do ponto diz se aquilo está acima ou abaixo do mecha.

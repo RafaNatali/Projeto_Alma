@@ -53,6 +53,7 @@ namespace TesteFPS
             me.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Camera.main.transform.eulerAngles.y);
             Legend(arrow, Color.white, "VOCÊ");
             DrawPlaces();
+            DrawCamps();
             DrawItems(run);
             DrawEnemies();
             me.rectTransform.SetAsLastSibling(); // nada tampa o jogador
@@ -111,6 +112,26 @@ namespace TesteFPS
             }
         }
 
+        // Incursão: cada acampamento com o perigo e o prêmio, e a âncora da Sombra.
+        private void DrawCamps()
+        {
+            if (CampDirector.Instance == null) return;
+            foreach (Camp camp in CampDirector.Instance.Camps)
+            {
+                Color color = camp.IsCleared ? style.Label : camp.IsFighting ? style.Danger : style.Attention;
+                Vector2 point = Point(camp.transform.position);
+                dots.Add(point, 15f, color, 3);
+                HudUI.AddEdge(HudUI.NewText(content, style.Bold, camp.Title, point + Vector2.down * 26f, 20, TextAnchor.MiddleCenter, color), 2f);
+                string detail = camp.IsCleared ? "LIMPO" : camp.DangerText + "   " + camp.PrizeText;
+                HudUI.AddEdge(HudUI.NewText(content, style.Regular, detail, point + Vector2.down * 48f, 18, TextAnchor.MiddleCenter, style.Neutral), 2f);
+            }
+            Legend(null, style.Attention, "ACAMPAMENTO", 3);
+            ShadowAlert alert = ShadowAlert.Instance;
+            if (alert == null || alert.Anchor == null) return;
+            dots.Add(Point(alert.Anchor.transform.position), 14f, alert.Color, 4);
+            Legend(null, alert.Color, "ÂNCORA", 4);
+        }
+
         private void DrawItems(bool run)
         {
             if (!run) return;
@@ -122,7 +143,7 @@ namespace TesteFPS
             }
             if (supplies > 0) Legend(null, style.Neutral, "CONTÊINER  " + supplies, 4);
             foreach (RunCrate item in RunController.Instance.Crates) Icon(crate, item.transform.position, 28f, style.Attention);
-            if (RunController.Instance.Crates.Count > 0) Legend(crate, style.Attention, "CAIXA DE CHEFE");
+            if (RunController.Instance.Crates.Count > 0) Legend(crate, style.Attention, GameSession.InIncursion ? "CAIXA" : "CAIXA DE CHEFE");
             foreach (EngramPickup item in EngramBag.Instance.OnGround) Icon(engram, item.transform.position, 28f, RarityStyle.ColorOf(item.Engram.rarity));
             if (EngramBag.Instance.OnGround.Count > 0) Legend(engram, style.Neutral, "ENGRAMA");
         }

@@ -238,7 +238,7 @@ namespace TesteFPS
 
         private void DealDeposit()
         {
-            header.text = "JAZIDA EXTRAÍDA";
+            header.text = GameSession.InIncursion ? "BÔNUS CONQUISTADO" : "JAZIDA EXTRAÍDA"; // na Incursão, vem também do Alerta da Sombra
             for (int i = 0; i < cards.Length; i++)
             {
                 Card card = cards[i];
