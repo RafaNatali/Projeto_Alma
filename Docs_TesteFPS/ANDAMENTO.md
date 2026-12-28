@@ -191,6 +191,10 @@ Branch `teste/gameplay-loops`. Modo novo do Pátio S01, com 5 minutos. Para joga
 - Vencer o Comandante neste modo e sair pelo portal durante a luta com ele. Nada disso foi testado.
 - O portal nasce perto do primeiro acampamento. Do segundo até ele são uns 230 m.
 
+**Onde parou (28/12)**
+- Pausado a pedido do Rafael. O modo compila e não ficou código pela metade.
+- Próximo passo: o Rafael jogar uma Incursão e dizer o que achou. Depois, testar o que está em Falta.
+
 ## Decisões
 | Data | Decisão | Motivo |
 | --- | --- | --- |
