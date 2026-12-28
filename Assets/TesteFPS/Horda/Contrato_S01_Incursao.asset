@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c187f42f7e8444498ea3319b640aee5, type: 3}
+  m_Name: Contrato_S01_Incursao
+  m_EditorClassIdentifier: Assembly-CSharp::TesteFPS.RunDefinition
+  payment: 1250
+  deathScale: 0.25
+  title: "INCURS\xC3O S01 / P\xC1TIO"
+  duration: 300
+  spawnEnd: 280
+  finalBossMusic: {fileID: 0}
+  lines:
+  - prefab: {fileID: 8387446941813079834, guid: 0cd7fa9beb236504f8d5225f2b28d9f3, type: 3}
+    start: 0
+    end: 280
+    rateStart: 18
+    rateEnd: 80
+    group: 3
+    maxAlive: 0
+  - prefab: {fileID: 1184856982442306925, guid: c580f491d3db8444fb06c14c8fb39631, type: 3}
+    start: 60
+    end: 280
+    rateStart: 1.6
+    rateEnd: 4.8
+    group: 1
+    maxAlive: 8
+  - prefab: {fileID: 6153479381807974440, guid: c3aaaf67091ade141a48ed4c87daee18, type: 3}
+    start: 120
+    end: 280
+    rateStart: 1.6
+    rateEnd: 5.6
+    group: 1
+    maxAlive: 10
+  sieges: []
+  bosses:
+  - time: 300
+    prefab: {fileID: 8118037966554719528, guid: c0e31763b0e05134e927d9b2812ce043, type: 3}
+    final: 1
+    dropsCrate: 0
+    health: 0
+    bigCrate: 0
+    opensModuleSlot: 0
+    shadow: 0
+    bounty: 0
+  containers: 14
+  depositTimes:
+  - 120
+  magnetTimes:
+  - 200
+  terminalTimes: []
+  extractions: []
+  silhouetteTime: 0
+  darkenTime: 0
+  maxAlive: 300
+  minAliveByMinute:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 4
+      inSlope: 0
+      outSlope: 0.8
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 4.8
+      inSlope: 0.8
+      outSlope: 3.2
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 8
+      inSlope: 3.2
+      outSlope: 4
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 3
+      value: 12
+      inSlope: 4
+      outSlope: 3
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 5
+      value: 18
+      inSlope: 3
+      outSlope: 0
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  minAliveWithBoss: 14
+  finalBossEscort: {fileID: 0}
+  finalBossDrones: 12
+  eliteEvery: 0
+  eliteStart: 120
+  reliefs: []
+  restAfterBoss: 20
+  maxWarnings: 3
+  healthByMinute:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0.120000005
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 5
+      value: 1.6
+      inSlope: 0.120000005
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  healOnLevel: 15
+  costPerLevel: 8
+  extraAbove12: 4
+  extraAbove20: 8
+  rarities:
+  - time: 0
+    weights:
+    - 70
+    - 24
+    - 5.5
+    - 0.5
+  - time: 75
+    weights:
+    - 58
+    - 29
+    - 11
+    - 2
+  - time: 150
+    weights:
+    - 47
+    - 32
+    - 17
+    - 4
+  - time: 225
+    weights:
+    - 38
+    - 33
+    - 22
+    - 7
+  spawnNear: 32
+  spawnFar: 50
+  leaveDistance: 120

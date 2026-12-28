@@ -61,7 +61,7 @@ namespace TesteFPS
         private readonly List<Button> nodes = new List<Button>();
         private readonly List<GameObject> marks = new List<GameObject>(); // anel do lugar que está no cartão
         private int shown = -1;
-        private bool shortContract;
+        private GameMode mode = GameMode.Contrato; // o que está escolhido no cartão
         private Button accept;
         private Text rules;
         private GameObject lastSelected;
@@ -76,7 +76,7 @@ namespace TesteFPS
             if (root == null) Build(canvas);
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);
-            if (SaveSystem.Current.runs == 0) shortContract = true; // quem começa agora vê o contrato de 5 minutos primeiro
+            if (SaveSystem.Current.runs == 0) mode = GameMode.ContratoCurto; // quem começa agora vê o contrato de 5 minutos primeiro
             int first = Array.FindIndex(places, place => place.open && place.arena == ContractPlace.Patio);
             Show(first);
             MenuKit.Select(nodes[first]);
@@ -258,9 +258,14 @@ namespace TesteFPS
         {
             SaveData save = SaveSystem.Current;
             float width = CardWidth - 40f;
-            MenuChoice time = kit.NewChoice(card, "DURAÇÃO", new Vector2(0f, -232f), width, new[] { "20 MINUTOS", "5 MINUTOS" }, shortContract ? 1 : 0, index =>
+            // A Incursão só existe no Pátio.
+            bool hasIncursion = places[shown].arena == ContractPlace.Patio;
+            if (!hasIncursion && mode == GameMode.Incursao) mode = GameMode.ContratoCurto;
+            GameMode[] modes = { GameMode.Contrato, GameMode.ContratoCurto, GameMode.Incursao };
+            string[] names = hasIncursion ? new[] { "20 MINUTOS", "5 MINUTOS", "INCURSÃO" } : new[] { "20 MINUTOS", "5 MINUTOS" };
+            MenuChoice time = kit.NewChoice(card, hasIncursion ? "MODO" : "DURAÇÃO", new Vector2(0f, -232f), width, names, Array.IndexOf(modes, mode), index =>
             {
-                shortContract = index == 1;
+                mode = modes[index];
                 ShowRules();
             }, 320f);
             // Só aparecem os níveis já liberados. Cada vitória no contrato longo abre mais um.
@@ -287,7 +292,8 @@ namespace TesteFPS
 
         private void ShowRules()
         {
-            if (shortContract) rules.text = "Um chefe e uma extração no meio.\nPaga menos, morrer custa menos. Sem nível de ameaça.";
+            if (mode == GameMode.Incursao) rules.text = "5 minutos, dois acampamentos e um portal que não fecha.\nSair paga o que você limpou. Vencer o chefe paga tudo.";
+            else if (mode == GameMode.ContratoCurto) rules.text = "Um chefe e uma extração no meio.\nPaga menos, morrer custa menos. Sem nível de ameaça.";
             else if (Threat.Chosen > 0) rules.text = "Horda até o chefe final. Dá para extrair antes.\n" + Threat.Describe(Threat.Chosen);
             else rules.text = "Horda até o chefe final.\nDá para extrair antes e receber só uma parte.";
         }
@@ -297,7 +303,7 @@ namespace TesteFPS
             SaveSystem.Save();
             root.gameObject.SetActive(false);
             GameSession.Place = places[shown].arena;
-            onPlay(shortContract ? GameMode.ContratoCurto : GameMode.Contrato);
+            onPlay(mode);
         }
 
         private void Update()
