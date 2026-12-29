@@ -23,21 +23,21 @@ MonoBehaviour:
     start: 0
     end: 280
     rateStart: 18
-    rateEnd: 80
+    rateEnd: 120
     group: 3
     maxAlive: 0
   - prefab: {fileID: 1184856982442306925, guid: c580f491d3db8444fb06c14c8fb39631, type: 3}
     start: 60
     end: 280
     rateStart: 1.6
-    rateEnd: 4.8
+    rateEnd: 7.2000003
     group: 1
     maxAlive: 8
   - prefab: {fileID: 6153479381807974440, guid: c3aaaf67091ade141a48ed4c87daee18, type: 3}
     start: 120
     end: 280
     rateStart: 1.6
-    rateEnd: 5.6
+    rateEnd: 8.4
     group: 1
     maxAlive: 10
   sieges: []
@@ -68,42 +68,42 @@ MonoBehaviour:
       time: 0
       value: 4
       inSlope: 0
-      outSlope: 0.8
+      outSlope: 1.2800002
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 1
-      value: 4.8
-      inSlope: 0.8
-      outSlope: 3.2
+      value: 5.28
+      inSlope: 1.2800002
+      outSlope: 4.32
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 2
-      value: 8
-      inSlope: 3.2
-      outSlope: 4
+      value: 9.6
+      inSlope: 4.32
+      outSlope: 6
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 3
-      value: 12
-      inSlope: 4
-      outSlope: 3
+      value: 15.6
+      inSlope: 6
+      outSlope: 5.7
       tangentMode: 69
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 5
-      value: 18
-      inSlope: 3
+      value: 27
+      inSlope: 5.7
       outSlope: 0
       tangentMode: 69
       weightedMode: 0

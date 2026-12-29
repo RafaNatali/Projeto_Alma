@@ -48234,29 +48234,31 @@ MonoBehaviour:
   waves:
   - groups:
     - prefab: {fileID: 8387446941813079834, guid: 0cd7fa9beb236504f8d5225f2b28d9f3, type: 3}
-      count: 34
-    - prefab: {fileID: 2164282892700124212, guid: 46d98cee3ca48c346965351f071037e4, type: 3}
-      count: 6
-    elites: 0
-  - groups:
-    - prefab: {fileID: 8387446941813079834, guid: 0cd7fa9beb236504f8d5225f2b28d9f3, type: 3}
-      count: 36
+      count: 28
     - prefab: {fileID: 1184856982442306925, guid: c580f491d3db8444fb06c14c8fb39631, type: 3}
+      count: 4
+    - prefab: {fileID: 2164282892700124212, guid: 46d98cee3ca48c346965351f071037e4, type: 3}
       count: 8
-    - prefab: {fileID: 6153479381807974440, guid: c3aaaf67091ade141a48ed4c87daee18, type: 3}
-      count: 6
     elites: 1
   - groups:
     - prefab: {fileID: 8387446941813079834, guid: 0cd7fa9beb236504f8d5225f2b28d9f3, type: 3}
-      count: 44
+      count: 32
+    - prefab: {fileID: 1184856982442306925, guid: c580f491d3db8444fb06c14c8fb39631, type: 3}
+      count: 10
+    - prefab: {fileID: 6153479381807974440, guid: c3aaaf67091ade141a48ed4c87daee18, type: 3}
+      count: 8
+    elites: 2
+  - groups:
+    - prefab: {fileID: 8387446941813079834, guid: 0cd7fa9beb236504f8d5225f2b28d9f3, type: 3}
+      count: 38
     - prefab: {fileID: 2164282892700124212, guid: 46d98cee3ca48c346965351f071037e4, type: 3}
       count: 8
     - prefab: {fileID: 8307475807227428743, guid: d891e846d1241e2459e21e5e06cc4863, type: 3}
-      count: 2
+      count: 4
     - prefab: {fileID: 6153479381807974440, guid: c3aaaf67091ade141a48ed4c87daee18, type: 3}
-      count: 6
-    elites: 2
-  nextWaveAt: 4
+      count: 10
+    elites: 3
+  nextWaveAt: 10
   dropDistance: {x: 12, y: 34}
   dropGroup: 5
   dropInterval: 0.25
