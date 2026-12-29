@@ -161,6 +161,11 @@ namespace TesteFPS
         {
             if (farthest <= 0f) farthest = placeDistance;
             if (!FindSpot(nearest, 5f, out Vector3 point, farthest) && !FindSpot(12f, 3f, out point)) return null;
+            return AddPlaceAt(prefab, notice, point);
+        }
+
+        private ArenaPlace AddPlaceAt(ArenaPlace prefab, string notice, Vector3 point)
+        {
             ArenaPlace place = Instantiate(prefab, point, Quaternion.identity);
             place.OnFilled += Place_Filled;
             Places.Add(place);
@@ -242,12 +247,15 @@ namespace TesteFPS
 
         // ---- Incursão ----
 
-        // Portal que abre e não fecha mais. Chamado de novo, só muda quanto ele paga.
+        // Portal que abre perto de um ponto fixo e não fecha mais. Chamado de novo, só muda quanto ele paga.
         // Devolve falso se não achou lugar livre: quem chamou tenta de novo.
-        public bool OpenPortal(float pay)
+        public bool OpenPortal(float pay, Vector3 center)
         {
-            if (extraction == null) extraction = AddPlace(extractionPrefab, "PORTAL DE EXTRAÇÃO ABERTO", extractionDistance.x, extractionDistance.y);
-            if (extraction == null) return false;
+            if (extraction == null)
+            {
+                if (!FindSpotNear(center, 5f, out Vector3 point)) return false;
+                extraction = AddPlaceAt(extractionPrefab, "PORTAL DE EXTRAÇÃO ABERTO", point);
+            }
             extraction.Pay = pay;
             return true;
         }
@@ -364,14 +372,32 @@ namespace TesteFPS
                 point = new Vector3(Random.Range(left, right), 0f, Random.Range(back, front));
                 float distance = Vector3.Distance(point, new Vector3(player.x, 0f, player.z));
                 if (distance < awayFromPlayer || distance > farthest) continue;
-                if (Physics.CheckSphere(point + Vector3.up * (clearRadius + 0.5f), clearRadius, worldMask, QueryTriggerInteraction.Ignore)) continue;
-                bool taken = false;
-                foreach (ArenaPlace place in Places) if ((place.transform.position - point).sqrMagnitude < 400f) taken = true;
-                foreach (SupplyContainer other in SupplyContainer.All) if ((other.transform.position - point).sqrMagnitude < 400f) taken = true;
-                if (!taken) return true;
+                if (IsFree(point, clearRadius)) return true;
             }
             point = Vector3.zero;
             return false;
+        }
+
+        // O lugar livre mais perto possível de um ponto: a busca abre aos poucos, até 30 m.
+        private bool FindSpotNear(Vector3 center, float clearRadius, out Vector3 point)
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                Vector2 side = Random.insideUnitCircle * (30f * i / 200f);
+                point = new Vector3(center.x + side.x, 0f, center.z + side.y);
+                if (IsFree(point, clearRadius)) return true;
+            }
+            point = Vector3.zero;
+            return false;
+        }
+
+        // Sem parede, outro lugar ou contêiner em cima.
+        private bool IsFree(Vector3 point, float clearRadius)
+        {
+            if (Physics.CheckSphere(point + Vector3.up * (clearRadius + 0.5f), clearRadius, worldMask, QueryTriggerInteraction.Ignore)) return false;
+            foreach (ArenaPlace place in Places) if ((place.transform.position - point).sqrMagnitude < 400f) return false;
+            foreach (SupplyContainer other in SupplyContainer.All) if ((other.transform.position - point).sqrMagnitude < 400f) return false;
+            return true;
         }
     }
 }

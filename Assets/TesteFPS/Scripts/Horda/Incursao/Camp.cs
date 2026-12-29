@@ -52,9 +52,9 @@ namespace TesteFPS
         [SerializeField] private float dropInterval = 0.25f;
 
         [Header("Sinais no cenário")]
-        [Tooltip("Círculo no chão e facho de luz.")]
-        [SerializeField] private LineRenderer[] lines;
-        [SerializeField] private Color waitingColor = new Color(1f, 0.76f, 0.28f, 0.7f);
+        [Tooltip("Círculo no chão (escala = radius) e facho de luz.")]
+        [SerializeField] private ParticleSystem[] signs;
+        [SerializeField] private Color waitingColor = new Color(1f, 0.706f, 0.361f, 0.6f);
         [SerializeField] private Color fightColor = new Color(1f, 0.38f, 0.2f, 0.9f);
 
         public string Title => title;
@@ -139,7 +139,7 @@ namespace TesteFPS
         private void Clear()
         {
             state = State.Limpo;
-            foreach (LineRenderer line in lines) line.enabled = false;
+            foreach (ParticleSystem sign in signs) sign.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             OnCleared?.Invoke(this);
         }
 
@@ -157,10 +157,12 @@ namespace TesteFPS
 
         private void Paint(Color color)
         {
-            foreach (LineRenderer line in lines)
+            foreach (ParticleSystem sign in signs)
             {
-                line.startColor = color;
-                line.endColor = line.loop ? color : HudStyle.Fade(color, 0f); // o facho some no alto
+                ParticleSystem.MainModule main = sign.main;
+                main.startColor = color;
+                sign.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); // troca já, sem esperar a partícula acabar
+                sign.Play();
             }
         }
 

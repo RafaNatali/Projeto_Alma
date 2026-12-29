@@ -8,6 +8,8 @@ namespace TesteFPS
         public static CampDirector Instance { get; private set; }
 
         [SerializeField] private Camp[] camps;
+        [Tooltip("O portal abre aqui, ou no lugar livre mais perto. Fica no meio do caminho entre os acampamentos.")]
+        [SerializeField] private Transform portalPlace;
 
         public Camp[] Camps => camps;
         public float PortalPay { get; private set; } // soma dos acampamentos limpos
@@ -37,7 +39,7 @@ namespace TesteFPS
         private void Update()
         {
             // Sem lugar livre para o portal agora, tenta de novo no próximo quadro.
-            if (!wantsPortal || run.Current != RunController.State.EmCombate || !ArenaDirector.Instance.OpenPortal(PortalPay)) return;
+            if (!wantsPortal || run.Current != RunController.State.EmCombate || !ArenaDirector.Instance.OpenPortal(PortalPay, portalPlace.position)) return;
             wantsPortal = false;
             if (!PortalOpen) HordeSounds.Instance.extraction.Play();
             PortalOpen = true;
