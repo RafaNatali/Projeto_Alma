@@ -170,30 +170,33 @@ Branch `teste/gameplay-loops`. Modo novo do Pátio S01, com 5 minutos. Para joga
 
 **Feito**
 - Dois acampamentos de três ondas: SILOS (perigo I, 90 inimigos, +25%) e LAJE LESTE (perigo II, 150 inimigos, +40%). Aparecem no radar e no mapa do pause com perigo e prêmio. Limpar solta uma caixa com carta incomum ou melhor.
-- Fora dos acampamentos, a horda vem a 40% do normal. Durante a luta num acampamento, ela para.
+- Fora dos acampamentos, a horda vem a 40% do normal e sobe até 60% no fim. Durante a luta num acampamento, ela para.
 - Um portal de extração abre ao limpar o primeiro acampamento e não fecha mais. Paga a soma do que foi limpo: 25%, 40% ou 65%.
 - Alerta da Sombra: quatro marcas ao lado do radar. Só erros somam. Cheio, o céu escurece e as Sombras atacam até 30 abates ou a destruição da âncora. Resolver dá uma escolha de bônus e zera o medidor.
 - Aos 5 minutos chega o Comandante, como no contrato curto. Vencer paga 100%. O portal continua aberto durante a luta.
 - Scripts em `Scripts/Horda/Incursao`. Na cena, o objeto `Incursao` fica desligado e só o `RunController` liga, neste modo. Os números ficam no Inspector dele e em `Contrato_S01_Incursao`.
 
 **Testado**
-- Duas partidas automáticas, com vida reposta o tempo todo. Uma: dois acampamentos, alerta resolvido por abates e extração com 65%. Outra: abandono, alerta resolvido pela âncora, chegada do chefe e morte. 0 erros no console.
-- Na segunda, a meta de abates foi trocada para 999, para obrigar a âncora, e o relógio foi adiantado de 0:47 para 4:56.
-- Contrato de 5 minutos, Órbita e treino abrem sem nada da Incursão. Só a abertura foi conferida.
+- 28/12, com vida reposta: dois acampamentos, alerta por abates e pela âncora, extração com 65%, abandono e morte.
+- 29/12, sem repor vida, duas partidas automáticas:
+  - SILOS, LAJE LESTE e Comandante vencido aos 5:30. Pagou 100%. Menor vida: 120 de 200.
+  - Depois do ajuste, LAJE LESTE direto no nível 1, com o alerta cheio no meio da luta. Menor vida: 62 de 200. Saiu pelo portal com o Comandante vivo (67% de vida quando decidiu sair) e recebeu 40%. O relógio foi adiantado até 4:56.
+- Contrato de 5 minutos e Órbita: abertura e chegada do primeiro chefe, com o relógio adiantado para 2:27. Treino: 10 segundos. Nada da Incursão apareceu. 0 erros no console em tudo.
+
+**Ajustado em 29/12**
+- Portal: abre no meio da arena, a uns 108 m de cada acampamento. Antes nascia perto do primeiro. O ponto é o objeto `Lugar do portal`, na cena.
+- LAJE LESTE: ainda 150 inimigos, com mais atiradores, blindados e elites, e a próxima onda chega quando restam 10 (antes 4). Tinha machucado menos que o SILOS, que é o PERIGO I.
+- Horda leve: começa em 40% e sobe até 60% no fim (antes 40% sempre). Esperar o chefe depois de limpar tudo era seguro demais.
+- Âncora de cristal com aura violeta. Fachos e círculos usam os mesmos efeitos dos lugares da arena.
 
 **Provisório**
-- Todos os números. O robô não morre, então não dá para saber se está difícil demais.
-- Âncora: terminal de risco com material escuro. Fachos e círculos são linhas simples.
+- Todos os números. Duas partidas mostram se algo quebrou, não se está equilibrado. O robô atira sem parar, não desvia e conta com a mira que trava sozinha.
+- A subida da horda para 60% não foi testada até o fim: na segunda partida o relógio pulou esse trecho.
 - Abandonar um acampamento (mais de 65 m por 8 s) recomeça da onda 1. O alerta não soma durante o ataque nem na luta final.
 
 **Falta**
-- Gente jogando, para ver se há dúvida de verdade diante do portal.
-- Vencer o Comandante neste modo e sair pelo portal durante a luta com ele. Nada disso foi testado.
-- O portal nasce perto do primeiro acampamento. Do segundo até ele são uns 230 m.
-
-**Onde parou (28/12)**
-- Pausado a pedido do Rafael. O modo compila e não ficou código pela metade.
-- Próximo passo: o Rafael jogar uma Incursão e dizer o que achou. Depois, testar o que está em Falta.
+- Gente jogando, para ver se há dúvida de verdade diante do portal. O robô limpou tudo em 2:03, então pode sobrar tempo até o chefe.
+- Ver se o alerta enche rápido demais: três golpes fortes seguidos somaram 48 de 100, porque erros próximos contam em dobro.
 
 ## Decisões
 | Data | Decisão | Motivo |
